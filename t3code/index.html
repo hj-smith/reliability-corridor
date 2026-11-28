@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T3 Code 使用实录</title>
-<meta name="description" content="我们在 T3 Code 里带四家模型干了两周活：1,467 条线程，人只点开过 46 条。互相叫醒的账怎么算。">
+<meta name="description" content="1,467 条线程，人只点开过 46 条。一条主线程的一天：醒了三百回，每回先把自己从头读一遍。">
 <style>:root{
   --bg:#05070a;--bg2:#0a0e14;--panel:#0b1018;--line:#18212d;--grid:rgba(120,150,190,.045);
   --ink:#e8eef6;--mute:#8b9bb2;--faint:#4f5f74;
@@ -197,14 +197,25 @@ footer a{color:var(--mute);margin-right:18px;border:0}
 .stats.s3{grid-template-columns:repeat(3,1fr)}
 .stats.s3 .stat b{font-size:38px}
 @media (max-width:760px){.stats.s3{grid-template-columns:1fr}.stats.s3 .stat{border-left:0!important;border-top:1px solid var(--line)}.stats.s3 .stat:first-child{border-top:0}}
+
+/* 新文风稿：寓言、流水账、时辰标签 */
+.fable{margin:34px auto 0;padding:20px 24px 18px;border-left:2px solid var(--amber);background:rgba(234,176,70,.045);border-radius:0 6px 6px 0}
+.fable .lab{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--amber)}
+.fable h4{font-size:18px;font-weight:600;letter-spacing:.4em;color:var(--hi);margin:4px 0 12px}
+.fable p{font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;font-size:16.5px;line-height:1.95;color:var(--ink);margin:0 0 10px}
+.fable p:last-child{margin-bottom:0}
+html[lang=en] .fable p{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.ledger td:last-child{color:var(--ink)}
+.ledger tr.sum td{border-top:1px solid var(--faint);font-weight:600;color:var(--hi)}
+:root[data-theme=light] .fable{background:rgba(176,122,16,.06)}
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <div id="tip"></div>
 <aside id="rail">
-  <div class="brand"><b>T3 Code 使用实录</b><span><i class="led"></i>两周 · 两台电脑 · 四家模型</span></div>
-  <div class="grp">置顶</div>
+  <div class="brand"><b>T3 Code 使用实录</b><span><i class="led"></i>一条主线程的一天</span></div>
+  <div class="grp">时辰</div>
   <nav id="railNav"></nav>
   <div class="foot"><a href="en/">English</a><a href="../architecture/">参考架构</a><a href="../">实证报告</a><a href="../sect/">门派</a></div>
 </aside>
@@ -215,8 +226,7 @@ footer a{color:var(--mute);margin-right:18px;border:0}
   <div class="wrap">
     <div class="kicker"><i class="led"></i>使用实录 · 2026 年 11 月</div>
     <h1>1,467 条线程，<br>人只点开过 <span style="white-space:nowrap">46 条<span class="caret"></span></span></h1>
-    <div class="h1b">在 T3 Code 里带四家模型干活，互相叫醒的账怎么算</div>
-    <p class="sub">T3 Code 是别人做的一个开源桌面软件，能把 Claude Code、Codex 这类写代码的智能体放进一个窗口。这两周，我们带着四家厂商的模型在里面做研发。</p>
+    <div class="h1b">主线程的一天：醒三百回，每回从头读起</div>
     <div class="monitor">
       <div class="mon-head"><i class="led"></i><span>两周里每一小时发进线程的消息 · 两台合计</span><span class="r" id="vTime"></span></div>
       <canvas id="heroCanvas"></canvas>
@@ -230,27 +240,32 @@ footer a{color:var(--mute);margin-right:18px;border:0}
   </div>
 </header>
 
-<section id="s0" data-title="开场">
+<section id="s0" data-title="凌晨">
   <div class="wrap narrow">
-    <p class="lead reveal">两周收工一查，两台电脑上的 1,467 条线程里，有 1,421 条是模型自己开的。</p>
-    <p class="reveal">这些线程大多也是模型自己叫醒的。一条长会话每醒一次，要把五十多万 token 的上下文从头读一遍。账单上不单列这一项，每重读一次，这笔钱就跟着滚进总账。</p>
-    <p class="reveal">封面那台监护仪画的是这两周：每道波是一小时里发进线程的消息，六条导联按来源分开，人发的只占一成。后面几节按发生过的事记，我们怎么把这笔账查清，又怎么把唤醒压下来。怎么分工、各用什么模型，另写在<a href="../architecture/">参考架构</a>里；这套办法跑下来效果如何，看<a href="../">实证报告</a>。</p>
-  </div>
-  <div class="wrap">
-    <div class="stats s3 reveal" id="stats">
-      <div class="stat"><b>46 / 1,467</b><span>两周全部线程里，经人手点开的</span></div>
-      <div class="stat"><b>50 万+</b><span>长会话每醒一次重读的 token</span></div>
-      <div class="stat"><b>2,000+ → 100+</b><span>换脚本看门前后，同等时长里的唤醒次数</span></div>
-    </div>
+    <div class="num">凌晨</div>
+    <p class="lead reveal">天还没亮，主线程第一次醒来。</p>
+    <p class="reveal">它醒来做的第一件事，是读自己。派过的活，收到的回信，定下的规矩，从第一行读到最后一行，五十多万 token。读完了，才看见叫醒它的那一句：子任务已完成。</p>
+    <p class="reveal">它回了两个字：收到。又睡了。</p>
+    <p class="reveal">这一天，它这样醒了 297 回。</p>
+    <p class="reveal">这条主线程住在 T3 Code 里。T3 Code 是别人做的一个开源桌面软件，能把 Claude Code、Codex 这类写代码的智能体放进一个窗口，让它们互相派活，到点自己醒来。我们带着四家厂商的模型在里面做了两周研发。下面是它的一天。</p>
+    <p class="reveal">人睡一夜，醒来时昨天会自己回到身上，不要钱。模型没有这样的昨天，它知道的一切都在那一长卷对话里，醒一回就从头读一遍，读多少字付多少钱，像一个被拉进群的人，每回开口之前都得从第一条往下翻。所以带模型干活，最贵的一个动作是叫醒。谁叫醒谁，叫了几回，每回读多长，三样一乘，就是这一天真正的开销。账单上找不到这一行。</p>
   </div>
 </section>
 
-<section id="s1" data-title="岗位要比线程活得久">
+<section id="s1" data-title="黎明 · 派活">
+  <div class="wrap narrow">
+    <div class="num">黎明</div>
+    <h2 class="reveal">派出去的，问不回来</h2>
+    <p class="reveal">主线程把一天的事拆开，派给几个子任务。有两个做到一半，各问了一个问题，停下来等回音。问题只在界面角上亮了一个小标，没有送进主线程。主线程不知道，它们就一直等，等到傍晚才被人撞见。</p>
+    <p class="reveal">下级看不见上级的对话，上级也听不见下级的提问。要说的话，只能在派活那一刻说完：读什么，能动什么，做到哪一步算完，拿不准时照什么原则先做。我们的派活单末尾，现在都有这么一句：不用提问工具，有疑问就留个记号文件，按最合理的理解往下做。</p>
+  </div>
+</section>
+
+<section id="s2" data-title="上午 · 分身">
   <div class="wrap">
-    <div class="num">01</div>
-    <h2 class="reveal">岗位要比线程活得久</h2>
-    <p class="narrow reveal">起初，用户在侧栏里找不到自己派出去的活。一个岗位几天里能换好几条线程：会话长了要换新，账号紧了要搬机器。</p>
-    <p class="narrow reveal">线程是消耗品，留得住的是写在文件里的岗位：一页手册，每个岗位一张卡。新线程读完文件就能接着干，交接只要一页纸。落到 T3 里，长期岗位各开一条顶层线程、置顶，名字写"岗位｜任务"；一次性的活才派子任务。</p>
+    <div class="num">上午</div>
+    <h2 class="reveal">写的是模型，读的也是模型</h2>
+    <p class="narrow reveal">上午，线程开始分身。子任务又派子任务，岗位到了钟点自己开新线程，这台电脑上的活派到那台去。</p>
     <figure class="fig reveal" id="figMap">
       <div class="figbar"><span class="t" id="mapCap"></span>
         <button class="btn on" data-mode="kind">按类型</button>
@@ -261,16 +276,17 @@ footer a{color:var(--mute);margin-right:18px;border:0}
       <canvas id="mapCanvas"></canvas>
       <div class="legend" id="mapLegend"></div>
     </figure>
-    <figcaption class="narrow"><b>图 1</b>两周里的全部线程，一个点一条，颜色是模型厂商。人开的那一小团之外，都是模型开的。</figcaption>
+    <figcaption class="narrow"><b>图 1</b>两周里的全部线程，一个点一条，颜色是模型厂商。人亲手开的，只有那一小团。</figcaption>
+    <p class="narrow reveal" style="margin-top:22px">两周收工一数，1,467 条线程，人点开过 46 条。剩下的一千四百多条，写的是模型，读的也是模型，从头到尾没有人看过。人坐在侧栏前，看得见的只有自己点开的那几条，好比站在楼下门厅里，听楼上一整天都有脚步声。</p>
+    <p class="narrow reveal">想知道楼上在干什么，也不能一间间去问，问一句就叫醒一回。我们做了一块只读的总览面板，直接读 T3 存在本机的库：每个岗位在做什么，每条任务领了什么话、交回了什么，一页看完。它不叫醒任何一条线程，一个 token 也不花。</p>
   </div>
 </section>
 
-<section id="s2" data-title="一个结果只叫醒一次">
+<section id="s3" data-title="正午 · 叫醒两回">
   <div class="wrap">
-    <div class="num">02</div>
-    <h2 class="reveal">一个结果只叫醒一次</h2>
-    <p class="narrow reveal">有一天，主线程被同一个副手叫醒了几百次。子任务做完，T3 自动发一条完成通知；副手自己又发一条，说的是同一件事。</p>
-    <p class="narrow reveal">协作的成本在重读，消息写得长短倒在其次。长会话每醒一次都要从头读一遍，所以要数的是醒了几次、每次读多少。我们的办法：子任务用完成回复交差，不另发消息；长期岗位的结果落盘后，发一条带路径的消息；给下级的话攒着一起说；会话长过一条线，就写一页交接、换一条新线程。</p>
+    <div class="num">正午</div>
+    <h2 class="reveal">同一件事，叫醒两回</h2>
+    <p class="narrow reveal">回头查那 297 回，许多是成对来的。子任务做完，T3 自动给上级发一条完成通知；副手怕它没看见，自己又补一条，说的是同一件事。主线程醒两回，读两遍五十多万，得到的是同一句话。</p>
     <figure class="fig reveal" id="figTwo">
       <div class="figbar"><span class="t" id="twoCap"></span>
         <button class="btn on" data-mode="child">派子任务</button>
@@ -278,69 +294,67 @@ footer a{color:var(--mute);margin-right:18px;border:0}
       </div>
       <canvas id="twoCanvas"></canvas>
     </figure>
-    <figcaption class="narrow"><b>图 2</b>子任务每做完一次，上级亮一圈、醒来重读；做完前另发一条（红色），就再醒一次。顶层线程做完不通知，落盘后只发一条。</figcaption>
+    <figcaption class="narrow"><b>图 2</b>子任务每做完一次，上级亮一圈，醒来重读；做完前另发一条（红色），就再醒一回。顶层线程做完不通知，存好结果后只报一次。</figcaption>
+    <p class="narrow reveal" style="margin-top:22px">规矩后来改成：一个结果，只叫醒一回。子任务拿完成回复交差，不另发消息；长期岗位先把结果存进文件，再发一条写明路径的话。</p>
   </div>
 </section>
 
-<section id="s3" data-title="疑问写进派活单">
-  <div class="wrap narrow">
-    <div class="num">03</div>
-    <h2 class="reveal">下级的疑问，要在派活时答完</h2>
-    <p class="reveal">有两个子任务各问了一个问题，然后停在那里等。问题只在界面上亮了个标，没有送到上级线程，上级不知道，它们就一直等着。</p>
-    <p class="reveal">下级看不到上级的对话，上级也未必收得到下级的提问。该说的话要在派活时说完：读什么，能改什么，怎么算做完，拿不准的时候按什么原则先做。我们每张派活单都写一句"不用提问工具，有疑问留个标记文件，按最合理的理解先往下做"。</p>
-  </div>
-</section>
-
-<section id="s4" data-title="看门交给脚本">
+<section id="s4" data-title="午后 · 看门">
   <div class="wrap">
-    <div class="num">04</div>
-    <h2 class="reveal">看门交给不花钱的脚本</h2>
-    <p class="narrow reveal">有一阵，作业管理线程每隔一两分钟就被定时任务叫醒一次，只为问一句计算结果到了没有。</p>
-    <p class="narrow reveal">等待用不着模型。T3 有一种网页事件定时任务，谁往它给的地址发个请求，绑定的线程就醒来。我们在算东西的机器上放了个看门脚本，每分钟看一眼，进程退出、结果到件、显卡空了，才发一次请求。看的过程一个 token 不花。同样长的两段时间里，唤醒从两千多次降到一百多次。</p>
+    <div class="num">午后</div>
+    <h2 class="reveal">看门的，不必识字</h2>
+    <p class="narrow reveal">另一台机器上跑着几个长作业。作业管理线程被定时任务每隔一两分钟叫醒一回，醒来只为问一句：结果到了没有。每问一句，先把自己读一遍。</p>
+    <p class="narrow reveal">后来看门交给了一个小脚本。它每分钟看一眼，等到进程退出、结果到件、显卡空出来，才通过 T3 的网页事件去敲一次门。看的那一眼不花 token。换过去之后，图上的点一下子稀了。</p>
     <figure class="fig reveal" id="figClock">
       <div class="figbar"><span class="t" id="clockCap"></span></div>
       <canvas id="clockCanvas"></canvas>
       <div class="legend"><span><i style="background:var(--faint)"></i>定时轮询</span><span><i style="background:var(--blue)"></i>每小时的心跳</span><span><i style="background:var(--teal)"></i>网页事件</span></div>
     </figure>
     <figcaption class="narrow"><b>图 3</b>一个点是一次真实的唤醒。虚线左边是轮询，右边换成了网页事件。</figcaption>
-    <p class="narrow reveal" style="margin-top:22px">事件驱动也有反面：哪个岗位干脆停了，就不再有事件，也就没人察觉。所以还要一个同样不花钱的脚本，定时查各岗位的产出有没有按时更新。</p>
+    <div class="narrow fable reveal">
+      <div class="lab">寓言</div>
+      <h4>更夫</h4>
+      <p>富人有货在途，雇更夫守门，嘱曰：“货至则告。”更夫恐误，每刻一叩。富人闻叩辄起，秉烛取家簿，自首页读之，卒读，乃问：“至乎？”曰：“未也。”复寝。一夜四十八叩，簿亦四十八读，货不至而烛尽。</p>
+      <p>明日辞更夫，悬铃于门，车至触之则鸣。富人始安寝。</p>
+      <p>居三年，送货者死于道，铃终不鸣。富人寝甚安。</p>
+    </div>
   </div>
 </section>
 
-<section id="s5" data-title="挑最轻的外壳">
+<section id="s5" data-title="黄昏 · 对账">
   <div class="wrap narrow">
-    <div class="num">05</div>
-    <h2 class="reveal">按要用的工具，挑最轻的外壳</h2>
-    <p class="reveal">同一个模型、同一张任务卡，换一个外壳跑，质量差不多，token 能差出一个数量级。</p>
-    <p class="reveal">外壳是包在模型外面、替它读文件跑命令的那层程序，每次请求都带着自己的说明和工具清单，挂的插件越多越贵。我们写代码默认用最轻的，要联网才换重一点的。一个工具在某个外壳里失败了，先换个外壳再试。派活时写明具体通道，自动路由有一回落到了额度用光的通道上，派出去的活全卡住了。</p>
+    <div class="num">黄昏</div>
+    <h2 class="reveal">账要按回数算</h2>
+    <p class="reveal">两周里叫醒过各条线程的东西，按来源记下来，是这样一本流水：</p>
+    <div class="tw ledger reveal">
+      <table>
+        <thead><tr><th>谁叫醒的</th><th class="n">回数</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>别的线程发来的</td><td class="n">6,802</td><td>最大的一笔，全是模型写给模型</td></tr>
+          <tr><td>定时任务</td><td class="n">5,260</td><td>一半以上只问一句：到了没有</td></tr>
+          <tr><td>子任务完成通知</td><td class="n">1,908</td><td>做完一件，叫醒一回上级</td></tr>
+          <tr><td>人敲的字</td><td class="n">1,801</td><td>整本账里，只有这一行是人</td></tr>
+          <tr><td>外壳的后台命令跑完</td><td class="n">402</td><td>长命令跑完，外壳替它敲门</td></tr>
+          <tr><td>网页事件</td><td class="n">116</td><td>有事才响</td></tr>
+          <tr><td>重启后续跑</td><td class="n">75</td><td>T3 重启，把干到一半的叫回来</td></tr>
+          <tr class="sum"><td>合计</td><td class="n">16,364</td><td>人敲的，一成多一点</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal">有人会说，token 一年比一年便宜，记这本账做什么。便宜下来的是单价。回数不会自己变少；每回要读的那一卷只会越来越长，会话里每多一句话，以后每一次醒来都要多读这一句。</p>
+    <p class="reveal">还有一笔常被漏掉：外壳。外壳是包在模型外面、替它读文件跑命令的那层程序，每次请求都带上自己的说明书和工具清单。同一个模型、同一张任务卡，换个外壳跑，质量差不多，token 能差出一个数量级。我们写代码默认用最轻的那个，要联网才换重的。</p>
   </div>
 </section>
 
-<section id="s6" data-title="计算和指挥分开">
+<section id="s6" data-title="入夜 · 交接">
   <div class="wrap narrow">
-    <div class="num">06</div>
-    <h2 class="reveal">计算和指挥分开放</h2>
-    <p class="reveal">笔记本曾经被团队的计算拖到卡死。</p>
-    <p class="reveal">从那以后，算力放在不关机的台式机上，笔记本只下指令，两台的 T3 关联起来互相派活。跨机器有两件小事最容易摔：链接要写文件所在那台的硬盘路径，写成网络盘，对方就打不开；重启要等没有会话在跑，有的外壳断了不会自己续上。</p>
-  </div>
-</section>
-
-<section id="s7" data-title="补一层只读的">
-  <div class="wrap narrow">
-    <div class="num">07</div>
-    <h2 class="reveal">工具缺的，补一层只读的</h2>
-    <p class="reveal">用户想看一个项目的全貌：每个岗位在干什么，每条任务派活时说了什么、交回了什么。T3 按线程组织，没有这个视图。</p>
-    <p class="reveal">这些内容其实都在 T3 的库里。我们做了一个会话总览面板，只读不写，不调用模型。读源码时找到的一个 Windows 进程问题，修好送回了上游，当天就被合入。补丁总是临时的，哪天 T3 自己有了总览，这块就该拆了。</p>
-  </div>
-</section>
-
-<section id="s8" data-title="把账算清">
-  <div class="wrap narrow">
-    <div class="num">08</div>
-    <h2 class="reveal">把互相叫醒的账算清</h2>
-    <p class="reveal">两周下来，最费工夫的是把后台那笔账查清。哪条线程叫醒了哪条，叫了几回，每次重读了多少，得一笔笔对出来。模型换得再快，换了新模型，这几笔账照样要算。</p>
-    <p class="reveal">要是重头来过，第一天就先把岗位写进文件，看门的活交给脚本；顺手在线程里挂一块表，记清它们是怎么互相叫醒的。</p>
-    <p class="mute reveal" style="font-size:14px;margin-top:30px">数据取自两台电脑上 T3 数据库的只读副本，11 月 14 日到 28 日；外壳的对比见参考架构第 04 节。上游的修复：<a href="https://github.com/pingdotgg/t3code/pull/41857">PR #41857</a>；总览面板的需求：<a href="https://github.com/pingdotgg/t3code/discussions/29714">讨论 #29714</a>。T3 Code 仓库：<a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a>。</p>
+    <div class="num">入夜</div>
+    <h2 class="reveal">明天醒来的，只读这一页</h2>
+    <p class="reveal">入夜，主线程已经长得读不动了。醒一回要读的，比它这一天做的事还多。</p>
+    <p class="reveal">它写下一页交接：自己是哪个岗位，手上几件活，各到了哪一步，下一步做什么。然后它被关掉。</p>
+    <p class="reveal">明早醒来的是另一条线程。它不读那五十多万，只读这一页，再读手册里自己那张岗位卡。线程用上一天就换，岗位写在文件里，活得比它们久。</p>
+    <p class="lead reveal">这页纸，人多半不会点开。明天天亮之前的第一回醒来，读的就是它。</p>
+    <p class="mute reveal" style="font-size:14px;margin-top:30px">数据取自两台电脑上 T3 数据库的只读副本，统计的是十一月下旬的两周；外壳的对比见<a href="../architecture/">参考架构</a>第 04 节，分工和模型怎么配也写在那里，这套办法靠不靠得住，看<a href="../">实证报告</a>。读 T3 源码时修好的一个 Windows 进程问题已合入上游：<a href="https://github.com/pingdotgg/t3code/pull/41857">PR #41857</a>；总览面板的需求：<a href="https://github.com/pingdotgg/t3code/discussions/29714">讨论 #29714</a>。T3 Code 仓库：<a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a>。</p>
   </div>
 </section>
 <footer><div class="wrap"><a href="../">可靠性走廊实证报告</a><a href="../architecture/">参考架构</a><a href="../sect/">门派</a><a href="en/">English version</a></div></footer>

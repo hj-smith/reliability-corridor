@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T3 Code Field Notes</title>
-<meta name="description" content="Two weeks of work inside T3 Code with models from four vendors: 1,467 threads, of which a person opened 46, and the bill for waking each other.">
+<meta name="description" content="1,467 threads, 46 opened by a person. One day in the life of a lead thread: woken three hundred times, and each time it read itself from page one.">
 <style>:root{
   --bg:#05070a;--bg2:#0a0e14;--panel:#0b1018;--line:#18212d;--grid:rgba(120,150,190,.045);
   --ink:#e8eef6;--mute:#8b9bb2;--faint:#4f5f74;
@@ -197,14 +197,25 @@ footer a{color:var(--mute);margin-right:18px;border:0}
 .stats.s3{grid-template-columns:repeat(3,1fr)}
 .stats.s3 .stat b{font-size:38px}
 @media (max-width:760px){.stats.s3{grid-template-columns:1fr}.stats.s3 .stat{border-left:0!important;border-top:1px solid var(--line)}.stats.s3 .stat:first-child{border-top:0}}
+
+
+.fable{margin:34px auto 0;padding:20px 24px 18px;border-left:2px solid var(--amber);background:rgba(234,176,70,.045);border-radius:0 6px 6px 0}
+.fable .lab{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--amber)}
+.fable h4{font-size:18px;font-weight:600;letter-spacing:.4em;color:var(--hi);margin:4px 0 12px}
+.fable p{font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;font-size:16.5px;line-height:1.95;color:var(--ink);margin:0 0 10px}
+.fable p:last-child{margin-bottom:0}
+html[lang=en] .fable p{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.ledger td:last-child{color:var(--ink)}
+.ledger tr.sum td{border-top:1px solid var(--faint);font-weight:600;color:var(--hi)}
+:root[data-theme=light] .fable{background:rgba(176,122,16,.06)}
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <div id="tip"></div>
 <aside id="rail">
-  <div class="brand"><b>T3 Code field notes</b><span><i class="led"></i>two weeks · two machines · four vendors</span></div>
-  <div class="grp">PINNED</div>
+  <div class="brand"><b>T3 Code field notes</b><span><i class="led"></i>one day of a lead thread</span></div>
+  <div class="grp">HOURS</div>
   <nav id="railNav"></nav>
   <div class="foot"><a href="../">中文</a><a href="../../architecture/en/">Architecture</a><a href="../../en/">Evidence report</a><a href="../../sect/en/">The Sect</a></div>
 </aside>
@@ -215,8 +226,7 @@ footer a{color:var(--mute);margin-right:18px;border:0}
   <div class="wrap">
     <div class="kicker"><i class="led"></i>FIELD NOTES · NOVEMBER 2026</div>
     <h1>1,467 threads.<br>We opened <span style="white-space:nowrap">46.<span class="caret"></span></span></h1>
-    <div class="h1b">Four vendors' models in T3 Code, and the bill for waking each other</div>
-    <p class="sub">T3 Code is an open-source desktop app, built by another team, that puts coding agents such as Claude Code and Codex in one window. For two weeks we did our R&amp;D inside it with models from four vendors.</p>
+    <div class="h1b">A day in the life of a lead thread: woken three hundred times, rereading itself from page one each time</div>
     <div class="monitor">
       <div class="mon-head"><i class="led"></i><span>Messages into threads, hour by hour · both machines</span><span class="r" id="vTime"></span></div>
       <canvas id="heroCanvas"></canvas>
@@ -230,27 +240,32 @@ footer a{color:var(--mute);margin-right:18px;border:0}
   </div>
 </header>
 
-<section id="s0" data-title="Opening">
+<section id="s0" data-title="Before dawn">
   <div class="wrap narrow">
-    <p class="lead reveal">When we checked at the end of two weeks, 1,421 of the 1,467 threads on our two computers had been opened by the models themselves.</p>
-    <p class="reveal">Mostly the models woke them, too. Every time a long session wakes, it re-reads more than half a million tokens of context from the top. The bill has no line for it; each re-read just rolls into the total.</p>
-    <p class="reveal">The monitor on the cover draws those two weeks: each blip is an hour of messages going into threads, six leads split by source, and about a tenth come from a person. The sections below follow what actually happened: how we traced that cost and how we brought the wake-ups down. How the work is split and which models do what is written up in the <a href="../../architecture/en/">reference architecture</a>; how well it held up is in the <a href="../../en/">evidence report</a>.</p>
-  </div>
-  <div class="wrap">
-    <div class="stats s3 reveal" id="stats">
-      <div class="stat"><b>46 / 1,467</b><span>threads opened by hand, out of all two weeks' threads</span></div>
-      <div class="stat"><b>500k+</b><span>tokens a long session re-reads per wake-up</span></div>
-      <div class="stat"><b>2,000+ → 100+</b><span>wake-ups in equal time, before and after scripts took the watch</span></div>
-    </div>
+    <div class="num">BEFORE DAWN</div>
+    <p class="lead reveal">It is still dark when the lead thread wakes for the first time.</p>
+    <p class="reveal">The first thing it does is read itself. Every task it handed out, every reply that came back, every rule it set, from the first line to the last: more than half a million tokens. Only then does it reach the line that woke it. <i>Subtask completed.</i></p>
+    <p class="reveal">It answers in one word, <i>Noted</i>, and goes back to sleep.</p>
+    <p class="reveal">That day it woke like this 297 times.</p>
+    <p class="reveal">The thread lives in T3 Code, an open-source desktop app built by another team. It puts coding agents such as Claude Code and Codex in one window, lets them hand work to each other and wakes them on a schedule. We ran two weeks of R&amp;D through it with models from four vendors. What follows is one day of it.</p>
+    <p class="reveal">You sleep, and in the morning yesterday comes back to you on its own, free. A model has no yesterday of that kind. Everything it knows sits in one long transcript, so every time it wakes it reads the whole thing again and pays by the word, like someone added to a busy group chat who has to scroll to the top before saying anything. In a team of models, then, the costliest thing you can do is wake one up. Who woke whom, how often, how much had to be read each time: multiply the three and you have the day's real cost. The invoice has no line for it.</p>
   </div>
 </section>
 
-<section id="s1" data-title="Roles outlive threads">
+<section id="s1" data-title="Dawn · Sending out">
+  <div class="wrap narrow">
+    <div class="num">DAWN</div>
+    <h2 class="reveal">What you send out can't ask back</h2>
+    <p class="reveal">The lead cuts the day into pieces and hands them to subtasks. Two of them got halfway, each asked a question, and stopped to wait for an answer. The questions showed up only as a small badge in a corner of the window and never reached the lead. The lead didn't know, so they waited until someone stumbled on them that evening.</p>
+    <p class="reveal">A subordinate can't see its lead's conversation, and the lead can't hear its subordinate's question. Whatever needs saying has to be said as the work goes out: what to read, what it may touch, where done is, and what to do when unsure. Every brief of ours now ends with the same line: don't use the ask tool; if in doubt, leave a marker file and carry on with the most reasonable reading.</p>
+  </div>
+</section>
+
+<section id="s2" data-title="Morning · Multiplying">
   <div class="wrap">
-    <div class="num">01</div>
-    <h2 class="reveal">A role should outlive its threads</h2>
-    <p class="narrow reveal">At first the user couldn't find the work they had sent out. One role could go through several threads in a few days: long sessions get refreshed, and roles move machines when an account runs low.</p>
-    <p class="narrow reveal">Threads are consumables. What lasts is a role written in files: a one-page handbook and a card per role. A new thread reads the files and carries on, so a handover fits on one page. In T3 terms, each long-running role gets a pinned top-level thread named "role | task", and only one-off work is delegated.</p>
+    <div class="num">MORNING</div>
+    <h2 class="reveal">Written by models, read by models</h2>
+    <p class="narrow reveal">By morning the threads are multiplying. Subtasks hand out subtasks, roles open fresh threads on the hour, and work started on one computer gets sent to the other.</p>
     <figure class="fig reveal" id="figMap">
       <div class="figbar"><span class="t" id="mapCap"></span>
         <button class="btn on" data-mode="kind">Type</button>
@@ -261,16 +276,17 @@ footer a{color:var(--mute);margin-right:18px;border:0}
       <canvas id="mapCanvas"></canvas>
       <div class="legend" id="mapLegend"></div>
     </figure>
-    <figcaption class="narrow"><b>Fig. 1</b>Every thread in the two weeks, one dot each, coloured by model vendor. Apart from the small cluster a person opened, the models opened them all.</figcaption>
+    <figcaption class="narrow"><b>Fig. 1</b>Every thread of the two weeks, one dot each, coloured by model vendor. The ones a person opened are the small cluster.</figcaption>
+    <p class="narrow reveal" style="margin-top:22px">When we counted at the end, there were 1,467 threads and a person had opened 46. The other fourteen hundred were written by models and read by models, and no human ever looked at them. From the sidebar you see the few you opened. It is like standing in the lobby all day, hearing footsteps upstairs.</p>
+    <p class="narrow reveal">Nor can you knock on every door to ask what's going on up there, because every knock is a wake. So we built a read-only overview panel that reads the database T3 keeps on the machine: what each role is doing, what each task was told and what it handed back, all on one page. It wakes no thread and spends no tokens.</p>
   </div>
 </section>
 
-<section id="s2" data-title="One wake per result">
+<section id="s3" data-title="Noon · Woken twice">
   <div class="wrap">
-    <div class="num">02</div>
-    <h2 class="reveal">One result, one wake-up</h2>
-    <p class="narrow reveal">One day the lead thread was woken hundreds of times by the same deputy. A task finished and T3 sent a completion notice; then the deputy sent its own message saying the same thing.</p>
-    <p class="narrow reveal">Collaboration costs you in re-reading far more than in writing. A long session reads everything again each time it wakes, so what you count is how often it wakes and how much it reads. Our rules: a delegated task delivers through its final reply and sends nothing extra; a long-running role saves its result and posts one message with the path; messages to subordinates are saved up and sent together; and once a session passes a set length, it writes a one-page handover and moves to a fresh thread.</p>
+    <div class="num">NOON</div>
+    <h2 class="reveal">One piece of news, two wake-ups</h2>
+    <p class="narrow reveal">Going back over those 297 wakes, we found many came in pairs. A subtask finished and T3 sent the lead an automatic completion notice; the deputy, afraid it might be missed, sent its own message saying the same thing. The lead woke twice, read its half a million tokens twice, and learned one fact.</p>
     <figure class="fig reveal" id="figTwo">
       <div class="figbar"><span class="t" id="twoCap"></span>
         <button class="btn on" data-mode="child">Delegate</button>
@@ -278,69 +294,67 @@ footer a{color:var(--mute);margin-right:18px;border:0}
       </div>
       <canvas id="twoCanvas"></canvas>
     </figure>
-    <figcaption class="narrow"><b>Fig. 2</b>Each finished task makes the lead flash and wake to re-read; an extra message first (red) wakes it again. A top-level thread sends nothing per round and posts once after saving.</figcaption>
+    <figcaption class="narrow"><b>Fig. 2</b>Each finished task makes the lead flash and wake to re-read; an extra message first (red) wakes it again. A top-level thread sends nothing per round and reports once, after saving its result.</figcaption>
+    <p class="narrow reveal" style="margin-top:22px">The rule now is one result, one wake. A subtask delivers through its final reply and sends nothing extra. A long-running role saves its result to a file first and then sends one message with the path. What the lead has to tell its subordinates waits, and goes out in one go.</p>
   </div>
 </section>
 
-<section id="s3" data-title="Answer questions up front">
-  <div class="wrap narrow">
-    <div class="num">03</div>
-    <h2 class="reveal">Answer the questions when you hand out the work</h2>
-    <p class="reveal">Two delegated tasks each asked a question and then sat waiting. The questions showed up only as a badge in the UI and never reached the lead thread. The lead didn't know, so they kept waiting.</p>
-    <p class="reveal">A subordinate can't see its lead's conversation, and the lead may never see the subordinate's question. Say everything when you hand out the work: what to read, what it may change, what counts as done, and what principle to follow when unsure. Every brief of ours carries one line: don't use the ask tool; leave a marker file and carry on with the most reasonable reading.</p>
-  </div>
-</section>
-
-<section id="s4" data-title="Scripts keep watch">
+<section id="s4" data-title="Afternoon · The watch">
   <div class="wrap">
-    <div class="num">04</div>
-    <h2 class="reveal">Leave the watching to scripts that cost nothing</h2>
-    <p class="narrow reveal">For a while the job-manager thread was woken by a schedule every minute or two, just to ask whether a result had arrived.</p>
-    <p class="narrow reveal">Waiting doesn't need a model. T3 has webhook schedules: send a request to the URL it gives you, and the bound thread wakes. A gate script on the compute machine looks once a minute and sends a request only when a process exits, a result lands or a GPU frees up. The looking costs no tokens. Over two stretches of equal length, wake-ups fell from over two thousand to just over a hundred.</p>
+    <div class="num">AFTERNOON</div>
+    <h2 class="reveal">A watchman needn't read</h2>
+    <p class="narrow reveal">Long jobs are running on the other machine. A schedule wakes the job-manager thread every minute or two to ask one thing: is the result in yet? Before it can ask, it reads itself again.</p>
+    <p class="narrow reveal">Then we handed the watch to a small script. It looks once a minute and knocks, through a T3 webhook, only when a process exits, a result lands or a GPU frees up. The looking costs nothing. After the switch, the dots in the chart thin out at once.</p>
     <figure class="fig reveal" id="figClock">
       <div class="figbar"><span class="t" id="clockCap"></span></div>
       <canvas id="clockCanvas"></canvas>
       <div class="legend"><span><i style="background:var(--faint)"></i>Polling</span><span><i style="background:var(--blue)"></i>Hourly heartbeats</span><span><i style="background:var(--teal)"></i>Webhooks</span></div>
     </figure>
     <figcaption class="narrow"><b>Fig. 3</b>Each dot is one real wake-up. Left of the dashed line is polling; right of it, webhooks.</figcaption>
-    <p class="narrow reveal" style="margin-top:22px">Events have a flip side. If a role simply stops, its events stop too, and nobody notices. So a second free script checks on a timer whether each role's output was updated when it should have been.</p>
+    <div class="narrow fable reveal">
+      <div class="lab">A FABLE</div>
+      <h4>The Watchman</h4>
+      <p>A rich man had goods on the road. He hired a watchman and told him, “Tell me when they come.” The watchman, afraid of failing, knocked every quarter of an hour. At each knock the rich man got up, lit a candle, opened the household books at the first page and read them through, and only then asked, “Have they come?” “Not yet.” He went back to bed. Forty-eight knocks that night, the books read forty-eight times, and the goods did not come before the candle was gone.</p>
+      <p>Next day he let the watchman go and hung a bell on the gate, low enough for a cart to strike. At last he slept.</p>
+      <p>Three years later the carter died on the road, and the bell never rang again. The rich man slept very well.</p>
+    </div>
   </div>
 </section>
 
-<section id="s5" data-title="Lightest harness">
+<section id="s5" data-title="Dusk · Accounts">
   <div class="wrap narrow">
-    <div class="num">05</div>
-    <h2 class="reveal">Pick the lightest harness the job allows</h2>
-    <p class="reveal">The same model on the same task card, run in a different harness, gives about the same quality and can use an order of magnitude more tokens.</p>
-    <p class="reveal">A harness is the program around a model that reads files and runs commands for it. Every request carries its instructions and tool list, so each extra plug-in makes every request dearer. We write code in the lightest one and switch to a heavier one only for web access. When a tool fails in one harness, we try another before giving up. And we name the exact channel when dispatching: once the auto route landed on a channel with no quota left, and every task stalled.</p>
+    <div class="num">DUSK</div>
+    <h2 class="reveal">Count the wakes, not the price</h2>
+    <p class="reveal">Here is everything that woke a thread in those two weeks, entered by source:</p>
+    <div class="tw ledger reveal">
+      <table>
+        <thead><tr><th>WOKEN BY</th><th class="n">TIMES</th><th>REMARKS</th></tr></thead>
+        <tbody>
+          <tr><td>Messages from other threads</td><td class="n">6,802</td><td>The largest item. Models writing to models.</td></tr>
+          <tr><td>Scheduled tasks</td><td class="n">5,260</td><td>Over half asked one thing: is it in yet?</td></tr>
+          <tr><td>Completion notices</td><td class="n">1,908</td><td>One task done, one lead woken.</td></tr>
+          <tr><td>Typed by a person</td><td class="n">1,801</td><td>The only line in the book that is human.</td></tr>
+          <tr><td>A harness's background command ending</td><td class="n">402</td><td>The harness knocks when a long command finishes.</td></tr>
+          <tr><td>Webhooks</td><td class="n">116</td><td>Ring only when something happens.</td></tr>
+          <tr><td>Resumes after a restart</td><td class="n">75</td><td>T3 restarts and calls back whoever was mid-task.</td></tr>
+          <tr class="sum"><td>Total</td><td class="n">16,364</td><td>A person typed a little over a tenth.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal">Tokens get cheaper every year, you might say, so why keep the book at all? Because only the unit price comes down. The number of wakes doesn't fall by itself, and the scroll each wake must read only gets longer: every line added to a session is a line that every later wake reads again.</p>
+    <p class="reveal">One item tends to be left off: the harness, the program wrapped around a model that reads files and runs commands for it. Every request carries the harness's own manual and tool list. The same model on the same task card, run in a different harness, does about as well and can use an order of magnitude more tokens. We write code in the lightest one and move to a heavier one only when the job needs the web.</p>
   </div>
 </section>
 
-<section id="s6" data-title="Compute apart from command">
+<section id="s6" data-title="Night · Handover">
   <div class="wrap narrow">
-    <div class="num">06</div>
-    <h2 class="reveal">Keep compute apart from command</h2>
-    <p class="reveal">The laptop once froze under the team's computations.</p>
-    <p class="reveal">Since then compute runs on the desktop that never switches off, the laptop only gives orders, and the two T3 installs are linked so either can dispatch to the other. Two small things trip people up across machines: a link must point to a disk path on the machine holding the file, since a network drive won't open on the other side; and restarts wait until no session is running, because some harnesses don't resume after an interruption.</p>
-  </div>
-</section>
-
-<section id="s7" data-title="Add a read-only layer">
-  <div class="wrap narrow">
-    <div class="num">07</div>
-    <h2 class="reveal">Where the tool falls short, add a read-only layer</h2>
-    <p class="reveal">The user wanted to see a whole project at once: what each role is doing, what each task was told and what it handed back. T3 organises everything by thread and has no such view.</p>
-    <p class="reveal">All of it was already in T3's database. We built a session overview panel that only reads and calls no model. A Windows process bug we found while reading the source went back upstream as a fix and was merged the same day. Patches are temporary; the day T3 ships its own overview, ours comes out.</p>
-  </div>
-</section>
-
-<section id="s8" data-title="Settle the bill">
-  <div class="wrap narrow">
-    <div class="num">08</div>
-    <h2 class="reveal">Settle the bill for waking each other</h2>
-    <p class="reveal">Over two weeks, the most laborious job was getting that background bill straight. Which thread woke which, how many times, how much it re-read each time: it had to be matched up line by line. Models get replaced fast, and every new one runs up the same bill.</p>
-    <p class="reveal">If we started again, on day one we would write the roles into files and give the watching to scripts, and we would hang a clock on the threads to record how they wake each other.</p>
-    <p class="mute reveal" style="font-size:14px;margin-top:30px">Data from read-only copies of the T3 database on both machines, 14 to 28 November; the harness comparison is in section 04 of the reference architecture. Upstream fix: <a href="https://github.com/pingdotgg/t3code/pull/41857">PR #41857</a>; overview request: <a href="https://github.com/pingdotgg/t3code/discussions/29714">discussion #29714</a>. T3 Code repository: <a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a>.</p>
+    <div class="num">NIGHT</div>
+    <h2 class="reveal">Tomorrow reads one page</h2>
+    <p class="reveal">By night the lead has grown too long to read. Every time it wakes, it now has more to read than it did all day.</p>
+    <p class="reveal">It writes a one-page handover: which role it holds, what work it has in hand, how far each piece has got, what comes next. Then it is shut down.</p>
+    <p class="reveal">The thread that wakes tomorrow is a different one. It doesn't read the half million tokens. It reads that page, and then its own role card in the handbook. Threads are used up a day at a time; a role written into files outlives them all.</p>
+    <p class="lead reveal">Chances are no one will ever open that page. Before dawn tomorrow, it will be the first thing the next thread reads.</p>
+    <p class="mute reveal" style="font-size:14px;margin-top:30px">Figures come from read-only copies of the T3 database on both machines, covering two weeks in late November. The harness comparison is in section 04 of the <a href="../../architecture/en/">reference architecture</a>, which also covers how the work is split and which models do what; whether the whole approach holds up is in the <a href="../../en/">evidence report</a>. A Windows process bug we found while reading T3's source went back upstream as <a href="https://github.com/pingdotgg/t3code/pull/41857">PR #41857</a>; the overview request is <a href="https://github.com/pingdotgg/t3code/discussions/29714">discussion #29714</a>. T3 Code repository: <a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a>.</p>
   </div>
 </section>
 <footer><div class="wrap"><a href="../../en/">Reliability Corridor evidence report</a><a href="../../architecture/en/">Reference architecture</a><a href="../../sect/en/">The Sect</a><a href="../">中文版</a></div></footer>
