@@ -171,7 +171,7 @@ footer a{color:var(--mute);margin-right:18px}
 
 <header class="hero" id="top">
   <canvas id="heroCanvas"></canvas>
-  <div class="toplinks"><a href="en/">English</a><a href="https://hj-smith.github.io/reliability-corridor/">实证报告</a><a href="../sect/">门派</a></div>
+  <div class="toplinks"><a href="en/">English</a><a href="https://hj-smith.github.io/reliability-corridor/">实证报告</a><a href="../t3code/">T3 Code</a><a href="../sect/">门派</a></div>
   <div class="wrap">
     <div class="kicker">参考架构 · 2026 年 11 月</div>
     <h1>不靠人多：<br><em>可靠性从结构里来</em></h1>
@@ -356,7 +356,7 @@ footer a{color:var(--mute);margin-right:18px}
     <p class="narrow reveal">这一章回答：钱花在哪、怎么省。长会话每被叫醒一次，就把整段上下文重读一遍；消息本身多长是小头，真正的钱在"叫醒了几次"和"每次要重读多少"。下面的图把一天 24 小时摊开，每一根琥珀色的柱子是一次唤醒，高度是那一次要重读的上下文。</p>
     <figure class="fig reveal" id="figWake">
       <div class="figbar"><span class="t" id="wakeCap"></span>
-        <button class="btn on" data-preset="old">11-19 那一天</button>
+        <button class="btn on" data-preset="old">11-18 那一天</button>
         <button class="btn" data-preset="new">按现行规则</button>
       </div>
       <canvas id="wakeCanvas"></canvas>
@@ -365,7 +365,7 @@ footer a{color:var(--mute);margin-right:18px}
         <label>每次重读（万 token） <input type="range" id="wL" min="5" max="100" step="0.1" value="59.4"><output id="wLo">59.4</output></label>
       </div>
     </figure>
-    <figcaption class="narrow"><b>图 4　协作开销 ≈ 唤醒次数 × 上下文长度 × 外壳放大系数</b>（图中按同一种外壳画）。11-19 那一天：297 次 × 约 59.4 万 token，约 1.76 亿 token 只用来重读。"按现行规则"一档按规则的上限算：每小时最多一次例行唤醒（24 次）加当场报的几类急事（按 10 次算），会话超过约 27 万 token 就换新。</figcaption>
+    <figcaption class="narrow"><b>图 4　协作开销 ≈ 唤醒次数 × 上下文长度 × 外壳放大系数</b>（图中按同一种外壳画）。11-18 那一天：297 次 × 约 59.4 万 token，约 1.76 亿 token 只用来重读。"按现行规则"一档按规则的上限算：每小时最多一次例行唤醒（24 次）加当场报的几类急事（按 10 次算），会话超过约 27 万 token 就换新。</figcaption>
     <div class="narrow">
       <p class="reveal">钱的分布也说明该从哪里省：一周可定价的开支里，前沿推理层（Claude Opus 等）占 97.6%，低价执行层（DeepSeek）不到 0.03%。所以省钱先砍唤醒次数、重外壳和过期的规矩，而不是把核心模型降级；能交给便宜模型照单做的活，尽量拆细了交下去。</p>
       <h3 class="reveal">省钱的六个做法</h3>

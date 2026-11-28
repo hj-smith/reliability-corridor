@@ -171,7 +171,7 @@ footer a{color:var(--mute);margin-right:18px}
 
 <header class="hero" id="top">
   <canvas id="heroCanvas"></canvas>
-  <div class="toplinks"><a href="../">中文</a><a href="https://hj-smith.github.io/reliability-corridor/en/">Evidence report</a><a href="../../sect/en/">The Sect</a></div>
+  <div class="toplinks"><a href="../">中文</a><a href="https://hj-smith.github.io/reliability-corridor/en/">Evidence report</a><a href="../../t3code/en/">T3 Code</a><a href="../../sect/en/">The Sect</a></div>
   <div class="wrap">
     <div class="kicker">REFERENCE ARCHITECTURE · NOVEMBER 2026</div>
     <h1>Not more agents —<br><em>reliability comes from structure</em></h1>
@@ -365,7 +365,7 @@ footer a{color:var(--mute);margin-right:18px}
         <label>Tokens reread per wake-up <input type="range" id="wL" min="5" max="100" step="0.1" value="59.4"><output id="wLo">594k</output></label>
       </div>
     </figure>
-    <figcaption class="narrow"><b>Figure 4 · Coordination cost ≈ wake-ups × context length × harness multiplier</b> (drawn for a single harness). On Nov 19: 297 wake-ups × about 594k tokens, roughly 176 million tokens spent only on rereading. “Current rules” uses the rules’ upper bound: at most one routine wake-up an hour (24) plus a few urgent reports (counted as 10), with sessions renewed once they pass about 270k tokens.</figcaption>
+    <figcaption class="narrow"><b>Figure 4 · Coordination cost ≈ wake-ups × context length × harness multiplier</b> (drawn for a single harness). On Nov 18: 297 wake-ups × about 594k tokens, roughly 176 million tokens spent only on rereading. “Current rules” uses the rules’ upper bound: at most one routine wake-up an hour (24) plus a few urgent reports (counted as 10), with sessions renewed once they pass about 270k tokens.</figcaption>
     <div class="narrow">
       <p class="reveal">Where the money goes also shows where to save. Frontier reasoning (Claude Opus and peers) takes 97.6% of a week’s priceable spend, and the low-cost execution tier (DeepSeek) less than 0.03%. So savings come first from fewer wake-ups, lighter harnesses and expired rules — not from downgrading the core model. Work a cheap model can do from a card gets split finely and handed down.</p>
       <h3 class="reveal">Six ways to cut the bill</h3>
