@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmarking Open Machine-Learned Interatomic Potentials on Acid-Catalyzed Arylamine–Aldehyde Condensation</title>
+<meta name="description" content="Academic interactive benchmark of ten open machine-learned interatomic potentials against ωB97M-V/def2-TZVPD across 30 closed-shell reactions and 5 acid-cluster transition-state frames.">
+<style>
+:root{
+  --bg:#060a10;--bg2:#0b111b;--panel:#0d1420;--line:#1a2535;
+  --ink:#edf3fb;--mute:#8ea3be;--faint:#556882;
+  --teal:#34c99e;--amber:#eab046;--violet:#a088ff;--rose:#f06a5a;--steel:#7f9cc4;--blue:#58a6ff;--hi:#edf3fb;
+  --mono:"SF Mono","Cascadia Mono",Consolas,"PingFang SC",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Segoe UI",sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#ffffff;--bg2:#f4f6f9;--panel:#ffffff;--line:#d8dee8;
+  --ink:#121620;--mute:#566174;--faint:#a3acba;
+  --teal:#0e8f6c;--amber:#b07a10;--violet:#5b45c9;--rose:#c8412f;--steel:#3e6496;--blue:#1f6fd1;--hi:#121620;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg) radial-gradient(1200px 700px at 72% -8%,rgba(88,166,255,.08),transparent 60%);
+  color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.84;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:0 28px}
+.narrow{max-width:760px}
+
+/* Progress bar, toplinks & floating TOC (matching Reliability Corridor site) */
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));box-shadow:0 0 8px var(--blue);z-index:60}
+.toplinks{position:absolute;top:18px;right:28px;z-index:20;display:flex;gap:8px;font-size:12.5px;flex-wrap:wrap;justify-content:flex-end}
+.toplinks a{color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:rgba(6,10,16,.65);transition:.2s}
+.toplinks a:hover{color:var(--ink);border-color:var(--faint);text-decoration:none}
+nav.toc{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;gap:10px}
+nav.toc a{display:block;width:8px;height:8px;border-radius:50%;background:var(--faint);transition:.3s;position:relative}
+nav.toc a.on{background:var(--teal);box-shadow:0 0 0 4px rgba(52,201,158,.18)}
+nav.toc a span{position:absolute;right:16px;top:-7px;white-space:nowrap;font-size:12px;color:var(--mute);opacity:0;transition:.2s;pointer-events:none;background:rgba(6,10,16,.88);padding:2px 8px;border-radius:4px;border:1px solid var(--line)}
+nav.toc a:hover span{opacity:1}
+
+/* Hero Direction A: Split Optical Bench */
+header.hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:84px 0 46px;position:relative;border-bottom:1px solid var(--line);
+}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1.12fr;gap:38px;align-items:center}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;color:var(--blue);margin-bottom:15px}
+h1{font-size:clamp(32px,3.75vw,50px);line-height:1.16;font-weight:700;letter-spacing:-.015em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--blue),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:20px;font-size:clamp(15.8px,1.45vw,18.2px);color:var(--ink);opacity:.9;line-height:1.78;max-width:36em}
+.meta{margin-top:20px;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.03em;line-height:1.6}
+
+/* Live interactive bench */
+.bench{
+  background:linear-gradient(180deg,rgba(13,20,32,.94),rgba(8,13,21,.98));
+  border:1px solid rgba(148,178,214,.22);border-radius:16px;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;
+}
+.bench-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(6,10,16,.65);
+}
+.bench-title{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.switch{display:inline-flex;background:rgba(6,10,16,.9);border:1px solid var(--line);border-radius:999px;padding:3px;gap:4px}
+.switch button{
+  font:inherit;font-size:12px;border:none;background:transparent;color:var(--mute);
+  padding:5px 13px;border-radius:999px;cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.switch button.on[data-b="tzvp"]{background:var(--rose);color:#fff;font-weight:600}
+.switch button.on[data-b="tzvpd"]{background:var(--teal);color:#060a10;font-weight:600}
+.bench-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.bk{background:rgba(10,16,26,.92);padding:11px 14px}
+.bk span{display:block;font-size:11.5px;color:var(--faint)}
+.bk b{display:block;font-family:var(--mono);font-size:22px;margin-top:2px;font-variant-numeric:tabular-nums}
+#heroBenchCanvas{display:block;width:100%;height:278px}
+.bench-foot{
+  padding:11px 16px;border-top:1px solid var(--line);font-size:12.6px;color:var(--mute);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+}
+.bench-foot b{color:var(--ink)}
+
+/* Overview verdict cards */
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.card{background:rgba(13,20,32,.74);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;color:var(--ink);transition:border-color .2s,background .2s}
+a.card:hover{border-color:var(--teal);background:var(--panel);text-decoration:none}
+.card .ctag{font-family:var(--mono);font-size:11.5px;color:var(--blue)}
+.card h3{font-size:17px;line-height:1.45;margin:0;color:var(--hi)}
+.card p{font-size:14px;color:var(--mute);line-height:1.68;margin:0}
+.card .clink{margin-top:auto;font-size:12.8px;color:var(--teal)}
+
+/* Section rhythm */
+section{padding:92px 0 28px;position:relative}
+section h2{scroll-margin-top:26px}
+.num{font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;color:var(--blue);margin-bottom:10px}
+h2{font-size:clamp(25px,3.2vw,39px);line-height:1.25;font-weight:700;margin-bottom:18px;max-width:24em}
+h3{font-size:19px;margin:34px 0 12px;font-weight:650;color:var(--hi)}
+p{margin:0 0 1.08em}
+.lead{font-size:clamp(17px,1.65vw,19.6px);line-height:1.78;color:var(--ink)}
+.mute{color:var(--mute)}
+
+/* KPI Strip */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:34px 0 12px;border-radius:10px;overflow:hidden}
+.stat{background:var(--bg);padding:20px 18px}
+.stat b{display:block;font-family:var(--mono);font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hi)}
+.stat span{display:block;margin-top:8px;font-size:12.8px;color:var(--mute);line-height:1.5}
+
+/* Optical figure cards */
+.fig{
+  margin:28px 0 10px;
+  background:linear-gradient(180deg,rgba(13,20,32,.93),rgba(8,13,21,.97));
+  border:1px solid rgba(148,178,214,.18);border-radius:14px;
+  box-shadow:0 0 0 1px rgba(88,166,255,.04),0 18px 54px rgba(0,0,0,.45);
+  overflow:hidden;position:relative;
+}
+.fig canvas{display:block;width:100%}
+.figbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(7,11,18,.58)}
+.figbar .t{font-size:12.5px;color:var(--mute);margin-right:auto;font-family:var(--mono)}
+.btn{
+  font:inherit;font-size:12.2px;color:var(--mute);background:transparent;
+  border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;
+  transition:all .18s;white-space:nowrap;
+}
+.btn:hover{color:var(--ink);border-color:var(--faint)}
+.btn.on{color:#060a10;background:var(--hi);border-color:var(--hi);font-weight:600}
+.btn.teal.on{color:#060a10;background:var(--teal);border-color:var(--teal)}
+.btn.rose.on{color:#fff;background:var(--rose);border-color:var(--rose)}
+.btn.amber.on{color:#060a10;background:var(--amber);border-color:var(--amber)}
+.ctl{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);background:rgba(7,11,18,.4)}
+.ctl label{display:flex;align-items:center;gap:10px}
+.ctl input[type=range]{accent-color:var(--teal);width:165px;cursor:pointer}
+.ctl output{font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;min-width:4.2em}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:12px;color:var(--mute);padding:10px 16px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+figcaption{font-size:13.8px;color:var(--mute);line-height:1.7;margin:10px 2px 0}
+figcaption b{color:var(--ink);font-weight:600}
+
+/* Inspector Dock (for 30 reactions) */
+.insp-dock{
+  padding:15px 18px;border-top:1px solid var(--line);background:rgba(6,10,16,.8);
+  display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:center;
+}
+.insp-id{font-size:15px;font-weight:700;color:var(--hi);margin-bottom:4px}
+.insp-meta{font-family:var(--mono);font-size:12px;color:var(--teal)}
+.insp-vals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.iv{background:rgba(13,20,32,.9);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.iv span{display:block;font-size:11px;color:var(--faint);font-family:var(--mono)}
+.iv b{display:block;font-family:var(--mono);font-size:14.5px;margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* Collapsible details drawer */
+details.detail-box{margin:16px 0 8px;border:1px solid var(--line);border-radius:10px;background:rgba(13,20,32,.52);overflow:hidden}
+details.detail-box[open]{background:rgba(13,20,32,.78)}
+details.detail-box summary{list-style:none;cursor:pointer;padding:10px 16px;font-size:13.5px;color:var(--mute);display:flex;align-items:center;gap:8px;user-select:none}
+details.detail-box summary::-webkit-details-marker{display:none}
+details.detail-box summary::before{content:"+";font-family:var(--mono);font-size:14px;color:var(--teal);width:18px;height:18px;border-radius:50%;border:1px solid rgba(52,201,158,.4);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+details.detail-box[open] summary::before{content:"−"}
+.detail-body{padding:6px 18px 16px 42px;font-size:14px;line-height:1.74;color:var(--mute);border-top:1px solid rgba(26,37,53,.65)}
+.detail-body p{margin:8px 0 0}
+.detail-body b{color:var(--ink)}
+
+/* Interactive Diagnostic Checklist Table */
+.tr-wrap{margin:24px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.tr-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(6,10,16,.65)}
+.tr-bar span{font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+.tr-table{width:100%;border-collapse:collapse;font-size:13.8px}
+.tr-table th{text-align:left;padding:10px 14px;color:var(--faint);font-size:12px;font-family:var(--mono);border-bottom:1px solid var(--line);background:rgba(6,10,16,.4)}
+.tr-table td{padding:11px 14px;border-bottom:1px solid rgba(26,37,53,.75);vertical-align:top;color:var(--mute);line-height:1.65}
+.tr-table tr.chk-row{cursor:pointer;transition:background .15s}
+.tr-table tr.chk-row:hover{background:rgba(88,166,255,.06)}
+.tr-table tr.chk-row.checked{background:rgba(52,201,158,.1)}
+.tr-table tr.chk-row.checked td{color:var(--ink)}
+.tr-table tr.truth-row td{background:rgba(240,106,90,.07);color:var(--ink);border-top:1px solid rgba(240,106,90,.35)}
+.tr-num{font-family:var(--mono);color:var(--blue);white-space:nowrap;width:46px}
+
+/* Summary Conclusions Box */
+.verdict-doc{
+  margin:30px 0 12px;padding:28px 32px;border:1px solid rgba(148,178,214,.28);border-radius:12px;
+  background:linear-gradient(180deg,rgba(11,17,27,.95),rgba(6,10,16,.98));
+  font-size:15px;line-height:1.86;
+}
+.vd-head{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.vd-head h3{margin:0;font-size:20px;color:var(--hi);letter-spacing:.04em}
+.vd-head span{font-family:var(--mono);font-size:12px;color:var(--amber)}
+.vd-item{margin-bottom:12px;color:var(--mute)}
+.vd-item b{color:var(--ink)}
+.vd-ruling{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);color:var(--hi)}
+
+/* License & Model matrix table */
+.tw{overflow-x:auto;margin:20px 0}
+table.data-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.data-tbl th,table.data-tbl td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.data-tbl th{color:var(--mute);font-size:12px;font-family:var(--mono);white-space:nowrap}
+table.data-tbl td.n,table.data-tbl th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.yes{background:rgba(52,201,158,.14);color:var(--teal);border:1px solid rgba(52,201,158,.35)}
+.pill.no{background:rgba(240,106,90,.14);color:var(--rose);border:1px solid rgba(240,106,90,.35)}
+.pill.gpl{background:rgba(234,176,70,.14);color:var(--amber);border:1px solid rgba(234,176,70,.35)}
+
+/* Tooltip, reveal, footer */
+#tip{position:fixed;z-index:75;pointer-events:none;background:var(--panel);border:1px solid rgba(148,178,214,.35);border-radius:10px;padding:10px 13px;max-width:300px;font-size:12.5px;line-height:1.58;opacity:0;transition:opacity .12s;box-shadow:0 12px 36px rgba(0,0,0,.55);color:var(--ink)}
+#tip b{display:block;font-size:13.5px;color:var(--hi);margin-bottom:2px}
+#tip .m{color:var(--teal);font-family:var(--mono);font-size:11.5px;margin-bottom:4px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+footer{padding:52px 0 80px;border-top:1px solid var(--line);margin-top:54px;color:var(--faint);font-size:13px;line-height:1.75}
+footer a{color:var(--mute);margin-right:16px}
+
+/* Responsive */
+@media(max-width:920px){
+  .hero-grid,.two-col,.three-col,.insp-dock{grid-template-columns:1fr}
+  .insp-vals{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .wrap{padding:0 16px}
+  header.hero{padding:68px 0 36px;min-height:auto}
+  .toplinks{top:10px;right:12px;gap:5px}
+  .toplinks a{padding:3px 9px;font-size:11.5px}
+  nav.toc{display:none}
+  section{padding:64px 0 20px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat b{font-size:26px}
+  .bk b{font-size:18px}
+  .verdict-doc{padding:20px 18px}
+}
+
+:root{--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif;--mono:"SF Mono","JetBrains Mono","Cascadia Mono",ui-monospace,Consolas,monospace;}
+header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+<div class="toplinks">
+  <a href="../">中文</a>
+  <a href="../../en/">Reliability Corridor</a>
+  <a href="../../architecture/en/">Architecture</a>
+  <a href="../../t3code/en/">T3 Code</a>
+  <a href="../../sect/en/">The Sect</a>
+</div>
+<nav class="toc" id="toc"></nav>
+
+<!-- ===================== HERO (Interactive Reference-Basis Switch) ===================== -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">OPEN MLIP BENCHMARK · v1.1</div>
+        <h1>Benchmarking Open Machine-Learned Interatomic Potentials on <em>Acid-Catalyzed Arylamine–Aldehyde Condensation</em></h1>
+        <p class="sub">Against the training reference ωB97M-V/def2-TZVPD, three OMol25 foundation models achieve 0.104–0.244 kcal/mol MAE on 30 closed-shell reactions while seven others span 1.11–3.77 kcal/mol. On acid-cluster transition-state frames, errors decompose into shared association underbinding and opposite-sign intrinsic components, while substituting diffuse-deficient def2-TZVP introduces up to about 1 kcal/mol of reference shift and flips the benchmark conclusion.</p>
+        <p class="meta">v1.1 · 2026-11-29 · 10 open models · 30 public balanced reactions · 5 acid-cluster TS frames · ωB97M-V/def2-TZVPD reference</p>
+      </div>
+
+      <div class="bench">
+        <div class="bench-top">
+          <span class="bench-title">5 Acid-Cluster TS Frames · Reference Basis Toggle</span>
+          <div class="switch" id="basisSwitch">
+            <button data-b="tzvp">def2-TZVP (no diffuse)</button>
+            <button class="on" data-b="tzvpd">def2-TZVPD (training level)</button>
+          </div>
+        </div>
+        <div class="bench-kpis">
+          <div class="bk"><span>UMA-s-1.2 5-frame mean</span><b id="kUma" style="color:var(--rose)">+0.92</b></div>
+          <div class="bk"><span>DPA4-Plus 5-frame mean</span><b id="kDpa" style="color:var(--teal)">+0.05</b></div>
+          <div class="bk"><span>TZVP − TZVPD mean</span><b id="kShift" style="color:var(--blue)">0.00 ref</b></div>
+        </div>
+        <canvas id="heroBenchCanvas"></canvas>
+        <div class="bench-foot">
+          <span id="benchMsg"><b>def2-TZVPD reference (training level):</b> 5-frame means are +0.917 (UMA) and +0.045 kcal/mol (DPA4); on the 4-frame split, DPA4 cancels +0.389 baseline against −0.325 intrinsic.</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--faint)">kcal/mol · Model − DFT</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <a class="card" href="#s1">
+        <span class="ctag">01 · CLOSED-SHELL REACTION ENERGIES</span>
+        <h3>Three OMol25 foundation models reach 0.104–0.244 kcal/mol; seven others span 1.11–3.77</h3>
+        <p>On identical DFT geometries, UMA-s-1.2 (0.104), DPA4-Plus (0.141), and OrbMol (0.244) clearly outperform the remaining potentials (1.114–3.775). MACE-POLAR-1 trains on OMol25 yet posts 1.11–1.21; AIMNet2 and AIMNet2-rxn still record 3.15 and 3.02 kcal/mol on the sulfur-free subset.</p>
+        <span class="clink">View closed-shell reaction energies →</span>
+      </a>
+      <a class="card" href="#s2">
+        <span class="ctag">02 · TRANSITION-STATE DECOMPOSITION</span>
+        <h3>TS bias splits into shared association and opposite-sign intrinsic parts; basis choice flips conclusions</h3>
+        <p>Across the four composition-matched TS frames, UMA total bias +0.946 = +0.257 baseline + 0.689 intrinsic, while DPA4 +0.064 = +0.389 − 0.325 kcal/mol. Under UMA free optimization, amine-N addition deviates by +5.304 kcal/mol.</p>
+        <span class="clink">View TS error decomposition &amp; free relaxation →</span>
+      </a>
+      <a class="card" href="#s3">
+        <span class="ctag">03 · DISAGREEMENT, UNCERTAINTY &amp; LICENSES</span>
+        <h3>Model disagreement and ensemble σ miss shared bias; accuracy and commercial rights diverge</h3>
+        <p>Dual-model disagreement equals the difference of errors and cannot detect shared association bias or reference mismatch; AIMNet2-rxn ensemble σ understates true errors by a median factor of 2.67×. Among sub-kcal models, only UMA-s-1.2 (AUP + citation) and OrbMol (Apache-2.0) allow commercial use.</p>
+        <span class="clink">View disagreement analysis &amp; selection matrix →</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== SECTION 1: CLOSED-SHELL REACTION ENERGIES ===================== -->
+<section id="s1" data-title="Closed-Shell Energies">
+  <div class="wrap narrow">
+    <div class="num">01 · Closed-Shell Reaction Energies</div>
+    <h2 class="reveal">Accuracy of ten open potentials across 30 balanced reactions</h2>
+    <p class="lead reveal">We evaluate p-toluenesulfonic acid–catalyzed condensation of N-phenyl-1-naphthylamine with 1-naphthaldehyde as a representative acid-catalyzed organic system (50–100 atoms). On an A100 GPU, a single 50-atom ωB97M-V/def2-TZVP single-point calculation takes 42 s, whereas open machine-learned interatomic potentials (MLIPs) require roughly 1 s on 4 CPU threads. To quantify accuracy limits in strong-acid, ion-pair, and multi-site condensation chemistry, ten open models were evaluated on identical DFT geometries.</p>
+    <p class="reveal">The public benchmark comprises 30 balanced reactions spanning acid association, carbinol addition, esterification, bridging, cyclization, and ion-pair formation, referenced to gas-phase ωB97M-V/def2-TZVPD electronic energy differences (error = Model − DFT, in kcal/mol). Three OMol25-trained foundation models (UMA-s-1.2, DPA4-Plus, and OrbMol) achieve mean absolute errors (MAEs) of 0.104–0.244 kcal/mol, whereas the remaining seven models span 1.114–3.775 kcal/mol.</p>
+    <details class="detail-box reveal">
+      <summary>Protocol, subsets, and UMA's largest error point (−0.445 kcal/mol)</summary>
+      <div class="detail-body">
+        <p><b>Protocol &amp; subsets:</b> Each model ran sequentially in an isolated process pinned to 4 CPU compute threads and 1 inter-op thread. The Public 30 set contains 10 sulfur-free and 20 sulfur-containing reactions; excluding 2 free-ion reactions yields a common 28-reaction neutral closed-shell subset applicable to neutral-only models. AIMNet2-rxn covers all 10 sulfur-free neutral reactions within its CHNO domain.</p>
+        <p><b>Origin of UMA's −0.445 kcal/mol error:</b> This occurs on naphthyl-C4 diaryl etherification. The 97-atom ether product is the sole structure among 69 inputs evaluated without density fitting (DF-JK), while the remaining species used DF-JK. All three independent OMol25 models exhibit negative errors of similar magnitude on this reaction (UMA −0.445, DPA4 −0.245, OrbMol −0.351 kcal/mol), pointing primarily to a reference single-point algorithm difference.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><b style="color:var(--teal)">0.104</b><span>UMA-s-1.2 MAE on Public 30 (kcal/mol); DPA4-Plus is 0.141, within reference numerical noise</span></div>
+      <div class="stat"><b style="color:var(--blue)">0.244</b><span>OrbMol MAE (max 0.588 kcal/mol); Apache-2.0 commercial weights at 0.52 s/species on CPU</span></div>
+      <div class="stat"><b style="color:var(--amber)">1.11 / 1.21</b><span>MACE-POLAR-1-L/M MAE despite OMol25 training, showing dataset identity does not ensure parity</span></div>
+      <div class="stat"><b style="color:var(--rose)">3.15 / 3.02</b><span>AIMNet2 &amp; AIMNet2-rxn MAE on the 10 sulfur-free neutral reactions inside their domain</span></div>
+    </div>
+
+    <figure class="fig reveal">
+      <div class="figbar" id="pubBtns">
+        <span class="t">Figure 1A · Public 30 MAE and Max |error| across ten open models (hover for details)</span>
+        <button class="btn on" data-sub="mae">All applicable</button>
+        <button class="btn" data-sub="noS">Sulfur-free (10)</button>
+        <button class="btn" data-sub="withS">With sulfur (20)</button>
+        <button class="btn" data-sub="c28">Common 28</button>
+        <button class="btn teal on" data-sc="log">Log scale</button>
+        <button class="btn" data-sc="lin">Linear</button>
+      </div>
+      <canvas id="pub30Canvas" style="height:370px"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--teal)"></i>Sub-kcal OMol25 models (&lt; 0.3)</span>
+        <span><i style="background:var(--blue)"></i>Mid-tier models (1.0–1.5)</span>
+        <span><i style="background:var(--rose)"></i>High-error models (&gt; 1.5)</span>
+        <span><i style="background:rgba(148,178,214,0.35)"></i>Gray bar: Max |error|</span>
+      </div>
+    </figure>
+    <figcaption class="narrow"><b>Stratification by sulfur content shows that large errors are not confined to sulfonate species.</b> In the "Sulfur-free (10)" view, AIMNet2-rxn stays strictly inside its neutral CHNO domain yet yields an MAE of 3.024 kcal/mol (mean signed deviation +2.836 kcal/mol). MACE-OFF23 and Egret-1 show larger MAEs on sulfur-free reactions (2.172 and 1.442) than on sulfur-containing ones (1.684 and 1.137). Meanwhile, MACE-POLAR-1-L/M trains on OMol25 at the same level of theory yet gives 1.114/1.206 kcal/mol, highlighting the role of architecture and effective capacity.</figcaption>
+
+    <figure class="fig reveal" style="margin-top:24px">
+      <div class="figbar" id="rxnFilterBtns">
+        <span class="t">Figure 1B · Per-reaction residual distribution across Public 30 (click any column #1–#30)</span>
+        <button class="btn on" data-rf="ALL">All 30</button>
+        <button class="btn" data-rf="NOS">Sulfur-free (10)</button>
+        <button class="btn" data-rf="S">With sulfur (20)</button>
+      </div>
+      <canvas id="rxnCanvas" style="height:215px;cursor:pointer"></canvas>
+      <div class="insp-dock">
+        <div>
+          <div class="insp-id" id="rxnName"></div>
+          <div class="insp-meta" id="rxnMeta"></div>
+        </div>
+        <div class="insp-vals" id="rxnVals"></div>
+      </div>
+    </figure>
+    <figcaption class="narrow"><b>Per-reaction errors for three representative potentials.</b> Teal markers denote UMA-s-1.2 (all within ±0.45 kcal/mol), amber markers denote g-xTB (−8.650 kcal/mol on free-ion dissociation), and rose markers denote AIMNet2 (+9.677 kcal/mol on etherification and −8.290 kcal/mol on aza-quinone methide formation).</figcaption>
+  </div>
+</section>
+
+<!-- ===================== SECTION 2: TS ERROR DECOMPOSITION ===================== -->
+<section id="s2" data-title="TS Decomposition">
+  <div class="wrap narrow">
+    <div class="num">02 · Transition-State Error Decomposition</div>
+    <h2 class="reveal">Free-optimization site bias and transition-state error decomposition</h2>
+    <p class="lead reveal">Single-point accuracy on fixed DFT geometries does not directly carry over to autonomous conformer search or transition-state optimization. Here we examine two realistic regimes: four-site free geometry optimization for carbinol addition, and error decomposition across five acid-cluster transition-state frames along the naphthyl-C4 pathway.</p>
+    <p class="reveal">Across the four competing carbinol addition sites of N-phenyl-1-naphthylamine, UMA-s-1.2 fixed-geometry errors remain below 0.09 kcal/mol (+0.004 kcal/mol at the amine nitrogen). When UMA performs a 10-conformer search and geometry relaxation to 0.05 eV/Å for each species (60 converged conformers), errors at the three carbon sites stay at 0.364–1.118 kcal/mol (mean 0.767 kcal/mol), while the amine nitrogen jumps to +5.304 kcal/mol, dropping from third to last in thermodynamic order (from naphthyl-C2 &lt; phenyl-para &lt; amine-N &lt; naphthyl-C4 to naphthyl-C2 &lt; phenyl-para &lt; naphthyl-C4 &lt; amine-N). This +5.30 kcal/mol is an end-to-end deviation from UMA's own conformer search and geometry optimization, including conformer differences.</p>
+  </div>
+
+  <div class="wrap">
+    <figure class="fig reveal">
+      <div class="figbar" id="siteBtns">
+        <span class="t">Figure 2A · Four-site carbinol addition: Fixed DFT geometry vs UMA free optimization</span>
+        <button class="btn" data-sm="fixed">Fixed DFT geometry</button>
+        <button class="btn rose on" data-sm="opt">UMA free optimization</button>
+      </div>
+      <canvas id="siteCanvas" style="height:245px"></canvas>
+    </figure>
+    <figcaption class="narrow"><b>Comparison of fixed-geometry and free-optimization errors across competing addition sites.</b> Carbon sites remain usable for initial screening, whereas heteroatom addition sites (+5.304 kcal/mol at amine-N) and carbon-site margins below 1 kcal/mol require DFT verification.</figcaption>
+  </div>
+
+  <div class="wrap narrow" style="margin-top:48px">
+    <h3 class="reveal">Reference-basis effect and two-component TS error decomposition</h3>
+    <p class="reveal">Across the five acid-cluster transition-state frames (UMA-surface TS geometries, referenced to separated monomers), replacing diffuse-deficient def2-TZVP with the training basis def2-TZVPD reveals a systematic reference shift (TZVP − TZVPD) of −0.086 and −0.410 kcal/mol for three-molecule clusters and −0.734 to −1.005 kcal/mol for four-molecule clusters (5-frame mean −0.604 kcal/mol). Consequently, the 5-frame mean bias drops from +1.520 to +0.917 kcal/mol for UMA and from +0.649 to +0.045 kcal/mol for DPA4, reversing the benchmark assessment of DPA4.</p>
+    <p class="reveal">Under def2-TZVPD, each frame error is decomposed as <code>ε_frame = ε_assoc + ε_intrinsic</code>, where the association baseline is approximated by composition-matched DFT minima: <code>ε_assoc ≈ ε_entry + (n_acid − 1) ε_dimer</code>. At DFT minima, both models exhibit shared underbinding of acid complexes: +0.123 (UMA) and +0.233 kcal/mol (DPA4) on the termolecular entry complex, and +0.269 (UMA) and +0.313 kcal/mol (DPA4) on the p-toluenesulfonic acid dimer. Comparing single-acid vs dual-acid pairs, the C–C bond-formation increment (+0.27 UMA, +0.30 DPA4) matches the acid-dimer underbinding; for rearomatization deprotonation, DPA4 (+0.38) stays near the dimer term whereas UMA (+0.82) adds roughly +0.5 kcal/mol to the intrinsic TS term.</p>
+    <p class="reveal">The amine-relay TS frame adds a second arylamine rather than a second acid and has no composition-matched minimum baseline, so it is excluded from the decomposition. Across the four matched frames, the residual intrinsic TS component carries opposite signs: +0.783, +0.319, +0.781, and +0.873 kcal/mol for UMA, versus −0.402, −0.279, −0.411, and −0.209 kcal/mol for DPA4. Averaged over these four frames, UMA's total bias (+0.946 kcal/mol) sums +0.257 baseline and +0.689 intrinsic, whereas DPA4's total bias (+0.064 kcal/mol) cancels +0.389 baseline against −0.325 intrinsic (distinct from the unsplit 5-frame means of +0.917 and +0.045 kcal/mol). Thus, relative to reactant complexes, DPA4 underestimates in-complex barriers by ~0.33 kcal/mol.</p>
+    <details class="detail-box reveal">
+      <summary>TS geometry frequencies and physical interpretation</summary>
+      <div class="detail-body">
+        <p><b>Geometries &amp; frequencies:</b> All five frames are TS geometries on the UMA potential energy surface evaluated with identical-coordinate single-point TZVP, TZVPD, and DPA4 calculations. The single-acid C–C TS frame has an additional −27 cm⁻¹ soft mode; relaxing it with UMA shifts the energy by only −0.011 kcal/mol, leaving same-frame comparisons unaffected. The dual-acid C–C TS frame has a single imaginary mode (−416 cm⁻¹).</p>
+        <p><b>Physical origin:</b> Shared acid-cluster underbinding appears across four OMol25 models (including OrbMol and MACE-POLAR-1-L) and likely reflects sparse coverage of strong arylsulfonic acid H-bond clusters in OMol25 together with finite-cutoff underrepresentation of non-local dispersion and many-body polarization. Opposite-sign intrinsic TS components between two models trained on identical OMol25 labels point to differences in architecture and effective capacity (compact multi-task UMA-s-1.2 vs single-domain 100M DPA4-Plus).</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="wrap">
+    <figure class="fig reveal">
+      <div class="figbar" id="decBtns">
+        <span class="t">Figure 2B · 4-frame TS error decomposition (def2-TZVPD)</span>
+        <button class="btn" data-ds="0">1. Total bias</button>
+        <button class="btn amber" data-ds="1">2. Assoc. baseline</button>
+        <button class="btn teal on" data-ds="2">3. Full split</button>
+      </div>
+      <canvas id="decompCanvas" style="height:290px"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--amber)"></i>Shared association baseline ε_assoc (4-frame mean: UMA +0.257 / DPA4 +0.389)</span>
+        <span><i style="background:var(--rose)"></i>UMA intrinsic TS component (4-frame mean +0.689, additive)</span>
+        <span><i style="background:var(--teal)"></i>DPA4 intrinsic TS component (4-frame mean −0.325, cancelling)</span>
+        <span><i style="background:var(--hi)"></i>White diamond: total monomer-referenced bias ε_frame</span>
+      </div>
+    </figure>
+    <figcaption class="narrow"><b>Quantitative decomposition of the four composition-matched TS frames.</b> For UMA, positive association and positive intrinsic terms add to +0.946 kcal/mol; for DPA4, +0.389 baseline and −0.325 intrinsic cancel to +0.064 kcal/mol. Consequently, in-complex barrier heights still require DFT single-point refinement even for DPA4.</figcaption>
+  </div>
+</section>
+
+<!-- ===================== SECTION 3: MODEL DISAGREEMENT & UNCERTAINTY ===================== -->
+<section id="s3" data-title="Disagreement & UQ">
+  <div class="wrap narrow">
+    <div class="num">03 · Model Disagreement &amp; Uncertainty</div>
+    <h2 class="reveal">Detection limits of dual-model disagreement and ensemble variance</h2>
+    <p class="lead reveal">Defining dual-model disagreement as the energy difference between UMA-s-1.2 and DPA4-Plus yields an exact algebraic identity: <code>E(UMA) − E(DPA4) ≡ ε(UMA) − ε(DPA4)</code>. Disagreement therefore measures only the non-shared component of model error and is identically insensitive to any shared bias.</p>
+    <p class="reveal">Across the five TS frames, disagreement values are 1.075, 0.488, 0.828, 1.038, and 0.928 kcal/mol. Under def2-TZVPD, where DPA4 net bias is near zero, disagreement tracks UMA error within 0.34 kcal/mol, yet still misses shared association underbinding: on the dual-acid cluster deprotonation frame, disagreement is 0.928 kcal/mol (below a 1.0 kcal/mol threshold) while UMA's actual error reaches +1.265 kcal/mol. Under mismatched def2-TZVP, shared basis error adds 0.09–1.01 kcal/mol while disagreement remains unchanged.</p>
+    <p class="reveal">Same-architecture ensemble standard deviation exhibits a parallel two-level limitation. Across the 10 sulfur-free reactions applicable to AIMNet2-rxn, all four members share a systematic offset (mean signed deviation +2.836 kcal/mol; 9 of 10 biased high) that member dispersion σ cannot observe, leaving all 10 reactions above 1σ and 9 above 2σ with a median <code>|ε|/σ</code> of 2.67 (range 1.04–10.66). Even after subtracting the +2.84 kcal/mol mean offset, the median <code>|ε − MSD|/σ</code> remains 2.0 (range 0.4–6.2). Although σ correlates with <code>|ε|</code> (Pearson r = 0.783, Spearman ρ = 0.552) for relative ranking, it underestimates absolute error magnitude.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="two-col reveal">
+      <figure class="fig" style="margin:0">
+        <div class="figbar" id="disBtns">
+          <span class="t">Figure 3A · Dual-model disagreement vs max |error| (5 TS frames)</span>
+          <button class="btn teal on" data-db="tzvpd">TZVPD</button>
+          <button class="btn rose" data-db="tzvp">TZVP</button>
+        </div>
+        <canvas id="disCanvas" style="height:270px"></canvas>
+        <div class="ctl">
+          <label>Disagreement threshold (kcal/mol)<input type="range" id="thrSlider" min="30" max="130" value="100"><output id="thrOut">1.00</output></label>
+        </div>
+      </figure>
+
+      <figure class="fig" style="margin:0">
+        <div class="figbar">
+          <span class="t">Figure 3B · AIMNet2-rxn 4-member σ vs true |error| (n=10)</span>
+        </div>
+        <canvas id="sigCanvas" style="height:270px"></canvas>
+        <div class="ctl" style="justify-content:space-between">
+          <span>Dashed y = x, 2x · Solid median 2.67σ</span>
+          <span style="font-family:var(--mono);color:var(--violet)">Hover for ratio</span>
+        </div>
+      </figure>
+    </div>
+    <figcaption class="narrow"><b>Empirical performance of disagreement thresholds and ensemble uncertainty.</b> At a 1.0 kcal/mol threshold under TZVPD, the dual-acid deprotonation frame (0.928 disagreement, +1.265 UMA error) falls in the missed region; under TZVP, shared basis shift moves additional high-error frames below threshold. Disagreement should therefore be used strictly as a one-way alarm rather than an exemption criterion.</figcaption>
+  </div>
+</section>
+
+<!-- ===================== SECTION 4: SPEED, LICENSES & RULES OF USE ===================== -->
+<section id="s4" data-title="Speed & Licenses">
+  <div class="wrap narrow">
+    <div class="num">04 · Speed, Licenses &amp; Rules of Use</div>
+    <h2 class="reveal">Computational cost, weight licensing, and hybrid MLIP–DFT rules</h2>
+    <p class="lead reveal">On 4 CPU threads, UMA-s-1.2 (0.99 s/species), DPA4-Plus (1.13 s/species), and OrbMol (0.52 s/species) run one to two orders of magnitude faster than a 50-atom DFT single point (42 s on an A100). On an RTX 3070 Ti, a full UMA Hessian (576 force evaluations, excluding load) takes 46.1 s, and a single RTX 3090 process operates within a 3 GiB allocator cap. Cold-start model loading is substantial — 11.1 s for UMA (exceeding 60 s in constrained local environments) and 430.5 s for the 4-member AIMNet2-rxn ensemble — so production workflows should reuse resident processes.</p>
+    <p class="reveal">Code and pretrained weight licenses must be verified independently. Auditing all ten official license texts shows that accuracy and commercial usability diverge within the OMol25 family: DPA4-Plus has the smallest monomer-referenced TS mean bias (+0.045 kcal/mol), but its weights carry CC BY-NC 4.0 (non-commercial). MACE-POLAR-1 and MACE-OFF23 weights carry the Academic Software License (academic non-commercial). Egret-1 and AIMNet2 are MIT-licensed for commercial use but exhibit closed-shell MAEs of 1.25–3.77 kcal/mol. Only UMA-s-1.2 (FAIR Chemistry License v1: commercial and non-commercial permitted under its Acceptable Use Policy, publication citation required per §1.b.ii) and OrbMol (Apache-2.0 for code and weights) combine sub-kcal accuracy with commercial deployment rights.</p>
+  </div>
+
+  <div class="wrap">
+    <figure class="fig reveal">
+      <div class="figbar" id="parBtns">
+        <span class="t">Figure 4 · Accuracy, single-point speed, and commercial license distribution (hover for details)</span>
+        <button class="btn on" data-lf="ALL">All 10 models</button>
+        <button class="btn teal" data-lf="COMM">Commercial-ready</button>
+        <button class="btn amber" data-lf="ACC">Sub-kcal (&lt; 0.3)</button>
+      </div>
+      <canvas id="paretoCanvas" style="height:320px"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--teal)"></i>Commercial OK (UMA w/ AUP, OrbMol Apache-2.0, Egret-1 &amp; AIMNet2 MIT)</span>
+        <span><i style="background:var(--amber)"></i>Commercial execution OK; GPL-3.0 distribution terms (g-xTB)</span>
+        <span><i style="background:var(--rose)"></i>Non-commercial / Academic only (DPA4-Plus CC BY-NC, MACE ASL)</span>
+      </div>
+    </figure>
+
+    <div class="tw reveal">
+      <table class="data-tbl">
+        <thead>
+          <tr><th>Model</th><th class="n">Public 30 MAE</th><th class="n">CPU 4T SP</th><th class="n">Load time</th><th>Training reference</th><th>Commercial</th><th>License summary</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>UMA-s-1.2</b></td><td class="n">0.104</td><td class="n">0.99 s</td><td class="n">11.1 s (>60 s in constrained env)</td><td><code>ωB97M-V/def2-TZVPD</code></td><td><span class="pill yes">Commercial OK</span></td><td>FAIR Chemistry v1 (Commercial OK, AUP + citation)</td></tr>
+<tr><td><b>DPA4-Plus</b></td><td class="n">0.141</td><td class="n">1.13 s</td><td class="n">4.6 s</td><td><code>ωB97M-V/def2-TZVPD</code></td><td><span class="pill no">Non-commercial</span></td><td>LGPL-3.0 / Weights CC BY-NC 4.0 (Non-commercial)</td></tr>
+<tr><td><b>OrbMol</b></td><td class="n">0.244</td><td class="n">0.53 s</td><td class="n">1.9 s</td><td><code>ωB97M-V/def2-TZVPD</code></td><td><span class="pill yes">Commercial OK</span></td><td>Apache-2.0 (Code & weights, permissive commercial)</td></tr>
+<tr><td><b>MACE-POLAR-1-L</b></td><td class="n">1.114</td><td class="n">2.56 s</td><td class="n">4.2 s</td><td><code>ωB97M-V/def2-TZVPD</code></td><td><span class="pill no">Non-commercial</span></td><td>MIT / Weights ASL v1.0 (Academic non-commercial)</td></tr>
+<tr><td><b>MACE-POLAR-1-M</b></td><td class="n">1.206</td><td class="n">0.92 s</td><td class="n">4.4 s</td><td><code>ωB97M-V/def2-TZVPD</code></td><td><span class="pill no">Non-commercial</span></td><td>MIT / Weights ASL v1.0 (Academic non-commercial)</td></tr>
+<tr><td><b>Egret-1</b></td><td class="n">1.246</td><td class="n">1.98 s</td><td class="n">4.7 s</td><td><code>ωB97M-D3(BJ)/def2-TZVPPD</code></td><td><span class="pill yes">Commercial OK</span></td><td>MIT (Code & weights, commercial OK)</td></tr>
+<tr><td><b>MACE-OFF23-small</b></td><td class="n">1.858</td><td class="n">0.18 s</td><td class="n">5.3 s</td><td><code>ωB97M-D3(BJ)/def2-TZVPPD</code></td><td><span class="pill no">Non-commercial</span></td><td>MIT / Weights ASL (Academic non-commercial)</td></tr>
+<tr><td><b>g-xTB</b></td><td class="n">1.880</td><td class="n">0.56 s</td><td class="n">0.0 s (included in SP)</td><td><code>ωB97M-V/def2-TZVPPD (approx.)</code></td><td><span class="pill gpl">Run OK / GPL</span></td><td>GPL-3.0 (Run OK; GPL distribution terms; build branch 404)</td></tr>
+<tr><td><b>AIMNet2-rxn</b></td><td class="n">3.024</td><td class="n">0.32 s</td><td class="n">430.5 s (4-member ensemble)</td><td><code>ωB97M-V/def2-TZVPP</code></td><td><span class="pill yes">Commercial OK</span></td><td>MIT (Code & weights, commercial OK)</td></tr>
+<tr><td><b>AIMNet2</b></td><td class="n">3.775</td><td class="n">0.02 s</td><td class="n">8.5 s</td><td><code>ωB97M-D3/def2-TZVPP</code></td><td><span class="pill yes">Commercial OK</span></td><td>MIT (Code & weights, commercial OK)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="reveal">Diagnostic Checklist for MLIP Workflows</h3>
+    <div class="tr-wrap reveal">
+      <div class="tr-bar">
+        <span>Model Selection &amp; DFT Escalation Checklist · Click any row to mark</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="btnOnlyChk">Checked only</button>
+          <button class="btn" id="btnResetChk">Reset</button>
+        </div>
+      </div>
+      <table class="tr-table">
+        <thead>
+          <tr><th>#</th><th>Typical case</th><th>Error source or compliance risk</th><th>Recommended action</th></tr>
+        </thead>
+        <tbody>
+          <tr class="chk-row"><td class="tr-num">01</td><td>Both UMA and DPA4 appear biased high by 1–2 kcal/mol on acid-cluster TS frames.</td><td>Evaluating TZVPD-trained models against diffuse-deficient def2-TZVP introduces 0.73–1.01 kcal/mol shift on tetramers.</td><td>Align evaluation and refinement single points to ωB97M-V/def2-TZVPD with consistent density fitting.</td></tr>
+          <tr class="chk-row"><td class="tr-num">02</td><td>Using AIMNet2 (0.015 s/species) for high-throughput conformer pre-screening.</td><td>Public 30 MAE is 3.775 (max 9.677) and 3.151 even without sulfur, risking loss of true low-energy minima.</td><td>Deploy OrbMol (0.52 s) or UMA-s-1.2 (0.99 s) inside a persistent worker for conformer screening.</td></tr>
+          <tr class="chk-row"><td class="tr-num">03</td><td>Omitting DFT on an acid-cluster TS because dual-model disagreement is below 1.0 kcal/mol.</td><td>Disagreement cancels shared association underbinding (0.928 disagreement masked +1.265 UMA error).</td><td>Trigger DFT deterministically by reaction class (acid clusters, ions, heteroatoms, rate-determining steps) rather than disagreement thresholds.</td></tr>
+          <tr class="chk-row"><td class="tr-num">04</td><td>Relying on UMA free optimization to rank competing carbon vs amine-nitrogen addition sites.</td><td>Amine-N end-to-end deviation reaches +5.304 kcal/mol (including conformer differences), dropping it from third to last.</td><td>Use MLIP for carbon-site screening; always verify heteroatom sites and &lt; 1–2 kcal/mol margins with DFT.</td></tr>
+          <tr class="chk-row"><td class="tr-num">05</td><td>Integrating DPA4-Plus into commercial pipelines based on its +0.045 kcal/mol 5-frame TS mean.</td><td>Weights are CC BY-NC 4.0 (non-commercial), and the 4-frame +0.064 mean cancels +0.389 baseline against −0.325 intrinsic bias.</td><td>Use UMA-s-1.2 (under AUP + citation) or OrbMol (Apache-2.0) for commercial workflows, with DFT single points on decisive frames.</td></tr>
+          <tr class="truth-row"><td class="tr-num">Scope</td><td>Seeking a zero-bias potential to replace DFT energies entirely.</td><td>Overlooks the workflow error hierarchy: counterion placement (13.4–14.6) and wrong pathways (10–15 kcal/mol) exceed MLIP residuals by an order of magnitude.</td><td>Adopt a hybrid protocol: use MLIPs for conformational, counterion, and TS search, and focus DFT compute on decisive single-point frames.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="verdict-doc reveal">
+      <div class="vd-head">
+        <h3>Summary of Benchmark Conclusions and Rules of Use</h3>
+        <span>v1.1 · Public 30 Set &amp; 5 Acid-Cluster TS Frames</span>
+      </div>
+      <div class="vd-item"><b>Closed-shell reaction energies:</b> Against ωB97M-V/def2-TZVPD, OMol25-trained UMA-s-1.2 (0.104), DPA4-Plus (0.141), and OrbMol (0.244 kcal/mol) reach sub-kcal accuracy; OMol25-trained MACE-POLAR-1 posts 1.11–1.21 kcal/mol, and the remaining five potentials span 1.25–3.77 kcal/mol regardless of sulfur content.</div>
+      <div class="vd-item"><b>Free optimization &amp; TS decomposition:</b> Under UMA free optimization, amine-N addition shows an end-to-end deviation of +5.304 kcal/mol (including conformer differences), moving from third to last in thermodynamic order. Across the five TS frames under def2-TZVPD, 5-frame means are +0.917 (UMA) and +0.045 kcal/mol (DPA4). On the four composition-matched frames, UMA total bias +0.946 = +0.257 baseline + 0.689 intrinsic, while DPA4 +0.064 = +0.389 − 0.325 kcal/mol. Substituting def2-TZVP introduces −0.086 to −1.005 kcal/mol of basis shift and reverses the assessment.</div>
+      <div class="vd-item"><b>Disagreement &amp; uncertainty:</b> Dual-model disagreement equals the error difference and misses shared association and basis-mismatch biases. AIMNet2-rxn 4-member σ misses the +2.84 kcal/mol systematic offset (median <code>|ε|/σ</code> = 2.67; 2.0 after offset removal).</div>
+      <div class="vd-ruling"><b>Rules of use &amp; selection:</b> Assign conformer screening, counterion exploration, and saddle-point search to MLIPs inside resident processes, and evaluate decisive frames at the matching ωB97M-V/def2-TZVPD level. Escalate to DFT deterministically by reaction class (multi-acid clusters, charged ion pairs, heteroatom sites, rate-determining steps), treating model disagreement solely as a one-way alarm. For commercial R&amp;D, deploy UMA-s-1.2 (AUP + citation) or Apache-2.0 OrbMol.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Data &amp; Acknowledgment:</b> All Public 30 metrics were independently recomputed from raw benchmark records; TZVPD gas-phase energies for the five UMA-surface TS frames were verified from raw quantum-chemistry outputs; all ten licenses were checked against archived originals. In accordance with the FAIR Chemistry License v1 (§1.b.ii), we acknowledge the use of Meta FAIR's UMA (Universal Models for Atoms) materials in this benchmark and transition-state search.</p>
+    <p style="margin-top:10px">
+      <a href="../">中文版</a>
+      <a href="../../en/">Reliability Corridor</a>
+      <a href="../../architecture/en/">Architecture</a>
+      <a href="../../t3code/en/">T3 Code</a>
+      <a href="../../sect/en/">The Sect</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+const D = {"models": [{"key": "uma-s-1p2", "name": "UMA-s-1.2", "spd": 0.988, "load": 11.1, "loadNoteZh": "11.1 s（另录 >60 s）", "loadNoteEn": "11.1 s (>60 s in constrained env)", "comm": "yes", "licZh": "FAIR Chemistry v1（可商用，须守 AUP，发表须致谢）", "licEn": "FAIR Chemistry v1 (Commercial OK, AUP + citation)", "tlevel": "ωB97M-V/def2-TZVPD", "trainZh": "OMol25+OPoly26 等多域集（本基准用 omol）", "trainEn": "OMol25+OPoly26 multi-domain (omol task)", "n": 30, "mae": 0.1041, "rmse": 0.14, "max": 0.4451, "msd": 0.0054, "noS": 0.0886, "withS": 0.1118, "c28": 0.0965}, {"key": "dpa4-plus", "name": "DPA4-Plus", "spd": 1.13, "load": 4.6, "loadNoteZh": "4.6 s", "loadNoteEn": "4.6 s", "comm": "no", "licZh": "LGPL-3.0 / 权重 CC BY-NC 4.0（仅非商业）", "licEn": "LGPL-3.0 / Weights CC BY-NC 4.0 (Non-commercial)", "tlevel": "ωB97M-V/def2-TZVPD", "trainZh": "OMol25 100M 切分（101.7M 帧）", "trainEn": "OMol25 100M split (101.7M frames)", "n": 30, "mae": 0.1414, "rmse": 0.1712, "max": 0.347, "msd": -0.0035, "noS": 0.0875, "withS": 0.1683, "c28": 0.1377}, {"key": "orb-v3-omol", "name": "OrbMol", "spd": 0.525, "load": 1.9, "loadNoteZh": "1.9 s", "loadNoteEn": "1.9 s", "comm": "yes", "licZh": "Apache-2.0（代码与权重均可商用）", "licEn": "Apache-2.0 (Code & weights, permissive commercial)", "tlevel": "ωB97M-V/def2-TZVPD", "trainZh": "OMol25（逾 1 亿次 DFT）", "trainEn": "OMol25 (>100M DFT frames)", "n": 30, "mae": 0.2439, "rmse": 0.2943, "max": 0.588, "msd": 0.1153, "noS": 0.2319, "withS": 0.2499, "c28": 0.2379}, {"key": "polar-1-l", "name": "MACE-POLAR-1-L", "spd": 2.564, "load": 4.2, "loadNoteZh": "4.2 s", "loadNoteEn": "4.2 s", "comm": "no", "licZh": "MIT / 权重 ASL v1.0（仅学术非商业）", "licEn": "MIT / Weights ASL v1.0 (Academic non-commercial)", "tlevel": "ωB97M-V/def2-TZVPD", "trainZh": "OMol25（约 1 亿结构）", "trainEn": "OMol25 (~100M structures)", "n": 30, "mae": 1.1142, "rmse": 1.3934, "max": 2.9486, "msd": 0.5188, "noS": 1.2123, "withS": 1.0652, "c28": 1.1399}, {"key": "polar-1-m", "name": "MACE-POLAR-1-M", "spd": 0.922, "load": 4.4, "loadNoteZh": "4.4 s", "loadNoteEn": "4.4 s", "comm": "no", "licZh": "MIT / 权重 ASL v1.0（仅学术非商业）", "licEn": "MIT / Weights ASL v1.0 (Academic non-commercial)", "tlevel": "ωB97M-V/def2-TZVPD", "trainZh": "OMol25（约 1 亿结构）", "trainEn": "OMol25 (~100M structures)", "n": 30, "mae": 1.2063, "rmse": 1.5268, "max": 3.2357, "msd": 0.8346, "noS": 1.7715, "withS": 0.9237, "c28": 1.2466}, {"key": "egret-1", "name": "Egret-1", "spd": 1.98, "load": 4.7, "loadNoteZh": "4.7 s", "loadNoteEn": "4.7 s", "comm": "yes", "licZh": "MIT（代码与权重均可商用）", "licEn": "MIT (Code & weights, commercial OK)", "tlevel": "ωB97M-D3(BJ)/def2-TZVPPD", "trainZh": "MACE-OFF23(M) 集（95.1 万结构）", "trainEn": "MACE-OFF23(M) set (951k structures)", "n": 28, "mae": 1.246, "rmse": 1.4914, "max": 3.7364, "msd": 0.5003, "noS": 1.442, "withS": 1.137, "c28": 1.246}, {"key": "mace-off", "name": "MACE-OFF23-small", "spd": 0.178, "load": 5.3, "loadNoteZh": "5.3 s", "loadNoteEn": "5.3 s", "comm": "no", "licZh": "MIT / 权重 ASL（仅学术非商业）", "licEn": "MIT / Weights ASL (Academic non-commercial)", "tlevel": "ωB97M-D3(BJ)/def2-TZVPPD", "trainZh": "SPICE v1 中性子集 + H2O 团簇/QMugs", "trainEn": "SPICE v1 neutral + H2O clusters/QMugs", "n": 28, "mae": 1.8581, "rmse": 2.1849, "max": 4.6753, "msd": 0.7584, "noS": 2.1716, "withS": 1.6839, "c28": 1.8581}, {"key": "gxtb", "name": "g-xTB", "spd": 0.557, "load": 0.0, "loadNoteZh": "0.0 s（并入单点）", "loadNoteEn": "0.0 s (included in SP)", "comm": "gpl", "licZh": "GPL-3.0（可商用运行；分发须守 GPL；构建依赖分支失效）", "licEn": "GPL-3.0 (Run OK; GPL distribution terms; build branch 404)", "tlevel": "ωB97M-V/def2-TZVPPD (approx.)", "tlevelZh": "逼近 ωB97M-V/def2-TZVPPD", "trainZh": "GFNn-xTB/PTB 扩展拟合集（v2.0.1）", "trainEn": "GFNn-xTB/PTB extended fit (v2.0.1)", "n": 30, "mae": 1.8801, "rmse": 2.9164, "max": 8.65, "msd": -0.5123, "noS": 1.6599, "withS": 1.9902, "c28": 1.4265}, {"key": "aimnet2-rxn", "name": "AIMNet2-rxn", "spd": 0.322, "load": 430.5, "loadNoteZh": "430.5 s（四成员）", "loadNoteEn": "430.5 s (4-member ensemble)", "comm": "yes", "licZh": "MIT（代码与权重均可商用）", "licEn": "MIT (Code & weights, commercial OK)", "tlevel": "ωB97M-V/def2-TZVPP", "trainZh": "AIMNet2 基础集 + RGD-1（468.5 万构型）", "trainEn": "AIMNet2 base + RGD-1 (4.69M geometries)", "n": 10, "mae": 3.0236, "rmse": 3.6846, "max": 7.2284, "msd": 2.8364, "noS": 3.0236, "withS": null, "c28": null}, {"key": "aimnet2", "name": "AIMNet2", "spd": 0.0155, "load": 8.5, "loadNoteZh": "8.5 s", "loadNoteEn": "8.5 s", "comm": "yes", "licZh": "MIT（代码与权重均可商用）", "licEn": "MIT (Code & weights, commercial OK)", "tlevel": "ωB97M-D3/def2-TZVPP", "trainZh": "PubChem/ChEMBL/ANI 等（约 2,000 万构象）", "trainEn": "PubChem/ChEMBL/ANI (~20M conformers)", "n": 30, "mae": 3.7749, "rmse": 4.5126, "max": 9.677, "msd": 0.2061, "noS": 3.1512, "withS": 4.0868, "c28": 3.8449}], "rxns": [{"id": "R01", "zh": "对甲苯磺酸二聚缔合", "en": "p-Toluenesulfonic acid dimerization", "grpZh": "酸缔合", "grpEn": "Acid assoc.", "hasS": true, "chg": false, "dft": -18.095, "uma": 0.269, "dpa4": 0.313, "orb": 0.259, "polarL": 0.619, "egret": 1.408, "off23": 3.716, "gxtb": -2.128, "aim": -1.137}, {"id": "R02", "zh": "对甲苯磺酸一水合", "en": "p-Toluenesulfonic acid monohydrate", "grpZh": "酸缔合", "grpEn": "Acid assoc.", "hasS": true, "chg": false, "dft": -11.883, "uma": 0.068, "dpa4": 0.159, "orb": 0.15, "polarL": 0.228, "egret": 1.21, "off23": 0.769, "gxtb": 0.273, "aim": -1.66}, {"id": "R03", "zh": "对甲苯磺酸与芳胺缔合", "en": "Sulfonic acid–arylamine complex", "grpZh": "酸缔合", "grpEn": "Acid assoc.", "hasS": true, "chg": false, "dft": -16.366, "uma": 0.126, "dpa4": 0.233, "orb": 0.196, "polarL": 1.142, "egret": 1.01, "off23": 2.759, "gxtb": 0.328, "aim": 3.132}, {"id": "R04", "zh": "对甲苯磺酸与 1-萘甲醛缔合", "en": "Sulfonic acid–1-naphthaldehyde complex", "grpZh": "酸缔合", "grpEn": "Acid assoc.", "hasS": true, "chg": false, "dft": -15.005, "uma": -0.098, "dpa4": 0.079, "orb": -0.218, "polarL": 0.615, "egret": 0.98, "off23": 1.397, "gxtb": -0.732, "aim": 2.926}, {"id": "R05", "zh": "磺酸与 1-萘甲醛共价加成", "en": "Sulfonic acid–aldehyde adduct", "grpZh": "酸缔合", "grpEn": "Acid assoc.", "hasS": true, "chg": false, "dft": 3.49, "uma": 0.111, "dpa4": 0.038, "orb": 0.383, "polarL": -0.518, "egret": -0.073, "off23": 1.225, "gxtb": 1.064, "aim": -2.214}, {"id": "R06", "zh": "芳胺–醛–磺酸三分子入口复合物", "en": "Termolecular entry complex", "grpZh": "酸缔合", "grpEn": "Acid assoc.", "hasS": true, "chg": false, "dft": -30.41, "uma": 0.123, "dpa4": 0.233, "orb": 0.503, "polarL": 2.192, "egret": 2.093, "off23": 1.44, "gxtb": 0.494, "aim": 5.987}, {"id": "R07", "zh": "对甲苯磺酸离解为自由离子对", "en": "Sulfonic acid dissociation to free ions", "grpZh": "酸缔合", "grpEn": "Acid assoc.", "hasS": true, "chg": true, "dft": 96.316, "uma": 0.251, "dpa4": -0.051, "orb": 0.07, "polarL": 0.25, "egret": null, "off23": null, "gxtb": -8.65, "aim": 1.79}, {"id": "R08", "zh": "芳胺萘环 4 位甲醇加成", "en": "Carbinol addition at naphthyl C4", "grpZh": "甲醇加成", "grpEn": "Addition", "hasS": false, "chg": false, "dft": -12.248, "uma": 0.001, "dpa4": -0.077, "orb": 0.087, "polarL": 0.245, "egret": 0.6, "off23": 0.797, "gxtb": -0.318, "aim": 0.502}, {"id": "R09", "zh": "芳胺萘环 2 位甲醇加成", "en": "Carbinol addition at naphthyl C2", "grpZh": "甲醇加成", "grpEn": "Addition", "hasS": false, "chg": false, "dft": -14.681, "uma": 0.083, "dpa4": 0.082, "orb": 0.314, "polarL": 0.651, "egret": 2.153, "off23": 2.072, "gxtb": 0.667, "aim": 3.002}, {"id": "R10", "zh": "芳胺苯环对位甲醇加成", "en": "Carbinol addition at phenyl para", "grpZh": "甲醇加成", "grpEn": "Addition", "hasS": false, "chg": false, "dft": -12.96, "uma": 0.017, "dpa4": 0.007, "orb": 0.034, "polarL": 0.101, "egret": 0.671, "off23": 0.74, "gxtb": -0.252, "aim": 1.98}, {"id": "R11", "zh": "芳胺氮位甲醇加成", "en": "Carbinol addition at amine N", "grpZh": "甲醇加成", "grpEn": "Addition", "hasS": false, "chg": false, "dft": -12.487, "uma": 0.004, "dpa4": -0.003, "orb": 0.326, "polarL": 0.529, "egret": 2.4, "off23": 4.675, "gxtb": 2.747, "aim": 3.228}, {"id": "R12", "zh": "萘环 4 位醇转对甲苯磺酸酯", "en": "Tosylate ester at naphthyl C4", "grpZh": "成酯", "grpEn": "Esterification", "hasS": true, "chg": false, "dft": -10.545, "uma": 0.093, "dpa4": 0.187, "orb": 0.164, "polarL": 2.021, "egret": 0.721, "off23": 1.339, "gxtb": 1.031, "aim": 7.286}, {"id": "R13", "zh": "萘环 2 位醇转对甲苯磺酸酯", "en": "Tosylate ester at naphthyl C2", "grpZh": "成酯", "grpEn": "Esterification", "hasS": true, "chg": false, "dft": -12.678, "uma": -0.231, "dpa4": 0.115, "orb": -0.181, "polarL": 0.957, "egret": -0.964, "off23": 0.103, "gxtb": 1.267, "aim": 3.429}, {"id": "R14", "zh": "苯环对位醇转对甲苯磺酸酯", "en": "Tosylate ester at phenyl para", "grpZh": "成酯", "grpEn": "Esterification", "hasS": true, "chg": false, "dft": -6.967, "uma": -0.082, "dpa4": 0.086, "orb": -0.037, "polarL": 0.921, "egret": 0.004, "off23": 1.199, "gxtb": 0.506, "aim": 2.137}, {"id": "R15", "zh": "氮位醇转对甲苯磺酸酯", "en": "Tosylate ester at amine N", "grpZh": "成酯", "grpEn": "Esterification", "hasS": true, "chg": false, "dft": -5.475, "uma": 0.136, "dpa4": 0.29, "orb": 0.588, "polarL": 0.869, "egret": -0.07, "off23": 2.088, "gxtb": -1.027, "aim": 1.515}, {"id": "R16", "zh": "萘环 2 位接触离子对形成", "en": "Contact ion pair at naphthyl C2", "grpZh": "其他反应", "grpEn": "Other", "hasS": true, "chg": false, "dft": 19.666, "uma": -0.046, "dpa4": -0.176, "orb": 0.422, "polarL": -1.83, "egret": 3.736, "off23": 1.791, "gxtb": -6.141, "aim": -6.47}, {"id": "R17", "zh": "萘环 4 位游离碳正离子形成", "en": "Free carbocation at naphthyl C4", "grpZh": "其他反应", "grpEn": "Other", "hasS": true, "chg": true, "dft": 105.257, "uma": 0.168, "dpa4": -0.335, "orb": 0.587, "polarL": -1.259, "egret": null, "off23": null, "gxtb": -7.81, "aim": -3.799}, {"id": "R18", "zh": "萘环 4 位氮杂醌甲基化物形成", "en": "Aza-quinone methide (C4)", "grpZh": "其他反应", "grpEn": "Other", "hasS": true, "chg": false, "dft": 33.582, "uma": -0.041, "dpa4": -0.088, "orb": 0.244, "polarL": -1.648, "egret": -1.269, "off23": -1.519, "gxtb": -0.214, "aim": -8.29}, {"id": "R19", "zh": "萘环 2 位氮杂醌甲基化物形成", "en": "Aza-quinone methide (C2)", "grpZh": "其他反应", "grpEn": "Other", "hasS": true, "chg": false, "dft": 38.278, "uma": -0.07, "dpa4": -0.347, "orb": -0.174, "polarL": -1.75, "egret": -2.071, "off23": -3.133, "gxtb": -3.135, "aim": -7.517}, {"id": "R20", "zh": "双芳胺萘环 4–4 位亚甲基成桥", "en": "Methylene bridging (C4–C4)", "grpZh": "成桥", "grpEn": "Bridging", "hasS": true, "chg": false, "dft": -3.764, "uma": -0.068, "dpa4": -0.139, "orb": 0.206, "polarL": 0.611, "egret": -1.17, "off23": -2.055, "gxtb": -0.499, "aim": -4.804}, {"id": "R21", "zh": "双芳胺萘环 4 位与苯环对位成桥", "en": "Methylene bridging (C4–phenyl para)", "grpZh": "成桥", "grpEn": "Bridging", "hasS": true, "chg": false, "dft": -2.936, "uma": -0.067, "dpa4": -0.166, "orb": 0.008, "polarL": 0.323, "egret": -1.137, "off23": -2.075, "gxtb": -0.935, "aim": -5.491}, {"id": "R22", "zh": "双芳胺萘环 4–2 位亚甲基成桥", "en": "Methylene bridging (C4–C2)", "grpZh": "成桥", "grpEn": "Bridging", "hasS": true, "chg": false, "dft": -7.907, "uma": 0.062, "dpa4": -0.055, "orb": 0.205, "polarL": 1.601, "egret": 0.624, "off23": 0.633, "gxtb": 0.195, "aim": -1.373}, {"id": "R23", "zh": "双芳胺氮–氮缩醛胺连接", "en": "N–N aminal linkage", "grpZh": "成桥", "grpEn": "Bridging", "hasS": false, "chg": false, "dft": -4.976, "uma": 0.077, "dpa4": 0.194, "orb": 0.315, "polarL": 2.713, "egret": 2.297, "off23": 4.323, "gxtb": 3.063, "aim": 6.827}, {"id": "R24", "zh": "芳胺碳–氮混合连接", "en": "Mixed C–N linkage", "grpZh": "成桥", "grpEn": "Bridging", "hasS": false, "chg": false, "dft": -10.122, "uma": 0.051, "dpa4": -0.027, "orb": 0.145, "polarL": 2.814, "egret": 0.174, "off23": 0.575, "gxtb": -0.071, "aim": 2.183}, {"id": "R25", "zh": "萘环 4 位与苯环对位二芳基二醇", "en": "Diaryl diol (C4 & phenyl para)", "grpZh": "成桥", "grpEn": "Bridging", "hasS": false, "chg": false, "dft": -13.643, "uma": 0.003, "dpa4": -0.035, "orb": 0.131, "polarL": 1.775, "egret": 1.142, "off23": 0.689, "gxtb": 0.268, "aim": 2.953}, {"id": "R26", "zh": "芳胺–醛产物并环闭合", "en": "Peri-ring closure", "grpZh": "闭环", "grpEn": "Cyclization", "hasS": false, "chg": false, "dft": -1.088, "uma": -0.178, "dpa4": -0.15, "orb": -0.556, "polarL": -0.319, "egret": -1.759, "off23": -3.544, "gxtb": -3.298, "aim": 0.371}, {"id": "R27", "zh": "萘环 4 位二芳基甲醇脱水成醚", "en": "Diaryl etherification (C4)", "grpZh": "其他反应", "grpEn": "Other", "hasS": false, "chg": false, "dft": -13.364, "uma": -0.445, "dpa4": -0.245, "orb": -0.351, "polarL": 2.949, "egret": 1.704, "off23": 2.486, "gxtb": 4.727, "aim": 9.677}, {"id": "R28", "zh": "对二甲苯亲核捕获碳正离子", "en": "p-Xylene capture of carbocation", "grpZh": "其他反应", "grpEn": "Other", "hasS": true, "chg": false, "dft": -3.79, "uma": -0.023, "dpa4": -0.149, "orb": 0.052, "polarL": 0.367, "egret": -1.212, "off23": -2.124, "gxtb": -0.675, "aim": -5.47}, {"id": "R29", "zh": "1-萘甲醛水合反应", "en": "1-Naphthaldehyde hydration", "grpZh": "其他反应", "grpEn": "Other", "hasS": false, "chg": false, "dft": -8.451, "uma": -0.028, "dpa4": 0.054, "orb": -0.061, "polarL": -0.028, "egret": 1.522, "off23": 1.813, "gxtb": 1.189, "aim": 0.789}, {"id": "R30", "zh": "甲醇捕获碳正离子淬灭", "en": "Methanol quench of carbocation", "grpZh": "其他反应", "grpEn": "Other", "hasS": true, "chg": false, "dft": 6.546, "uma": -0.102, "dpa4": -0.129, "orb": -0.353, "polarL": -1.581, "egret": -0.714, "off23": -0.946, "gxtb": 2.697, "aim": -5.308}], "tsFrames": [{"zh": "单酸成键", "en": "1-Acid C–C", "fullZh": "单酸 C–C 成键过渡态帧", "fullEn": "Single-acid C–C bond formation TS frame", "mols": 3, "tzvp": [1.316, 0.241], "tzvpd": [0.906, -0.169], "shift": 0.41, "dis": 1.075, "assoc": [0.123, 0.233], "intr": [0.783, -0.402]}, {"zh": "单酸脱质子", "en": "1-Acid Deprot.", "fullZh": "单酸复芳构化脱质子过渡态帧", "fullEn": "Single-acid rearomatization deprotonation TS frame", "mols": 3, "tzvp": [0.528, 0.039], "tzvpd": [0.442, -0.046], "shift": 0.086, "dis": 0.488, "assoc": [0.123, 0.233], "intr": [0.319, -0.279]}, {"zh": "芳胺接力", "en": "Amine Relay", "fullZh": "芳胺接力脱质子过渡态帧", "fullEn": "Arylamine-assisted proton relay TS frame", "mols": 4, "tzvp": [1.581, 0.753], "tzvpd": [0.798, -0.03], "shift": 0.783, "dis": 0.828, "assoc": null, "intr": null}, {"zh": "双酸成键", "en": "2-Acid C–C", "fullZh": "双酸 C–C 成键过渡态帧", "fullEn": "Dual-acid C–C bond formation TS frame", "mols": 4, "tzvp": [2.178, 1.141], "tzvpd": [1.173, 0.135], "shift": 1.005, "dis": 1.038, "assoc": [0.392, 0.546], "intr": [0.781, -0.411]}, {"zh": "双酸簇脱质子", "en": "2-Acid Deprot.", "fullZh": "双酸簇复芳构化脱质子过渡态帧", "fullEn": "Dual-acid cluster deprotonation TS frame", "mols": 4, "tzvp": [1.999, 1.071], "tzvpd": [1.265, 0.337], "shift": 0.734, "dis": 0.928, "assoc": [0.392, 0.546], "intr": [0.873, -0.209]}], "sites": [{"zh": "萘环 4 位", "en": "Naphthyl C4", "fixed": 0.001, "opt": 0.819, "dft": -12.248, "uma": -11.429}, {"zh": "萘环 2 位", "en": "Naphthyl C2", "fixed": 0.083, "opt": 0.364, "dft": -14.681, "uma": -14.317}, {"zh": "苯环对位", "en": "Phenyl para", "fixed": 0.017, "opt": 1.118, "dft": -12.96, "uma": -11.842}, {"zh": "芳胺氮位", "en": "Amine N", "fixed": 0.004, "opt": 5.304, "dft": -12.487, "uma": -7.182}], "sigma10": [{"zh": "萘环 4 位甲醇加成", "en": "Naphthyl C4 addition", "s": 0.522, "e": 1.483}, {"zh": "萘环 2 位甲醇加成", "en": "Naphthyl C2 addition", "s": 0.428, "e": 4.563}, {"zh": "苯环对位甲醇加成", "en": "Phenyl para addition", "s": 0.697, "e": 1.544}, {"zh": "芳胺氮位甲醇加成", "en": "Amine N addition", "s": 0.654, "e": 4.018}, {"zh": "双芳胺缩醛胺连接", "en": "N–N aminal linkage", "s": 1.848, "e": 5.668}, {"zh": "碳–氮混合连接", "en": "Mixed C–N linkage", "s": 0.998, "e": 2.396}, {"zh": "二芳基二醇", "en": "Diaryl diol", "s": 0.583, "e": 1.612}, {"zh": "产物并环闭合", "en": "Peri-ring closure", "s": 0.903, "e": 0.936}, {"zh": "二芳基甲醇成醚", "en": "Diaryl etherification", "s": 2.807, "e": 7.228}, {"zh": "1-萘甲醛水合", "en": "1-Naphthaldehyde hydration", "s": 0.332, "e": 0.787}]};
+const IS_EN = true;
+
+// Progress bar + TOC + Reveal
+const bar = document.getElementById('bar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+}, {passive:true});
+
+const secs = [...document.querySelectorAll('section[data-title]')];
+const toc = document.getElementById('toc');
+secs.forEach(s => {
+  const a = document.createElement('a');
+  a.href = '#' + s.id;
+  a.innerHTML = '<span>' + s.dataset.title + '</span>';
+  toc.appendChild(a);
+});
+const tocLinks = [...toc.querySelectorAll('a')];
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      tocLinks.forEach((a, i) => a.classList.toggle('on', secs[i] === e.target));
+    }
+  });
+}, {rootMargin: '-22% 0px -65% 0px'});
+secs.forEach(s => io.observe(s));
+
+const rio = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, {threshold: 0.08});
+document.querySelectorAll('.reveal').forEach(el => rio.observe(el));
+
+// Tooltip helper
+const tip = document.getElementById('tip');
+function showTip(ev, html) {
+  tip.innerHTML = html;
+  tip.style.opacity = '1';
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > window.innerWidth - 12) x = ev.clientX - r.width - 14;
+  if (y + r.height > window.innerHeight - 12) y = ev.clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() { tip.style.opacity = '0'; }
+
+function setupCanvas(cvs) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cvs.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  cvs.width = Math.round(r.width * dpr);
+  cvs.height = Math.round(r.height * dpr);
+  const ctx = cvs.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx, w: r.width, h: r.height};
+}
+
+// ======================================================
+// 0. HERO BENCH: Live Basis-Flip Apparatus (TZVP vs TZVPD)
+// ======================================================
+let heroMode = 'tzvpd';
+const heroCur = D.tsFrames.map(f => [...f.tzvpd]);
+let heroTgt = D.tsFrames.map(f => [...f.tzvpd]);
+const heroCvs = document.getElementById('heroBenchCanvas');
+
+function setHeroBasis(m) {
+  heroMode = m;
+  heroTgt = D.tsFrames.map(f => [...f[m]]);
+  document.querySelectorAll('#basisSwitch button').forEach(b => b.classList.toggle('on', b.dataset.b === m));
+  document.getElementById('kUma').textContent = m === 'tzvp' ? '+1.52' : '+0.92';
+  document.getElementById('kDpa').textContent = m === 'tzvp' ? '+0.65' : '+0.05';
+  document.getElementById('kDpa').style.color = m === 'tzvp' ? 'var(--amber)' : 'var(--teal)';
+  document.getElementById('kShift').textContent = m === 'tzvp' ? (IS_EN ? '−0.60' : '−0.60 均差') : (IS_EN ? '0.00 ref' : '0.00 对齐');
+  document.getElementById('kShift').style.color = m === 'tzvp' ? 'var(--rose)' : 'var(--blue)';
+  document.getElementById('benchMsg').innerHTML = m === 'tzvp'
+    ? (IS_EN
+        ? '<b>def2-TZVP reference (mismatched basis):</b> missing diffuse functions lower reference energies by 0.09–1.01 kcal/mol (mean −0.604), shifting DPA4 mean bias to +0.649 kcal/mol.'
+        : '<b>def2-TZVP 参考（缺弥散基组）：</b>参考能偏低 0.09–1.01 kcal/mol（五帧均值 −0.604），将 DPA4 五帧均值抬高至 +0.649 kcal/mol。')
+    : (IS_EN
+        ? '<b>def2-TZVPD reference (training level):</b> 5-frame means are +0.917 (UMA) and +0.045 kcal/mol (DPA4); on the 4-frame split, DPA4 cancels +0.389 baseline against −0.325 intrinsic.'
+        : '<b>def2-TZVPD 参考（同训练水平）：</b>五帧均值 UMA +0.917、DPA4 +0.045；四帧拆分中 DPA4 为基线 +0.389 与本征 −0.325 抵消。');
+}
+document.querySelectorAll('#basisSwitch button').forEach(b => b.addEventListener('click', () => setHeroBasis(b.dataset.b)));
+
+function drawHero() {
+  const g = setupCanvas(heroCvs);
+  if (g) {
+    const {ctx, w, h} = g;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 44, padR = 16, padT = 26, padB = 34;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const yMin = -0.45, yMax = 2.48;
+    const yOf = v => padT + ch * (1 - (v - yMin) / (yMax - yMin));
+    ctx.strokeStyle = 'rgba(148,178,214,0.12)'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'right';
+    [0, 0.5, 1.0, 1.5, 2.0].forEach(gv => {
+      const yy = yOf(gv);
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+      ctx.fillText((gv > 0 ? '+' : '') + gv.toFixed(1), padL - 7, yy + 4);
+    });
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(234,176,70,0.65)';
+    ctx.beginPath(); ctx.moveTo(padL, yOf(1.0)); ctx.lineTo(w - padR, yOf(1.0)); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = 'rgba(237,243,251,0.35)';
+    ctx.beginPath(); ctx.moveTo(padL, yOf(0)); ctx.lineTo(w - padR, yOf(0)); ctx.stroke();
+
+    const step = cw / D.tsFrames.length;
+    const bw = Math.min(25, step * 0.25);
+    D.tsFrames.forEach((f, i) => {
+      heroCur[i][0] += (heroTgt[i][0] - heroCur[i][0]) * 0.14;
+      heroCur[i][1] += (heroTgt[i][1] - heroCur[i][1]) * 0.14;
+      const cx = padL + step * (i + 0.5);
+      const y0 = yOf(0);
+      const u = heroCur[i][0], yu = yOf(u);
+      ctx.fillStyle = '#f06a5a';
+      ctx.beginPath(); ctx.roundRect(cx - bw - 2, Math.min(y0, yu), bw, Math.abs(y0 - yu), 3); ctx.fill();
+      const d = heroCur[i][1], yd = yOf(d);
+      ctx.fillStyle = heroMode === 'tzvp' ? '#eab046' : '#34c99e';
+      ctx.beginPath(); ctx.roundRect(cx + 2, Math.min(y0, yd), bw, Math.abs(y0 - yd), 3); ctx.fill();
+
+      ctx.textAlign = 'center'; ctx.font = '10.5px Consolas,monospace';
+      ctx.fillStyle = '#f49a8e'; ctx.fillText((u >= 0 ? '+' : '') + u.toFixed(2), cx - bw / 2 - 2, yu - 5);
+      ctx.fillStyle = heroMode === 'tzvp' ? '#f3c978' : '#6ee3be';
+      ctx.fillText((d >= 0 ? '+' : '') + d.toFixed(2), cx + bw / 2 + 2, d >= 0 ? yd - 5 : yd + 13);
+      ctx.fillStyle = '#9eb2cc'; ctx.font = (IS_EN ? '10.5px ' : '11px ') + 'var(--sans)';
+      ctx.fillText(IS_EN ? f.en : f.zh, cx, h - 10);
+    });
+    ctx.textAlign = 'left'; ctx.font = '11px var(--sans)';
+    ctx.fillStyle = '#f06a5a'; ctx.fillRect(padL + 6, 7, 9, 9);
+    ctx.fillStyle = '#b8c9de'; ctx.fillText('UMA-s-1.2', padL + 20, 15);
+    ctx.fillStyle = heroMode === 'tzvp' ? '#eab046' : '#34c99e'; ctx.fillRect(padL + 96, 7, 9, 9);
+    ctx.fillStyle = '#b8c9de'; ctx.fillText('DPA4-Plus', padL + 110, 15);
+  }
+  requestAnimationFrame(drawHero);
+}
+drawHero();
+
+// ======================================================
+// 1. APPARATUS 1: Public 30 Models Bar + 30-Reaction Inspector
+// ======================================================
+let pubSubset = 'mae', pubScale = 'log';
+const pubCvs = document.getElementById('pub30Canvas');
+let pubBarsHit = [];
+
+function drawPub30() {
+  const g = setupCanvas(pubCvs);
+  if (!g) return;
+  const {ctx, w, h} = g;
+  ctx.clearRect(0, 0, w, h);
+  const padL = 138, padR = 64, padT = 22, padB = 34;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const rowH = ch / D.models.length;
+  const minLog = 0.05, maxLog = 14.0, maxLin = 10.5;
+  const xOf = v => pubScale === 'log'
+    ? padL + cw * ((Math.log10(Math.max(minLog, v)) - Math.log10(minLog)) / (Math.log10(maxLog) - Math.log10(minLog)))
+    : padL + cw * (Math.min(maxLin, v) / maxLin);
+
+  // grid ticks
+  const ticks = pubScale === 'log' ? [0.1, 0.3, 1.0, 3.0, 10.0] : [0, 1, 2, 4, 6, 8, 10];
+  ctx.strokeStyle = 'rgba(148,178,214,0.11)'; ctx.lineWidth = 1;
+  ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'center';
+  ticks.forEach(tv => {
+    const xx = xOf(tv);
+    ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, h - padB); ctx.stroke();
+    ctx.fillText(tv.toString(), xx, h - 12);
+  });
+  // 1.0 chemical accuracy line
+  const x1 = xOf(1.0);
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(240,106,90,0.75)';
+  ctx.beginPath(); ctx.moveTo(x1, padT); ctx.lineTo(x1, h - padB); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#f06a5a'; ctx.textAlign = 'left'; ctx.font = '11px var(--sans)';
+  ctx.fillText(IS_EN ? '1.0 kcal/mol' : '1.0 化学精度线', x1 + 5, padT + 10);
+
+  pubBarsHit = [];
+  D.models.forEach((m, i) => {
+    const y = padT + i * rowH;
+    const val = pubSubset === 'mae' ? m.mae : (pubSubset === 'noS' ? m.noS : (pubSubset === 'withS' ? m.withS : m.c28));
+    ctx.textAlign = 'right'; ctx.font = '12.5px var(--sans)';
+    ctx.fillStyle = m.mae < 0.3 ? '#edf3fb' : '#9eb2cc';
+    ctx.fillText(m.name, padL - 10, y + rowH * 0.62);
+
+    if (val === null) {
+      ctx.textAlign = 'left'; ctx.fillStyle = '#556882'; ctx.font = '11.5px var(--sans)';
+      ctx.fillText(IS_EN ? 'Outside domain (CHNO only)' : '适用域不含硫（仅 10 条中性无硫）', padL + 8, y + rowH * 0.62);
+      return;
+    }
+    const bh = Math.min(18, rowH * 0.56);
+    const by = y + (rowH - bh) / 2;
+    const xEnd = xOf(val);
+    const col = val < 0.3 ? '#34c99e' : (val < 1.5 ? '#58a6ff' : '#f06a5a');
+
+    // If overall mode, also draw ghost max error bar
+    if (pubSubset === 'mae') {
+      const xMax = xOf(m.max);
+      ctx.fillStyle = 'rgba(148,178,214,0.16)';
+      ctx.beginPath(); ctx.roundRect(padL, by + 2, Math.max(4, xMax - padL), bh - 4, 3); ctx.fill();
+    }
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.roundRect(padL, by, Math.max(4, xEnd - padL), bh, 3); ctx.fill();
+
+    ctx.textAlign = 'left'; ctx.font = '11.5px Consolas,monospace'; ctx.fillStyle = '#edf3fb';
+    const lbl = val < 1 ? val.toFixed(3) : val.toFixed(2);
+    const xTxt = pubSubset === 'mae' ? Math.max(xEnd, xOf(m.max)) + 7 : xEnd + 7;
+    ctx.fillText(pubSubset === 'mae' ? `${lbl} (max ${m.max.toFixed(2)})` : lbl, xTxt, by + bh * 0.78);
+    pubBarsHit.push({x: padL, y: y, w: cw + padR, h: rowH, m, val});
+  });
+}
+
+document.querySelectorAll('#pubBtns .btn[data-sub]').forEach(b => b.addEventListener('click', () => {
+  pubSubset = b.dataset.sub;
+  document.querySelectorAll('#pubBtns .btn[data-sub]').forEach(x => x.classList.toggle('on', x === b));
+  drawPub30();
+}));
+document.querySelectorAll('#pubBtns .btn[data-sc]').forEach(b => b.addEventListener('click', () => {
+  pubScale = b.dataset.sc;
+  document.querySelectorAll('#pubBtns .btn[data-sc]').forEach(x => x.classList.toggle('on', x === b));
+  drawPub30();
+}));
+pubCvs.addEventListener('mousemove', ev => {
+  const r = pubCvs.getBoundingClientRect();
+  const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const hit = pubBarsHit.find(b => my >= b.y && my <= b.y + b.h);
+  if (!hit) return hideTip();
+  const m = hit.m;
+  showTip(ev, `<b>${m.name}</b><div class="m">n=${m.n} · MAE ${m.mae.toFixed(3)} · RMSE ${m.rmse.toFixed(3)} · Max ${m.max.toFixed(2)}</div>`
+    + (IS_EN ? `No-S (10): ${m.noS.toFixed(3)} · With-S: ${m.withS!==null?m.withS.toFixed(3):'N/A'}<br>Training level: ${m.tlevel}`
+             : `不含硫(10): ${m.noS.toFixed(3)} · 含硫: ${m.withS!==null?m.withS.toFixed(3):'不适用'}<br>训练水平: ${m.tlevel}`));
+});
+pubCvs.addEventListener('mouseleave', hideTip);
+
+// 30-Reaction Interactive Inspector Strip
+let rxnFilter = 'ALL', selRxnIdx = 26; // ether_C4 default interesting highlight
+const rxnCvs = document.getElementById('rxnCanvas');
+let rxnPts = [];
+
+function updateRxnDock(idx) {
+  selRxnIdx = idx;
+  const rx = D.rxns[idx];
+  document.getElementById('rxnName').textContent = IS_EN ? rx.en : rx.zh;
+  document.getElementById('rxnMeta').textContent = (IS_EN ? `${rx.grpEn} · ${rx.hasS?'Sulfur':'No-S'} · DFT ${rx.dft>0?'+':''}${rx.dft.toFixed(2)} kcal/mol`
+    : `${rx.grpZh} · ${rx.hasS?'含硫':'不含硫'} · DFT 参考 ${rx.dft>0?'+':''}${rx.dft.toFixed(2)} kcal/mol`);
+  const fmt = v => v === null ? '—' : ((v >= 0 ? '+' : '') + v.toFixed(3));
+  const col = v => v === null ? '#556882' : (Math.abs(v) < 0.3 ? '#34c99e' : (Math.abs(v) < 1.0 ? '#eab046' : '#f06a5a'));
+  const fields = [['UMA-s-1.2', rx.uma], ['DPA4-Plus', rx.dpa4], ['OrbMol', rx.orb], ['POLAR-1-L', rx.polarL],
+                  ['Egret-1', rx.egret], ['MACE-OFF23', rx.off23], ['g-xTB', rx.gxtb], ['AIMNet2', rx.aim]];
+  document.getElementById('rxnVals').innerHTML = fields.map(([k, v]) =>
+    `<div class="iv"><span>${k}</span><b style="color:${col(v)}">${fmt(v)}</b></div>`).join('');
+  drawRxnStrip();
+}
+
+function drawRxnStrip() {
+  const g = setupCanvas(rxnCvs);
+  if (!g) return;
+  const {ctx, w, h} = g;
+  ctx.clearRect(0, 0, w, h);
+  const padL = 46, padR = 18, padT = 18, padB = 26;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const yMin = -9.5, yMax = 10.5;
+  const yOf = v => padT + ch * (1 - (v - yMin) / (yMax - yMin));
+  ctx.strokeStyle = 'rgba(148,178,214,0.12)'; ctx.lineWidth = 1;
+  ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'right';
+  [-8, -4, 0, 4, 8].forEach(gv => {
+    const yy = yOf(gv);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+    ctx.fillText((gv > 0 ? '+' : '') + gv, padL - 6, yy + 3.5);
+  });
+  // ±1 band
+  ctx.fillStyle = 'rgba(52,201,158,0.08)';
+  ctx.fillRect(padL, yOf(1), cw, yOf(-1) - yOf(1));
+
+  rxnPts = [];
+  const step = cw / D.rxns.length;
+  D.rxns.forEach((rx, i) => {
+    const vis = rxnFilter === 'ALL' || (rxnFilter === 'S' && rx.hasS) || (rxnFilter === 'NOS' && !rx.hasS);
+    const cx = padL + step * (i + 0.5);
+    const alpha = vis ? 1 : 0.16;
+    if (i === selRxnIdx) {
+      ctx.fillStyle = 'rgba(88,166,255,0.13)';
+      ctx.fillRect(cx - step * 0.48, padT, step * 0.96, ch);
+    }
+    // draw AIMNet2 (rose), g-xTB (amber), UMA (teal)
+    [['aim', '#f06a5a', 4], ['gxtb', '#eab046', 3.5], ['uma', '#34c99e', 4.5]].forEach(([k, c, rad]) => {
+      if (rx[k] === null) return;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(cx, yOf(rx[k]), i === selRxnIdx ? rad + 1.5 : rad, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    rxnPts.push({x: cx, i, rx});
+  });
+  ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'center'; ctx.font = '11px var(--sans)';
+  ctx.fillText(IS_EN ? 'Click any column to inspect all 8 models on that reaction (#1 – #30)' : '点击任意一列查看该条公开反应上八个模型的实测误差（#1 – #30）', padL + cw / 2, h - 7);
+}
+rxnCvs.addEventListener('click', ev => {
+  const r = rxnCvs.getBoundingClientRect();
+  const mx = ev.clientX - r.left;
+  let best = 0, bd = 1e9;
+  rxnPts.forEach(p => { const d = Math.abs(p.x - mx); if (d < bd) { bd = d; best = p.i; } });
+  updateRxnDock(best);
+});
+document.querySelectorAll('#rxnFilterBtns .btn').forEach(b => b.addEventListener('click', () => {
+  rxnFilter = b.dataset.rf;
+  document.querySelectorAll('#rxnFilterBtns .btn').forEach(x => x.classList.toggle('on', x === b));
+  drawRxnStrip();
+}));
+
+// ======================================================
+// 2A. SITE FREE-OPT COLLAPSE TOGGLE
+// ======================================================
+let siteMode = 'opt';
+const siteCur = D.sites.map(s => s.opt);
+let siteTgt = D.sites.map(s => s.opt);
+const siteCvs = document.getElementById('siteCanvas');
+
+document.querySelectorAll('#siteBtns .btn').forEach(b => b.addEventListener('click', () => {
+  siteMode = b.dataset.sm;
+  siteTgt = D.sites.map(s => s[siteMode]);
+  document.querySelectorAll('#siteBtns .btn').forEach(x => x.classList.toggle('on', x === b));
+}));
+
+function drawSites() {
+  const g = setupCanvas(siteCvs);
+  if (g) {
+    const {ctx, w, h} = g;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 46, padR = 20, padT = 24, padB = 36;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const yMax = 6.0;
+    const yOf = v => padT + ch * (1 - v / yMax);
+    ctx.strokeStyle = 'rgba(148,178,214,0.12)'; ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'right';
+    [0, 1, 2, 3, 4, 5].forEach(gv => {
+      const yy = yOf(gv);
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+      ctx.fillText('+' + gv, padL - 8, yy + 4);
+    });
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(234,176,70,0.7)';
+    ctx.beginPath(); ctx.moveTo(padL, yOf(1.0)); ctx.lineTo(w - padR, yOf(1.0)); ctx.stroke(); ctx.restore();
+
+    const step = cw / D.sites.length;
+    const bw = Math.min(54, step * 0.44);
+    D.sites.forEach((s, i) => {
+      siteCur[i] += (siteTgt[i] - siteCur[i]) * 0.14;
+      const v = siteCur[i];
+      const cx = padL + step * (i + 0.5);
+      const yy = yOf(v), y0 = yOf(0);
+      const col = v > 2 ? '#f06a5a' : (v > 1 ? '#eab046' : '#34c99e');
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.roundRect(cx - bw / 2, yy, bw, Math.max(3, y0 - yy), 4); ctx.fill();
+      ctx.textAlign = 'center'; ctx.font = '12px Consolas,monospace'; ctx.fillStyle = '#edf3fb';
+      ctx.fillText('+' + (v < 0.2 ? v.toFixed(3) : v.toFixed(2)), cx, yy - 7);
+      ctx.fillStyle = '#9eb2cc'; ctx.font = '12px var(--sans)';
+      ctx.fillText(IS_EN ? s.en : s.zh, cx, h - 12);
+    });
+  }
+  requestAnimationFrame(drawSites);
+}
+drawSites();
+
+// ======================================================
+// 2B. SADDLE DECOMPOSITION STEPPER (Total -> Assoc -> Intrinsic)
+// ======================================================
+let decompStep = 2; // 0=total, 1=assoc, 2=full split
+const decCvs = document.getElementById('decompCanvas');
+const decFrames = D.tsFrames.filter(f => f.assoc !== null);
+
+document.querySelectorAll('#decBtns .btn').forEach(b => b.addEventListener('click', () => {
+  decompStep = +b.dataset.ds;
+  document.querySelectorAll('#decBtns .btn').forEach(x => x.classList.toggle('on', x === b));
+  drawDecomp();
+}));
+
+function drawDecomp() {
+  const g = setupCanvas(decCvs);
+  if (!g) return;
+  const {ctx, w, h} = g;
+  ctx.clearRect(0, 0, w, h);
+  const padL = 48, padR = 20, padT = 26, padB = 38;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const yMin = -0.60, yMax = 1.55;
+  const yOf = v => padT + ch * (1 - (v - yMin) / (yMax - yMin));
+  const y0 = yOf(0);
+
+  ctx.strokeStyle = 'rgba(148,178,214,0.12)'; ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'right';
+  [-0.5, 0, 0.5, 1.0, 1.5].forEach(gv => {
+    const yy = yOf(gv);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+    ctx.fillText((gv > 0 ? '+' : '') + gv.toFixed(1), padL - 7, yy + 4);
+  });
+  ctx.strokeStyle = 'rgba(237,243,251,0.38)';
+  ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
+
+  const step = cw / decFrames.length;
+  const bw = Math.min(34, step * 0.28);
+  decFrames.forEach((f, i) => {
+    const cx = padL + step * (i + 0.5);
+    const xU = cx - bw - 4, xD = cx + 4;
+    if (decompStep === 0) {
+      // Total errors
+      const u = f.tzvpd[0], d = f.tzvpd[1];
+      ctx.fillStyle = '#f06a5a'; ctx.beginPath(); ctx.roundRect(xU, Math.min(y0, yOf(u)), bw, Math.abs(y0 - yOf(u)), 3); ctx.fill();
+      ctx.fillStyle = '#34c99e'; ctx.beginPath(); ctx.roundRect(xD, Math.min(y0, yOf(d)), bw, Math.abs(y0 - yOf(d)), 3); ctx.fill();
+      ctx.textAlign = 'center'; ctx.font = '11px Consolas,monospace';
+      ctx.fillStyle = '#f49a8e'; ctx.fillText((u >= 0 ? '+' : '') + u.toFixed(2), xU + bw / 2, yOf(u) - 6);
+      ctx.fillStyle = '#6ee3be'; ctx.fillText((d >= 0 ? '+' : '') + d.toFixed(2), xD + bw / 2, d >= 0 ? yOf(d) - 6 : yOf(d) + 13);
+    } else if (decompStep === 1) {
+      // Shared association underbinding only
+      const ua = f.assoc[0], da = f.assoc[1];
+      ctx.fillStyle = '#eab046'; ctx.beginPath(); ctx.roundRect(xU, yOf(ua), bw, y0 - yOf(ua), 3); ctx.fill();
+      ctx.fillStyle = '#eab046'; ctx.beginPath(); ctx.roundRect(xD, yOf(da), bw, y0 - yOf(da), 3); ctx.fill();
+      ctx.textAlign = 'center'; ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#f3c978';
+      ctx.fillText('+' + ua.toFixed(2), xU + bw / 2, yOf(ua) - 6);
+      ctx.fillText('+' + da.toFixed(2), xD + bw / 2, yOf(da) - 6);
+    } else {
+      // Full decomposition: Assoc (amber) + Intrinsic (UMA rose above, DPA4 teal below) + Net diamond
+      const [ua, da] = f.assoc, [ui, di] = f.intr;
+      const [ut, dt] = f.tzvpd;
+      ctx.fillStyle = '#eab046'; ctx.beginPath(); ctx.roundRect(xU, yOf(ua), bw, y0 - yOf(ua), 2); ctx.fill();
+      ctx.fillStyle = '#f06a5a'; ctx.beginPath(); ctx.roundRect(xU, yOf(ua + ui), bw, yOf(ua) - yOf(ua + ui), 3); ctx.fill();
+      ctx.fillStyle = '#eab046'; ctx.beginPath(); ctx.roundRect(xD, yOf(da), bw, y0 - yOf(da), 2); ctx.fill();
+      ctx.fillStyle = '#34c99e'; ctx.beginPath(); ctx.roundRect(xD, y0, bw, yOf(di) - y0, 3); ctx.fill();
+
+      // Net diamonds
+      [[xU + bw / 2, yOf(ut)], [xD + bw / 2, yOf(dt)]].forEach(([dx, dy]) => {
+        ctx.fillStyle = '#edf3fb'; ctx.beginPath();
+        ctx.moveTo(dx, dy - 5); ctx.lineTo(dx + 5, dy); ctx.lineTo(dx, dy + 5); ctx.lineTo(dx - 5, dy); ctx.closePath(); ctx.fill();
+      });
+      ctx.textAlign = 'center'; ctx.font = '10.5px Consolas,monospace';
+      ctx.fillStyle = '#f49a8e'; ctx.fillText('+' + ui.toFixed(2), xU + bw / 2, yOf(ut) - 9);
+      ctx.fillStyle = '#6ee3be'; ctx.fillText(di.toFixed(2), xD + bw / 2, yOf(di) + 13);
+    }
+    ctx.fillStyle = '#9eb2cc'; ctx.font = '11.5px var(--sans)'; ctx.textAlign = 'center';
+    ctx.fillText(IS_EN ? f.en : f.zh, cx, h - 11);
+  });
+}
+
+// ======================================================
+// 3. DISAGREEMENT DETECTOR + ENSEMBLE SIGMA LAB
+// ======================================================
+let disBasis = 'tzvpd', disThr = 1.00;
+const disCvs = document.getElementById('disCanvas');
+const sigCvs = document.getElementById('sigCanvas');
+let disHits = [], sigHits = [];
+
+function drawDis() {
+  const g = setupCanvas(disCvs);
+  if (!g) return;
+  const {ctx, w, h} = g;
+  ctx.clearRect(0, 0, w, h);
+  const padL = 46, padR = 20, padT = 24, padB = 38;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const xMax = 1.45, yMax = 2.45;
+  const xOf = v => padL + cw * (v / xMax);
+  const yOf = v => padT + ch * (1 - v / yMax);
+
+  // Missed zone
+  ctx.fillStyle = 'rgba(240,106,90,0.10)';
+  ctx.fillRect(padL, padT, xOf(disThr) - padL, yOf(1.0) - padT);
+
+  // grid
+  ctx.strokeStyle = 'rgba(148,178,214,0.11)'; ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#6f85a3';
+  [0, 0.5, 1.0, 1.5, 2.0].forEach(yv => {
+    const yy = yOf(yv); ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(yv.toFixed(1), padL - 7, yy + 4);
+  });
+  [0, 0.4, 0.8, 1.2].forEach(xv => {
+    const xx = xOf(xv); ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, h - padB); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(xv.toFixed(1), xx, h - 18);
+  });
+  // y=x
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,178,214,0.45)';
+  ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(xMax), yOf(xMax)); ctx.stroke();
+  // threshold vertical & 1.0 horizontal
+  ctx.strokeStyle = 'rgba(234,176,70,0.85)';
+  ctx.beginPath(); ctx.moveTo(xOf(disThr), padT); ctx.lineTo(xOf(disThr), h - padB); ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,106,90,0.65)';
+  ctx.beginPath(); ctx.moveTo(padL, yOf(1.0)); ctx.lineTo(w - padR, yOf(1.0)); ctx.stroke();
+  ctx.restore();
+
+  let missed = 0, big = 0;
+  disHits = [];
+  D.tsFrames.forEach(f => {
+    const err = Math.max(Math.abs(f[disBasis][0]), Math.abs(f[disBasis][1]));
+    const isBig = err >= 1.0;
+    const isMiss = isBig && f.dis < disThr;
+    if (isBig) big++;
+    if (isMiss) missed++;
+    const px = xOf(f.dis), py = yOf(err);
+    ctx.fillStyle = isMiss ? '#f06a5a' : (isBig ? '#eab046' : '#34c99e');
+    ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#060a10'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#c9d7e8'; ctx.font = '10.5px var(--sans)'; ctx.textAlign = 'left';
+    ctx.fillText(IS_EN ? f.en : f.zh, px + 9, py + 3.5);
+    disHits.push({px, py, f, err, isMiss});
+  });
+
+  ctx.fillStyle = '#f06a5a'; ctx.font = '11.5px var(--sans)'; ctx.textAlign = 'left';
+  ctx.fillText(IS_EN ? `Missed (${missed}/${big} >1 kcal/mol)` : `漏检区（漏检 ${missed} / ${big} 帧 >1）`, padL + 8, padT + 14);
+  ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'center'; ctx.font = '11px var(--sans)';
+  ctx.fillText(IS_EN ? '|UMA − DPA4| disagreement (kcal/mol)' : '双模型分歧 |UMA − DPA4|（kcal/mol）', padL + cw / 2, h - 3);
+}
+
+document.getElementById('thrSlider').addEventListener('input', ev => {
+  disThr = +ev.target.value / 100;
+  document.getElementById('thrOut').textContent = disThr.toFixed(2);
+  drawDis();
+});
+document.querySelectorAll('#disBtns .btn').forEach(b => b.addEventListener('click', () => {
+  disBasis = b.dataset.db;
+  document.querySelectorAll('#disBtns .btn').forEach(x => x.classList.toggle('on', x === b));
+  drawDis();
+}));
+disCvs.addEventListener('mousemove', ev => {
+  const r = disCvs.getBoundingClientRect();
+  const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const hit = disHits.find(p => Math.hypot(p.px - mx, p.py - my) < 14);
+  if (!hit) return hideTip();
+  showTip(ev, `<b>${IS_EN ? hit.f.fullEn : hit.f.fullZh}</b><div class="m">${IS_EN?'Disagreement':'分歧'} ${hit.f.dis.toFixed(3)} · ${IS_EN?'Max |err|':'最大绝对误差'} ${hit.err.toFixed(3)}</div>`
+    + (hit.isMiss ? (IS_EN ? '<span style="color:#f06a5a">Below threshold (missed)</span>' : '<span style="color:#f06a5a">低于分歧阈值（漏检）</span>') : ''));
+});
+disCvs.addEventListener('mouseleave', hideTip);
+
+function drawSig() {
+  const g = setupCanvas(sigCvs);
+  if (!g) return;
+  const {ctx, w, h} = g;
+  ctx.clearRect(0, 0, w, h);
+  const padL = 44, padR = 20, padT = 24, padB = 38;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const xMax = 3.1, yMax = 8.0;
+  const xOf = v => padL + cw * (v / xMax);
+  const yOf = v => padT + ch * (1 - v / yMax);
+
+  ctx.strokeStyle = 'rgba(148,178,214,0.11)'; ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#6f85a3';
+  [0, 2, 4, 6, 8].forEach(yv => {
+    const yy = yOf(yv); ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(yv.toString(), padL - 7, yy + 4);
+  });
+  [0, 1, 2, 3].forEach(xv => {
+    const xx = xOf(xv); ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, h - padB); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(xv.toString(), xx, h - 18);
+  });
+  // y=x, y=2x, y=2.67x
+  ctx.save(); ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(148,178,214,0.45)'; ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(3.1), yOf(3.1)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(234,176,70,0.65)'; ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(3.1), yOf(6.2)); ctx.stroke();
+  ctx.setLineDash([]); ctx.strokeStyle = 'rgba(240,106,90,0.8)'; ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(3.0), yOf(8.0)); ctx.stroke();
+  ctx.restore();
+
+  sigHits = [];
+  D.sigma10.forEach(p => {
+    const px = xOf(p.s), py = yOf(p.e);
+    ctx.fillStyle = '#a088ff'; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#060a10'; ctx.lineWidth = 1.4; ctx.stroke();
+    sigHits.push({px, py, p});
+  });
+  ctx.fillStyle = '#a088ff'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'left';
+  ctx.fillText('r = 0.783 · ρ = 0.552 · 2.67× median', padL + 8, padT + 14);
+  ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'center'; ctx.font = '11px var(--sans)';
+  ctx.fillText(IS_EN ? '4-member ensemble σ (kcal/mol)' : 'AIMNet2-rxn 四成员标准差 σ（kcal/mol）', padL + cw / 2, h - 3);
+}
+sigCvs.addEventListener('mousemove', ev => {
+  const r = sigCvs.getBoundingClientRect();
+  const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const hit = sigHits.find(q => Math.hypot(q.px - mx, q.py - my) < 13);
+  if (!hit) return hideTip();
+  const p = hit.p;
+  showTip(ev, `<b>${IS_EN ? p.en : p.zh}</b><div class="m">σ = ${p.s.toFixed(3)} · |err| = ${p.e.toFixed(3)} (${(p.e/p.s).toFixed(2)}×)</div>`);
+});
+sigCvs.addEventListener('mouseleave', hideTip);
+
+// ======================================================
+// 4. PARETO & LICENSE EXPLORER + CHECKLIST TABLE
+// ======================================================
+let licFilter = 'ALL';
+const parCvs = document.getElementById('paretoCanvas');
+let parHits = [];
+
+function drawPareto() {
+  const g = setupCanvas(parCvs);
+  if (!g) return;
+  const {ctx, w, h} = g;
+  ctx.clearRect(0, 0, w, h);
+  const padL = 54, padR = 26, padT = 24, padB = 38;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const xMin = Math.log10(0.01), xMax = Math.log10(5.0);
+  const yMin = Math.log10(0.06), yMax = Math.log10(6.0);
+  const xOf = v => padL + cw * ((Math.log10(v) - xMin) / (xMax - xMin));
+  const yOf = v => padT + ch * (1 - (Math.log10(v) - yMin) / (yMax - yMin));
+
+  // Sweet spot band
+  ctx.fillStyle = 'rgba(52,201,158,0.08)';
+  ctx.fillRect(padL, yOf(0.3), cw, yOf(0.06) - yOf(0.3));
+  // Grid
+  ctx.strokeStyle = 'rgba(148,178,214,0.11)'; ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#6f85a3';
+  [0.1, 0.3, 1.0, 3.0].forEach(yv => {
+    const yy = yOf(yv); ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(yv.toString(), padL - 7, yy + 4);
+  });
+  [0.02, 0.1, 0.5, 1.0, 3.0].forEach(xv => {
+    const xx = xOf(xv); ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, h - padB); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(xv + 's', xx, h - 18);
+  });
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(240,106,90,0.65)';
+  ctx.beginPath(); ctx.moveTo(padL, yOf(1.0)); ctx.lineTo(w - padR, yOf(1.0)); ctx.stroke(); ctx.restore();
+
+  parHits = [];
+  D.models.forEach(m => {
+    const active = licFilter === 'ALL' || (licFilter === 'COMM' && m.comm !== 'no') || (licFilter === 'ACC' && m.mae < 0.3);
+    const px = xOf(m.spd), py = yOf(m.mae);
+    const col = m.comm === 'yes' ? '#34c99e' : (m.comm === 'gpl' ? '#eab046' : '#f06a5a');
+    ctx.globalAlpha = active ? 1 : 0.18;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(px, py, m.mae < 0.3 ? 7.5 : 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#060a10'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = m.mae < 0.3 ? '#edf3fb' : '#9eb2cc';
+    ctx.font = (m.mae < 0.3 ? '600 12px ' : '11px ') + 'var(--sans)';
+    const rightSide = px > w - 135;
+    ctx.textAlign = rightSide ? 'right' : 'left';
+    ctx.fillText(m.name, px + (rightSide ? -10 : 10), py + (m.key === 'polar-1-m' ? 14 : (m.key === 'dpa4-plus' ? -8 : 4)));
+    ctx.globalAlpha = 1;
+    parHits.push({px, py, m});
+  });
+  ctx.fillStyle = '#6f85a3'; ctx.textAlign = 'center'; ctx.font = '11px var(--sans)';
+  ctx.fillText(IS_EN ? 'CPU 4-thread single-point time (s/species, log scale)' : 'CPU 4 线程平均单点耗时（秒 / 物种，对数坐标）', padL + cw / 2, h - 3);
+}
+document.querySelectorAll('#parBtns .btn').forEach(b => b.addEventListener('click', () => {
+  licFilter = b.dataset.lf;
+  document.querySelectorAll('#parBtns .btn').forEach(x => x.classList.toggle('on', x === b));
+  drawPareto();
+}));
+parCvs.addEventListener('mousemove', ev => {
+  const r = parCvs.getBoundingClientRect();
+  const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const hit = parHits.find(p => Math.hypot(p.px - mx, p.py - my) < 14);
+  if (!hit) return hideTip();
+  const m = hit.m;
+  showTip(ev, `<b>${m.name}</b><div class="m">MAE ${m.mae.toFixed(3)} · ${m.spd.toFixed(2)} s/sp · ${IS_EN?'Load':'加载'} ${IS_EN?m.loadNoteEn:m.loadNoteZh}</div>${IS_EN?m.licEn:m.licZh}`);
+});
+parCvs.addEventListener('mouseleave', hideTip);
+
+// Troubleshooting table interaction
+let onlyChecked = false;
+document.querySelectorAll('tr.chk-row').forEach(tr => {
+  tr.addEventListener('click', () => {
+    tr.classList.toggle('checked');
+    syncTrTable();
+  });
+});
+document.getElementById('btnOnlyChk').addEventListener('click', ev => {
+  onlyChecked = !onlyChecked;
+  ev.target.classList.toggle('on', onlyChecked);
+  syncTrTable();
+});
+document.getElementById('btnResetChk').addEventListener('click', () => {
+  onlyChecked = false;
+  document.getElementById('btnOnlyChk').classList.remove('on');
+  document.querySelectorAll('tr.chk-row').forEach(tr => tr.classList.remove('checked'));
+  syncTrTable();
+});
+function syncTrTable() {
+  document.querySelectorAll('tr.chk-row').forEach(tr => {
+    tr.style.display = (!onlyChecked || tr.classList.contains('checked')) ? '' : 'none';
+  });
+}
+
+// Initial draw + resize
+function redrawAll() { drawPub30(); drawRxnStrip(); drawDecomp(); drawDis(); drawSig(); drawPareto(); }
+window.addEventListener('resize', redrawAll);
+updateRxnDock(26);
+redrawAll();
+
+</script>
+</body>
+</html>
