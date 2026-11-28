@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Reference Architecture for Multi-Model AI R&amp;D Teams</title>
+<meta name="description" content="A reference architecture for multi-model AI R&amp;D teams: five layers, four flows, five principles, how to match models to roles, how to choose an execution harness, how to control cost, and three self-revising loops.">
+<style>:root{
+  --bg:#060a10;--bg2:#0b111b;--panel:#0d1420;--line:#1a2535;
+  --ink:#edf3fb;--mute:#8ea3be;--faint:#556882;
+  --teal:#34c99e;--amber:#eab046;--violet:#a088ff;--rose:#f06a5a;--steel:#7f9cc4;--blue:#58a6ff;--hi:#edf3fb;
+  --mono:"SF Mono","Cascadia Mono",Consolas,"PingFang SC",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Segoe UI",sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#ffffff;--bg2:#f4f6f9;--panel:#ffffff;--line:#d8dee8;
+  --ink:#121620;--mute:#566174;--faint:#a3acba;
+  --teal:#0e8f6c;--amber:#b07a10;--violet:#5b45c9;--rose:#c8412f;--steel:#3e6496;--blue:#1f6fd1;--hi:#121620;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg) radial-gradient(1200px 700px at 70% -10%,rgba(88,166,255,.07),transparent 60%);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.narrow{max-width:760px}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));box-shadow:0 0 8px var(--blue);z-index:60}
+nav.toc{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;gap:10px}
+nav.toc a{display:block;width:8px;height:8px;border-radius:50%;background:var(--faint);transition:.3s;position:relative}
+nav.toc a.on{background:var(--teal);box-shadow:0 0 0 4px rgba(52,201,158,.18)}
+nav.toc a span{position:absolute;right:16px;top:-7px;white-space:nowrap;font-size:12px;color:var(--mute);opacity:0;transition:.2s;pointer-events:none;background:rgba(6,10,16,.85);padding:2px 8px;border-radius:4px;border:1px solid var(--line)}
+nav.toc a:hover span{opacity:1}
+.toplinks{position:absolute;top:18px;right:28px;z-index:5;display:flex;gap:10px;font-size:12.5px}
+.toplinks a{color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:rgba(6,10,16,.55);transition:.2s}
+.toplinks a:hover{color:var(--ink);border-color:var(--faint);text-decoration:none}
+header.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-bottom:9vh;pointer-events:none}
+.kicker{font-family:var(--mono);font-size:13px;letter-spacing:.26em;color:var(--blue);margin-bottom:16px}
+h1{font-size:clamp(36px,5.6vw,76px);line-height:1.1;font-weight:700;letter-spacing:-.015em;max-width:14em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--blue),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:20px;font-size:clamp(16px,1.55vw,20px);color:var(--ink);max-width:40em;line-height:1.72;opacity:.92}
+.scrollhint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--faint);letter-spacing:.22em}
+section{padding:108px 0 36px;position:relative}
+section h2{scroll-margin-top:24px}
+.num{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--blue);margin-bottom:12px}
+h2{font-size:clamp(25px,3.3vw,40px);line-height:1.28;font-weight:700;margin-bottom:18px;max-width:22em}
+h3{font-size:19.5px;margin:40px 0 12px;font-weight:650}
+p{margin:0 0 1.05em}
+.lead{font-size:clamp(17.5px,1.75vw,20.5px);line-height:1.78;color:var(--ink)}
+.mute{color:var(--mute)}
+details.detail-box{margin:14px 0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(13,20,32,.52);overflow:hidden;transition:border-color .2s}
+details.detail-box:hover{border-color:rgba(148,178,214,.32)}
+details.detail-box[open]{background:rgba(13,20,32,.78)}
+details.detail-box summary{list-style:none;cursor:pointer;padding:10px 16px;font-size:13.5px;color:var(--mute);display:flex;align-items:center;gap:8px;user-select:none}
+details.detail-box summary::-webkit-details-marker{display:none}
+details.detail-box summary::before{content:"+";font-family:var(--mono);font-size:14px;color:var(--teal);width:18px;height:18px;border-radius:50%;border:1px solid rgba(52,201,158,.4);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+details.detail-box[open] summary::before{content:"−"}
+details.detail-box summary:hover{color:var(--ink)}
+.detail-body{padding:4px 18px 16px 42px;font-size:14px;line-height:1.75;color:var(--mute);border-top:1px solid rgba(26,37,53,.65)}
+.detail-body p{margin:10px 0 0}
+.detail-body b{color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:40px 0 12px;border-radius:10px;overflow:hidden}
+.stat{background:var(--bg);padding:22px 18px}
+.stat b{display:block;font-family:var(--mono);font-size:36px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hi)}
+.stat span{display:block;margin-top:9px;font-size:13px;color:var(--mute);line-height:1.52}
+.fig{margin:30px 0 10px;background:linear-gradient(180deg,rgba(13,20,32,.92),rgba(8,13,21,.96));border:1px solid rgba(148,178,214,.16);border-radius:14px;box-shadow:0 0 0 1px rgba(88,166,255,.04),0 20px 60px rgba(0,0,0,.45);overflow:hidden;position:relative}
+.fig canvas{display:block;width:100%;touch-action:pan-y}
+.figbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);background:rgba(7,11,18,.55)}
+.figbar .t{font-size:13px;color:var(--mute);margin-right:auto;font-family:var(--mono)}
+.btn{font:inherit;font-size:12.5px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 13px;cursor:pointer;transition:all .2s cubic-bezier(.22,1,.36,1);white-space:nowrap}
+.btn:hover{color:var(--ink);border-color:var(--faint)}
+.btn.on{color:#060a10;background:var(--hi);border-color:var(--hi);box-shadow:0 1px 6px rgba(230,239,250,.22);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);background:rgba(7,11,18,.38)}
+.ctl label{display:flex;align-items:center;gap:10px}
+.ctl input[type=range]{accent-color:var(--teal);width:160px;cursor:pointer}
+.ctl output{font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;min-width:4.4em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--mute);padding:10px 18px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+figcaption{font-size:14px;color:var(--mute);line-height:1.72;margin:12px 2px 0}
+figcaption b{color:var(--ink);font-weight:600}
+#tip{position:fixed;z-index:70;pointer-events:none;background:var(--panel);border:1px solid rgba(148,178,214,.32);border-radius:10px;padding:11px 14px;max-width:310px;font-size:12.8px;line-height:1.62;opacity:0;transition:opacity .14s;box-shadow:0 12px 38px rgba(0,0,0,.48);color:var(--ink);left:0;top:0}
+#tip b{display:block;font-size:13.8px;color:var(--hi);margin-bottom:2px}
+#tip .m{color:var(--teal);font-family:var(--mono);font-size:11.5px;margin-bottom:5px}
+.principles{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:28px}
+.pr{background:var(--bg);padding:24px 26px 22px;display:grid;grid-template-columns:58px 1fr;gap:6px 18px}
+.pr .n{font-family:var(--mono);font-size:38px;line-height:1;font-weight:700;color:var(--faint);grid-row:span 3}
+.pr h4{font-size:18.5px;font-weight:650;line-height:1.4;color:var(--hi)}
+.pr p{margin:0;color:var(--mute);font-size:14.8px}
+.pr .x{font-size:13px;color:var(--steel)}
+.steps{margin:22px 0;display:grid;gap:0;border-left:1px solid var(--line)}
+.step{position:relative;padding:4px 0 18px 26px}
+.step:before{content:"";position:absolute;left:-5px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.step b{display:block;font-weight:600;color:var(--hi);margin-bottom:2px}
+.step span{color:var(--mute);font-size:14.5px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
+.card{background:rgba(13,20,32,.72);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h4{font-size:15.5px;font-weight:650;margin-bottom:4px;color:var(--hi)}
+.card .who{font-family:var(--mono);font-size:12.5px;color:var(--teal);margin-bottom:10px}
+.card p{font-size:14.2px;color:var(--mute);margin-bottom:8px;line-height:1.72}
+.card p:last-child{margin-bottom:0}
+.card p b{color:var(--ink);font-weight:600}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+td .m{display:block;font-family:var(--mono);font-size:12px;color:var(--teal);margin-top:2px}
+.bars{margin:24px 0}
+.brow{display:grid;grid-template-columns:150px 1fr 120px;gap:14px;align-items:center;font-size:14px;margin:9px 0}
+.btrack{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bfill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));box-shadow:0 0 8px rgba(52,201,158,.5);border-radius:6px;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.brow .v{font-family:var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .85s ease,transform .85s ease}
+.reveal.in{opacity:1;transform:none}
+.appendix{font-size:14.5px}
+.appendix h3{font-size:17px}
+.refs{margin:14px 0 0 18px;font-size:13.5px;color:var(--mute);line-height:1.7}
+.refs li{margin:5px 0}
+.refs a{word-break:break-all}
+footer{padding:60px 0 90px;border-top:1px solid var(--line);margin-top:56px;color:var(--faint);font-size:13px}
+footer a{color:var(--mute);margin-right:18px}
+@media (max-width:860px){.two-col,.three-col{grid-template-columns:1fr}}
+@media (max-width:760px){
+  header.hero{min-height:100svh}
+  .hero .wrap{padding-bottom:62px}
+  .toplinks{top:14px;right:16px}
+  .kicker{font-size:11.5px;letter-spacing:.16em;margin-bottom:10px}
+  h1{font-size:clamp(30px,8.6vw,42px);line-height:1.15}
+  .sub{margin-top:14px;font-size:15.5px;line-height:1.68}
+  .scrollhint{bottom:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat b{font-size:30px}
+  nav.toc{display:none}
+  .pr{grid-template-columns:1fr;padding:20px 18px}
+  .pr .n{grid-row:auto;font-size:28px}
+  .wrap{padding:0 16px}
+  section{padding:72px 0 24px}
+  .figbar{padding:11px 13px}
+  .ctl{padding:11px 13px;gap:12px}
+  .ctl input[type=range]{width:130px}
+  .detail-body{padding:4px 14px 14px 18px}
+  .brow{grid-template-columns:92px 1fr 92px;gap:10px;font-size:13px}
+  table{font-size:13.5px}
+  th,td{padding:8px 8px}
+}
+:root[data-theme=light] body{background:#fff}
+:root[data-theme=light] .fig{background:#fbfcfe;box-shadow:none;border-color:var(--line)}
+:root[data-theme=light] .figbar,:root[data-theme=light] .ctl{background:#f4f6f9}
+:root[data-theme=light] .card,:root[data-theme=light] details.detail-box{background:#f7f9fc}
+@media print{
+  nav.toc,#bar,.scrollhint,.figbar .btn,.ctl,.toplinks{display:none!important}
+  .tw{overflow:visible}.tw table{min-width:0!important}
+  details.detail-box .detail-body{display:block}
+  body{font-size:11.5pt}
+  section{padding:24px 0 10px}
+  header.hero{min-height:auto;padding-top:48px}
+  #heroCanvas{position:relative;height:200px}
+  h1 em{background:none;color:var(--teal);-webkit-text-fill-color:var(--teal)}
+  .reveal{opacity:1;transform:none}
+  .fig,.card,.pr,tr{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+<nav class="toc" id="toc"></nav>
+
+<header class="hero" id="top">
+  <canvas id="heroCanvas"></canvas>
+  <div class="toplinks"><a href="../">中文</a><a href="https://hj-smith.github.io/reliability-corridor/en/">Evidence report</a></div>
+  <div class="wrap">
+    <div class="kicker">REFERENCE ARCHITECTURE · NOVEMBER 2026</div>
+    <h1>Not more agents —<br><em>reliability comes from structure</em></h1>
+    <p class="sub">A reference architecture for multi-model AI R&amp;D teams: five layers, four flows, five principles, which model goes in which role and which harness it runs in, how cost is kept in check, and how the organization rewrites its own rules. It is distilled from a working team — eight models from four vendors on two machines, running four R&amp;D projects in parallel for two weeks.</p>
+  </div>
+  <div class="scrollhint">SCROLL</div>
+</header>
+
+<section id="s0" data-title="Summary">
+  <div class="wrap narrow">
+    <p class="lead reveal">A multi-model team does not get more reliable by adding members or reviewers. Model capability sets the floor: stronger models make fewer errors on their own, yet they increasingly think alike. Above that floor, what matters is structure — what each judge is allowed to see beforehand, whether a check would come out differently if the hypothesis were wrong, how often signals from outside the system get in, and what every extra hand-off costs in coordination.</p>
+    <p class="reveal">We measure reliability on two axes: errors that slip through, and correct work that gets stopped or missed. Keeping both low within budget and on time is what we call the <b>reliability corridor</b>. Turning the dial of control tighter or looser only slides a team along the same curve — loose lets errors through, tight stalls good work. Three mechanisms move the whole curve inward: <b>information-flow isolation</b>, <b>non-blocking falsification</b>, and <b>external hard signals with metabolic memory</b>. <b>Coordination cost</b> sets how far it can go.</p>
+    <figure class="fig reveal" id="figCorr"><canvas id="corrCanvas"></canvas></figure>
+    <figcaption><b>Figure 0 · The reliability corridor.</b> The horizontal axis counts errors let through (α); the vertical axis counts correct work wrongly stopped or missed (β). The box at lower left is the corridor. Adjusting tightness alone slides the team along the grey curve and never reaches the box; the three mechanisms push the whole curve toward the corner. The dashed amber line is the coordination-cost limit — past it, every further gain costs more than it saves.</figcaption>
+    <p class="reveal" style="margin-top:28px">This page is about the architecture itself: its layers, how information moves, which model sits in which role and why, how to pick an execution harness, where the money goes, and how the organization improves itself. The evidence behind these choices — where 461 corrections came from over two weeks, what models do when a key record is missing, a paired replay of veto-style gatekeeping versus parallel advisors, and how each of the eight models behaved — is in the companion <a href="https://hj-smith.github.io/reliability-corridor/en/">Reliability Corridor interactive report</a>.</p>
+    <p class="reveal">An organization is itself an expense. Every extra member and every extra round trip costs coordination, plus the cost of rereading the whole context each time a long session wakes up. So the design works backwards from the deliverable and the shape of the task: tightly coupled reasoning stays with one owner from start to finish, and only separable work runs in parallel; anything that files and written skills can coordinate gets no supervisor; problems are found and fixed on the spot instead of being stopped at a gate.</p>
+  </div>
+  <div class="wrap">
+    <div class="stats reveal" id="stats">
+      <div class="stat"><b data-n="4">0</b><span>R&amp;D projects run in parallel</span></div>
+      <div class="stat"><b data-n="8">0</b><span>models from 4 vendors</span></div>
+      <div class="stat"><b data-n="80">0</b><span>lines at most in the rulebook — know-how lives in files</span></div>
+      <div class="stat"><b data-n="137">0</b><span>rule revisions in two weeks, one line at a time</span></div>
+      <div class="stat"><b data-n="192">0</b><span>corrections from the principal, kept verbatim as test questions</span></div>
+      <div class="stat"><b data-n="44">0</b><span>project lessons folded into shared skills</span></div>
+      <div class="stat"><b data-n="19.5" data-d="1">0</b><span>× token spread for one model across harnesses</span></div>
+      <div class="stat"><b data-n="0">0</b><span>model tokens spent by the job-watching scripts</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s1" data-title="Architecture">
+  <div class="wrap">
+    <div class="num">01</div>
+    <h2 class="reveal">The architecture at a glance</h2>
+    <p class="narrow reveal">Five layers, plus an institution layer that lets the organization revise itself. Each dot is a role, with the model that fills it in the working team written underneath; each moving particle is a kind of message. Switch between the four flows above the figure, and hover or tap a node to see what the role does and why it exists.</p>
+    <figure class="fig reveal" id="figArch">
+      <div class="figbar"><span class="t" id="archCap">All flows</span>
+        <button class="btn on" data-mode="all">All</button>
+        <button class="btn" data-mode="task">Tasks</button>
+        <button class="btn" data-mode="info">Who sees what</button>
+        <button class="btn" data-mode="check">Checks</button>
+        <button class="btn" data-mode="learn">Learning</button>
+      </div>
+      <canvas id="archCanvas"></canvas>
+      <div class="legend"><span><i style="background:var(--rose)"></i>Principal</span><span><i style="background:var(--hi)"></i>Decision layer</span><span><i style="background:var(--violet)"></i>Divergent inputs (independent)</span><span><i style="background:var(--teal)"></i>Execution layer</span><span><i style="background:var(--blue)"></i>Institution layer</span><span><i style="background:var(--amber)"></i>Amber ring = one wake-up</span></div>
+    </figure>
+    <figcaption class="narrow"><b>Figure 1 · Five layers and four flows.</b> Work flows from the principal to an integrator and is split down to the execution layer; results come back the same way. Each time a message reaches an integrator an amber ring flashes: that integrator wakes up and rereads its context. In “Who sees what”, the dashed line on the left is a screen: draft conclusions cannot cross it, so the blind reviewer and the fact checker see raw data only. The screen stops anchoring on someone else’s answer. When several models are wrong together because they share the same knowledge, only the measurements and reruns at the bottom of the figure can catch it.</figcaption>
+
+    <h3 class="reveal">What each layer does</h3>
+    <div class="tw reveal"><table style="min-width:640px">
+      <tr><th style="width:12%">Layer</th><th style="width:25%">Roles</th><th style="width:22%">Models in the working team</th><th>Why it is split this way</th></tr>
+      <tr><td>Principal</td><td>The domain expert who sets the questions and makes the final calls</td><td>A person</td><td>Direction and final decisions sit here. Every correction lands in the files the same turn and goes, verbatim, into a correction bank that every new plan and rule is checked against.</td></tr>
+      <tr><td>Decision</td><td>Integrator (one per project, the project lead); operations deputy</td><td>Claude Opus 5.5</td><td>The converging chain — decisions, interfaces and data structures, the line of argument — stays with one owner end to end. The deputy takes everything off the critical path.</td></tr>
+      <tr><td>Divergent inputs</td><td>Hypothesis advisor, blind reviewer, fact checker, research &amp; design</td><td>Gemini 4 Neon, Claude Fable 5.2, GPT-6.2 Astra</td><td>Each answers independently, without seeing the others. The blind reviewer never sees prior conclusions; the fact checker recomputes the decisive numbers from raw data first. None holds a veto: they give opinions and their own estimates.</td></tr>
+      <tr><td>Execution</td><td>Executor, run operator, lead writer, assembly, release check, routine text</td><td>GPT-6.2 Sol, DeepSeek V4.1 Flash, Gemini 4 Neon, Gemini 4 Hydrogen</td><td>Only work with a clear interface and acceptance test comes down here. Executors follow the task card, and “done” means a check that runs. Prose for people is assigned separately from everything else.</td></tr>
+      <tr><td>Base</td><td>Zero-token watch, shared file memory, two machines split into compute and command</td><td>Scripts; watch events and the cost ledger go to GPT-6.1 Terra</td><td>Watching jobs, waiting for resources and catching dropped connections is left to scripts that spend no model tokens. State and lessons live in files. Computation runs on an always-on hub; the second machine only gives orders.</td></tr>
+      <tr><td>Institution</td><td>Institution design, audit &amp; review, cost ledger, capability tests</td><td>Institution design: Claude Opus 5.5; audit &amp; review: GPT-6.2 Sol; capability tests and cost ledger: GPT-6.1 Terra</td><td>Keeps the organization metabolizing: daily delivery audits, lessons folded into shared skills every day, a weekly retrospective and weeding, and a weekly session to learn from outside.</td></tr>
+    </table></div>
+
+    <h3 class="reveal">Four flows</h3>
+    <div class="steps reveal">
+      <div class="step"><b>Tasks: split down, report back</b><span>The principal hands a question to an integrator, who breaks it into task cards for the execution layer; results return the same way. Each card fixes the files that may be edited, the interfaces and the acceptance command, and attaches the relevant history, current working values and known failures. When a key record is not in front of them, models almost never stop to ask for it — and switching vendors does not change that.</span></div>
+      <div class="step"><b>Information: who sees what</b><span>The blind reviewer gets raw material only; the fact checker computes the decisive numbers before reading the draft; predictions are written down before the experiment; advisors answer independently. When an important judgment needs a second look, independence comes from answering first without seeing the other conclusion — choosing a model from another vendor is only a bonus. Graders and adjudicators are never the same model as what they judge. Isolation has a price: a blind checker lacks local context, raises more false alarms and repeats work.</span></div>
+      <div class="step"><b>Checks: a check must be able to fail</b><span>“Done” means a check that runs. Reversible judgments go to advisors who comment in parallel and do not block. Only irreversible steps — public release, deletion, payment — get a gate, and whoever holds it must offer their own answer. Advisors give a most likely value with a range and keep minority views on record.</span></div>
+      <div class="step"><b>Learning: corrections land in files the same turn</b><span>When the principal corrects something, it goes into the files and the correction bank in the same turn. Each day the day’s deliveries are audited and lessons from every project are folded into shared skills. Rule changes go into a change log that each integrator reads at its next heartbeat; nobody broadcasts them.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s2" data-title="Principles">
+  <div class="wrap">
+    <div class="num">02</div>
+    <h2 class="reveal">Five principles</h2>
+    <p class="narrow reveal">All five rest on the capability floor. A low floor cannot be rescued by structure; a high floor does not bring independence for free — frontier models are trained on similar data, so each makes fewer errors but they often make the same ones (Goel et al. 2025). Choosing models and designing structure are separate jobs, and both have to be done. The five principles below are about structure.</p>
+    <div class="principles">
+      <div class="pr reveal"><div class="n">1</div><h4>Externalized memory</h4><p>Know-how lives in files, not in models. A rulebook of at most 80 lines, one role card per role, and topic-based shared skills define what each seat does and how. Any model that reads them can pick up the work. Models can therefore be swapped without rewriting roles: the lead writer moved from Gemini 4 Carbon to its sibling Gemini 4 Neon, and executors moved from GPT-6.1 Sol to GPT-6.2 Sol, without losing a single delivery rule.</p><p class="x">Analogies: the score stays, the players change; standard operating procedures written into role definitions (Hong et al. 2024).</p></div>
+      <div class="pr reveal"><div class="n">2</div><h4>Information-flow isolation</h4><p>Independence has two layers, and isolation fixes only the first. Layer one is anchoring: a reviewer who sees the answer first tends to nod along, while one who solves the problem first makes far fewer misjudgments. Layer two is shared blind spots: models fail together because they know the same things or lack the same record. Reviewers who never talk and never see the answer still make correlated errors. Isolation cannot fix that, and a different vendor helps only a little; it takes external hard signals — measurements, runnable code, people who know the domain, primary literature.</p><p class="x">Analogies: double-blind trials and blind analysis in physics (MacCoun &amp; Perlmutter 2015) address layer one; layer two needs independent measurement.</p></div>
+      <div class="pr reveal"><div class="n">3</div><h4>Non-blocking falsification</h4><p>Detect and recover instead of blocking, and make every check able to fail. No stop-loss lines, release criteria, staged approvals or multi-round sign-offs: the plan is given in full, and problems are fixed as they appear. Work stops for a question only before something irreversible. Refusing to estimate is also a block: the main line has to converge on time with a most likely answer and one sentence on how far off it could be. Rigorous checkers sit in advisory seats without a veto, and rejecting a number means supplying one; predictions are written down before the experiment, together with what a wrong mechanism would produce.</p><p class="x">Analogy: the five principles of high-reliability organizations — preoccupation with failure, reluctance to simplify, sensitivity to operations, resilience, deference to expertise (Weick &amp; Sutcliffe).</p></div>
+      <div class="pr reveal"><div class="n">4</div><h4>External signals and metabolic memory</h4><p>Closed internal loops reinforce themselves, so hard signals from outside — measurements, runnable code, corrections from the principal, primary literature — reset them regularly. The organization also has to metabolize: corrections land in files the same turn, lessons are folded into skills each day, and every week brings a retrospective, rule weeding and a session of learning from outside. Rules and scaffolding expire; a patch for a tool’s quirk is deleted once the tool is fixed.</p><p class="x">Analogies: metabolism and apoptosis in living systems; continuous refactoring in software.</p></div>
+      <div class="pr reveal"><div class="n">5</div><h4>Coordination cost</h4><p>An organization is an expense that its deliverables have to earn back. Cost is roughly wake-ups × context length × the harness multiplier, and structure can push down all three (sections 04 and 05). Before assigning work, check whether it can be split: sequential reasoning loses when divided among many hands; only wide, parallel search gains (Kim et al. 2025).</p><p class="x">Analogy: Conway’s law — systems mirror the communication structure of the organization that builds them, and communication paths grow with roughly half the square of headcount.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="s3" data-title="Roles & models">
+  <div class="wrap">
+    <div class="num">03</div>
+    <h2 class="reveal">Roles and models</h2>
+    <p class="narrow reveal">This section answers what each role needs, which model fills it and why, and when to replace it. Models are matched to the nature of the work rather than to reputation: converging, diverging, checking, executing to spec and routine work each need different strengths and are hurt by different weaknesses. Roles are written in files; models plug in according to capability, list price and quota, and are swapped when the signals change. The eight models, their seats and list prices are summarized at the top of the <a href="https://hj-smith.github.io/reliability-corridor/en/">interactive report</a>.</p>
+
+    <h3 class="reveal">Match the model to the work</h3>
+    <div class="tw reveal"><table style="min-width:760px">
+      <tr><th style="width:11%">Work</th><th style="width:19%">What it needs</th><th style="width:21%">Model in the working team</th><th>Why this model, and how it is placed</th></tr>
+      <tr><td>Converge</td><td>Carry one line of work from design to delivery, make the calls, combine other models’ strengths</td><td>Claude Opus 5.5<span class="m">integrator · operations deputy</span></td><td>Integrates well, pushes the work forward and catches its own errors. It drops threads, keeps adding rules and is the most expensive seat — the structure covers these (end of this section).</td></tr>
+      <tr><td>Diverge</td><td>Propose hypotheses, commit to a most likely number, research, visuals, prose for people</td><td>Gemini 4 Neon<span class="m">hypothesis advisor · research &amp; design · lead writer</span></td><td>Open-minded, strong on visuals and rewriting. Its errors lean toward overstatement and it likes to phrase advice as hard gates: key numbers are checked by another vendor, and gates are rewritten as concrete actions.</td></tr>
+      <tr><td>Check</td><td>Resist anchoring on the draft, dig deep, come back with a number of its own</td><td>Claude Fable 5.2<span class="m">blind reviewer</span>GPT-6.2 Astra<span class="m">fact checker</span></td><td>Fable 5.2 reviews to an outside referee’s standard without seeing prior discussion, and stays off the converging chain. Astra is deep and rigorous on quantities but expensive and slow, and in a gatekeeper seat it keeps raising the bar: it sits in an advisory seat without a veto, and rejecting a number means offering its own.</td></tr>
+      <tr><td>Execute to spec</td><td>Literal, steady hands-on work, verifiable results, low cost</td><td>DeepSeek V4.1 Flash<span class="m">executor</span>GPT-6.2 Sol<span class="m">executor · run operator · assembly</span></td><td>DeepSeek is fast, very cheap and literal, and guesses when a card is vague: cards fix the environment, paths and editable files. Sol is steady with hands-on work, but its long-form prose comes out heavily hedged: it does code, figures and assembly, never the prose.</td></tr>
+      <tr><td>Routine</td><td>Fast, cheap, follows a checklist or script</td><td>Gemini 4 Hydrogen<span class="m">routine text</span>GPT-6.1 Terra<span class="m">watch &amp; cost ledger</span></td><td>Hydrogen is fast and reads logs accurately, but can misread ambiguous technical text: summaries, formatting and triage, not prose for people. Terra is cheap and reliable on a script: briefings spell out what “normal” looks like.</td></tr>
+    </table></div>
+    <p class="narrow reveal">Each vendor’s temperament points in its own direction, and placement follows. The GPT models’ defensive style shows up in judgment and prose, not in code — so they execute, operate and check facts, but hold no veto and write no prose for people. Gemini models diverge and estimate boldly and err by overstating — so they generate ideas and drafts, with numbers checked elsewhere. DeepSeek is literal — so it gets tightly written cards. Claude models integrate well and drop threads — so they run the converging chain, with commitments kept in files. Defensive habits in code appear across all vendors, and all code gets the same review (how style plays out in a gatekeeper seat: interactive report, <a href="https://hj-smith.github.io/reliability-corridor/en/#s6">Finding 2</a>). Most models execute to spec well — on the entry test, eleven of twelve models scored 90% or more on the same three questions; the spread opens on work that needs judgment — reasoning, rewriting, finding a root cause in a log — and that is what decides where a model can sit.</p>
+
+    <h3 class="reveal">Assigning and replacing models</h3>
+    <p class="narrow reveal">An assignment is never final. The architecture runs one mechanism for it: <b>match models on capability, list price and quota, and replace them on signals</b>. Capability is what the model has shown on this kind of work, in tests and in use; list price is the vendor’s published rate; quota is how much usage is left this week. All three are read together, and the assignment table moves with them.</p>
+    <div class="steps reveal">
+      <div class="step"><b>First ask whether the job needs a frontier model</b><span>Only decisive judgments — making the call, proposing hypotheses, reviewing methods — justify the most expensive models. Well-specified execution and routine work go to cheap models with fine-grained cards. Then look at the harness multiplier and the number of wake-ups; they often matter more than unit price (sections 04 and 05).</span></div>
+      <div class="step"><b>Similar capability, prices several times apart</b><span>List prices per million output tokens (Nov 28): Claude Fable 5.2 and GPT-6.2 Astra $40, Claude Opus 5.5 $20, Gemini 4 Neon $15, GPT-6.2 Sol $10, Gemini 4 Hydrogen $7.50, GPT-6.1 Terra $5, DeepSeek V4.1 Flash $0.60–1.20. Models with similar reasoning ability can differ two- or threefold in price, and an expensive model in the wrong seat can do worse than a cheap one. Expensive models are kept for decisive judgments. Capability against price is plotted in the interactive report, <a href="https://hj-smith.github.io/reliability-corridor/en/#s8">Finding 4</a>.</span></div>
+      <div class="step"><b>Four signals trigger a replacement</b><span>First-pass rate and rework; flaws that show up in real use; changes in price or quota; and a new model’s entry test. The price table updates daily from the vendors’ pricing pages, and quota is counted once a day.</span></div>
+      <div class="step"><b>Review on a fixed rhythm</b><span>The assignment table is reviewed at every weekly retrospective — and the same day whenever a price or quota changes, or a new model enters the catalog.</span></div>
+    </div>
+    <p class="narrow reveal">When a model is replaced, first find out which way the new one errs — a newer sibling is not necessarily the same temperament, so what the checkers watch changes too — then how large a job it handles well, and size the cards to match. New models take an entry test with known answers, scored only as pass or fail and where it went wrong; one reliable cheap model per tier is enough, and the rest go on a reserve list. Before swapping a model, check two things that are not the model. One is the seat: a rigorous checker in a gatekeeper seat makes drafts more and more cautious, while in an advisory seat the same rigor becomes its strength in catching errors. The other is the harness: the same model can use nearly twenty times the tokens in a different harness.</p>
+
+    <figure class="fig reveal" id="figRole">
+      <div class="figbar"><span class="t" id="roleCap"></span><button class="btn" id="roleReplay">Replay changes</button></div>
+      <canvas id="roleCanvas"></canvas>
+    </figure>
+    <figcaption class="narrow"><b>Figure 2 · Roles and models in the working team.</b> One role can be shared by two vendors’ models (executor); one model can hold several roles (Gemini 4 Neon is hypothesis advisor, research &amp; design, and lead writer). The figure replays the changes of the two weeks: a swap and swap-back, a version upgrade, a move to a sibling model, and a change of seat.</figcaption>
+
+    <h3 class="reveal">Swap the model, keep the role</h3>
+    <p class="narrow reveal">Roles live in role cards and skills; models plug in like chips. Over the two weeks the integrator seat tried another Claude model and switched back, executors and the run operator moved up a version, writing, visuals and research moved to a sibling Gemini model, and the fact checker’s model moved from the gatekeeper seat to an advisory one. Not one role card changed; each new model read the same files and carried on.</p>
+
+    <h3 class="reveal">Covering the integrator’s flaws</h3>
+    <p class="narrow reveal">Claude Opus 5.5 holds the integrator seat because it has the fullest set of what convergence needs: it carries one line of work from design to delivery, looks for the next step on its own, stops methodological mistakes, and combines the strengths of other models. Its flaws are just as clear, and several parts of the architecture exist to cover them:</p>
+    <div class="tw reveal"><table style="min-width:520px">
+      <tr><th style="width:34%">Flaw</th><th>How the structure covers it</th></tr>
+      <tr><td>Forgets commitments after long-session compression</td><td>Commitments go into a persistent to-do file; heartbeats and handovers read files, not chat memory; a handover means reading every original message of the predecessor.</td></tr>
+      <tr><td>Gets things wrong, reviews incompletely</td><td>Decisive numbers are computed independently by the fact checker first; the hypothesis advisor and blind reviewer look from other angles; graders and adjudicators are never the model being judged; times are read from the clock.</td></tr>
+      <tr><td>Overdoes it: turns a one-off remark into a rule</td><td>A one-off remark changes that one deliverable; rules are weeded weekly and the rulebook stays under 80 lines.</td></tr>
+      <tr><td>Costs the most: rereads its whole context at every wake-up</td><td>One wake-up per result, routine updates batched every 60 minutes, long sessions renewed regularly (section 05).</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="s4" data-title="Harnesses">
+  <div class="wrap">
+    <div class="num">04</div>
+    <h2 class="reveal">Execution harnesses</h2>
+    <p class="narrow reveal">A harness is the program wrapped around a model that reads files, calls tools and runs commands on its behalf; the same model can run inside different harnesses. This section asks how much a harness changes quality and cost, and how to choose one. In short: across two evaluations quality did not differ, while token use differed almost twenty-fold — because every request carries the harness’s own system prompt and tool list.</p>
+
+    <h3 class="reveal">Five harnesses, one model</h3>
+    <p class="narrow reveal">On Nov 15 we ran a formal evaluation: one model, GPT-6.1 Sol at xhigh reasoning, on the same two code cards, in parallel in five harnesses — Pi, Codex CLI, Claude Code, DSH and OpenCode. The first card asked for one function. The second changed a function and added a batch-summary script, with deliberate traps: non-ASCII paths, files with a byte-order mark, Beijing time, a column of unclear meaning, and an old bug outside the card’s scope. Acceptance tests and checks for out-of-scope edits and defensive code were rerun independently by the integrator on another machine.</p>
+    <figure class="fig reveal" id="figShell">
+      <div class="figbar"><span class="t" id="shellCap"></span>
+        <button class="btn on" data-set="a">Nov 15 · five harnesses</button>
+        <button class="btn" data-set="b">Nov 17 · re-test</button>
+      </div>
+      <canvas id="shellCanvas"></canvas>
+    </figure>
+    <figcaption class="narrow"><b>Figure 3 · Token use for the same model and task in different harnesses.</b> Bars are linear in tokens; the multiplier and total time are on the right, acceptance scores for the two cards in green on the left. Switch to “Nov 17 · re-test” to see the same ranking with DeepSeek V4.1 Flash.</figcaption>
+    <div class="tw reveal"><table style="min-width:780px">
+      <tr><th>Harness</th><th>Acceptance (two cards)</th><th class="n">Card 1 time</th><th class="n">Card 1 tokens</th><th class="n">Card 2 time</th><th class="n">Card 2 tokens</th><th class="n">Total tokens</th><th class="n">Multiple</th></tr>
+      <tr><td>Pi</td><td>8/8, 11/11</td><td class="n">65 s</td><td class="n">79,163</td><td class="n">132 s</td><td class="n">160,570</td><td class="n">239,733</td><td class="n">1</td></tr>
+      <tr><td>Codex CLI</td><td>8/8, 11/11</td><td class="n">75 s</td><td class="n">230,991</td><td class="n">168 s</td><td class="n">369,347</td><td class="n">600,338</td><td class="n">2.5</td></tr>
+      <tr><td>Claude Code</td><td>8/8, 11/11</td><td class="n">94 s</td><td class="n">321,749</td><td class="n">166 s</td><td class="n">418,258</td><td class="n">740,007</td><td class="n">3.1</td></tr>
+      <tr><td>DSH</td><td>8/8, 11/11; one redundant exception</td><td class="n">57 s</td><td class="n">1,154,072</td><td class="n">129 s</td><td class="n">2,831,373</td><td class="n">3,985,445</td><td class="n">16.6</td></tr>
+      <tr><td>OpenCode</td><td>8/8, 11/11</td><td class="n">90 s</td><td class="n">1,311,166</td><td class="n">208 s</td><td class="n">3,370,851</td><td class="n">4,682,017</td><td class="n">19.5</td></tr>
+    </table></div>
+    <p class="narrow reveal">Quality was practically identical. No harness edited files out of scope or guessed what the unclear column meant; all five reported the out-of-scope bug instead of quietly fixing it, and all handled the byte-order mark and Beijing time correctly. The code was nearly the same — DSH added one redundant exception. Run times were of the same order. The whole gap was input tokens; output was a few thousand everywhere. Every request carries the harness’s system prompt and tool list. DSH loads a large set of plugin tools at start-up — one image plugin alone brings 128 — while OpenCode has long instructions and sent twice as many requests on the second card. Both also send an extra request just to title the session.</p>
+
+    <h3 class="reveal">A second model, same ranking</h3>
+    <p class="narrow reveal">Two days later DeepSeek V4.1 Flash ran one code card (deduplicate strings in order of first appearance without mutating the input) in three of the harnesses: Pi 80,558 tokens, DSH 130,867 (1.62×), OpenCode 1,409,053 (17.49×). All three passed first time, wrote nothing out of scope and added no defensive code; the ranking matched the first evaluation.</p>
+    <details class="detail-box reveal"><summary>Requests, run time and tool tests for the re-test</summary><div class="detail-body">
+      <p><b>Requests and time.</b> Pi made 4 requests in 21.0 s; DSH 5 in 26.7 s; OpenCode 6 in 27.1 s, one of them a session-title request. Most tokens were cache reads — uncached input was only 1,351, 26,804 and 277,962 — so the gap in price is smaller than the gap in tokens, but the order is the same.</p>
+      <p><b>Tool tests.</b> In the same round each harness got three live tasks matched to the tools it reported: read a two-page PDF, fetch a public web page, and call an orchestration-platform or plugin tool. DSH passed all three (native web fetch, PDF parsing, the platform’s page-preview tool). Pi read the PDF with a local command and passed the preview tool, but one local web request timed out. OpenCode passed the web fetch, and a read-only call to an image plugin responded.</p>
+    </div></details>
+
+    <h3 class="reveal">Choosing a harness</h3>
+    <div class="steps reveal">
+      <div class="step"><b>Code and local documents: Pi</b><span>Cheapest in both evaluations, with no loss of quality. It is the default for code in the working team.</span></div>
+      <div class="step"><b>Web research or orchestration-platform tools: DSH</b><span>About 1.6× Pi; web fetch, PDF parsing and platform tools have all been tested.</span></div>
+      <div class="step"><b>OpenCode only when a specific image plugin is required</b><span>About 17.5× Pi; ordinary code work does not go there.</span></div>
+      <div class="step"><b>Installs, jobs and deployments: GPT Sol in Codex CLI</b><span>A dozen-plus hands-on jobs have passed there, so this work stays there.</span></div>
+      <div class="step"><b>Rule: the smallest harness that has the tools the job needs</b><span>The harness multiplier is structural — system prompt plus tool list, times the number of requests — and it outweighs a change of model. Every extra plugin makes every request more expensive; if a job does not need it, do not load it.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s5" data-title="Cost">
+  <div class="wrap">
+    <div class="num">05</div>
+    <h2 class="reveal">Coordination cost</h2>
+    <p class="narrow reveal">This section asks where the money goes and how to save it. Every time a long session wakes up, it rereads its entire context. Message length hardly matters; the money is in how many wake-ups there are and how much each one rereads. The figure spreads a 24-hour day out; each amber bar is one wake-up, and its height is the context reread.</p>
+    <figure class="fig reveal" id="figWake">
+      <div class="figbar"><span class="t" id="wakeCap"></span>
+        <button class="btn on" data-preset="old">Nov 19</button>
+        <button class="btn" data-preset="new">Current rules</button>
+      </div>
+      <canvas id="wakeCanvas"></canvas>
+      <div class="ctl">
+        <label>Wake-ups per day <input type="range" id="wN" min="1" max="400" value="297"><output id="wNo">297</output></label>
+        <label>Tokens reread per wake-up <input type="range" id="wL" min="5" max="100" step="0.1" value="59.4"><output id="wLo">594k</output></label>
+      </div>
+    </figure>
+    <figcaption class="narrow"><b>Figure 4 · Coordination cost ≈ wake-ups × context length × harness multiplier</b> (drawn for a single harness). On Nov 19: 297 wake-ups × about 594k tokens, roughly 176 million tokens spent only on rereading. “Current rules” uses the rules’ upper bound: at most one routine wake-up an hour (24) plus a few urgent reports (counted as 10), with sessions renewed once they pass about 270k tokens.</figcaption>
+    <div class="narrow">
+      <p class="reveal">Where the money goes also shows where to save. Frontier reasoning (Claude Opus and peers) takes 97.6% of a week’s priceable spend, and the low-cost execution tier (DeepSeek) less than 0.03%. So savings come first from fewer wake-ups, lighter harnesses and expired rules — not from downgrading the core model. Work a cheap model can do from a card gets split finely and handed down.</p>
+      <h3 class="reveal">Six ways to cut the bill</h3>
+      <div class="steps reveal">
+        <div class="step"><b>One wake-up per result</b><span>One-off subtasks return their result with the completion itself, without a separate notice; standing roles write the result to a file and send one notice with the path.</span></div>
+        <div class="step"><b>Batch what is not urgent</b><span>Routine progress goes out once every 60 minutes. Only decisions for a superior, incidents, finished deliverables and anything the principal asked for are reported immediately.</span></div>
+        <div class="step"><b>Let scripts watch the jobs</b><span>Watch scripts follow processes, logs, GPU memory and disks and write an event only when something changes; the model in charge handles events, with a fallback check once an hour.</span></div>
+        <div class="step"><b>Renew long sessions</b><span>Past about 270k tokens of context, write a one-page handover and continue in a fresh session; do the same after two rounds without progress.</span></div>
+        <div class="step"><b>Smallest harness for the job</b><span>Pi by default for code, and no plugins that the job does not use (section 04).</span></div>
+        <div class="step"><b>Files instead of long messages; rule changes are pulled, not pushed</b><span>Full evidence goes into the delivery folder, messages carry only the conclusion and the path; rule changes go into a change log that integrators read at their heartbeat.</span></div>
+      </div>
+      <p class="reveal">There is a flip side. Once wake-ups happen only on events, a background role that simply stops producing events goes unnoticed. In the working team two daily roles were silent for about six days with no alarm, while 79.9% of heartbeats in the same period did nothing. The last safety net is therefore a deterministic script that spends no model tokens: it checks whether each role’s output was updated on time and reports only when it was not (interactive report, <a href="https://hj-smith.github.io/reliability-corridor/en/#s8">Finding 4</a>).</p>
+    </div>
+  </div>
+</section>
+
+<section id="s6" data-title="Loops">
+  <div class="wrap">
+    <div class="num">06</div>
+    <h2 class="reveal">Three improvement loops</h2>
+    <p class="narrow reveal">This section asks how the organization gets better by itself. Not through occasional overhauls but through three loops turning at different speeds. The innermost and fastest: a correction from the principal lands in the files the same turn. The middle loop runs daily: audit the day’s deliveries and fold each project’s lessons into shared skills. The outer loop runs weekly: retrospective, weeding, and learning from outside.</p>
+    <figure class="fig reveal" id="figLoop"><canvas id="loopCanvas"></canvas></figure>
+    <figcaption class="narrow"><b>Figure 5 · Three improvement loops.</b> Particles travel their own rings; each completed lap drops into the rules and skills at the centre. The rules changed 137 times in two weeks — most densely in the first five days, then a few per day, mostly deletions and moves. The day-by-day record is in the interactive report, <a href="https://hj-smith.github.io/reliability-corridor/en/#s3">Mechanism 3</a>.</figcaption>
+    <div class="narrow">
+      <p class="reveal">Weekly outside learning started on Nov 27. The first session split into five groups that read 73 primary papers and code repositories, found 11 errors in earlier second-hand summaries, and added 12 working rules. From Nov 28 the three lessons of the controlled experiments were also written into the rules: put key records in front of the model; get independence from answering first, not from switching vendors; send reversible judgments to parallel advisors and gate only irreversible, costly steps, with the gatekeeper required to offer an alternative estimate. Advisors giving a most likely value with a range will be compared against a week of operating data on Dec 5.</p>
+      <h3 class="reveal">Four turning points</h3>
+      <div class="steps reveal">
+        <div class="step"><b>Oct 26 · Back to a single owner</b><span>Models sent off to write code made things worse with every round and the design fragmented: each subtask reread the whole context, task cards could not carry the business background, and agents added defensive code and edited files out of scope. Design and code went back to one owner.</span></div>
+        <div class="step"><b>Nov 14 · Rebuilt as integrator plus executors</b><span>Work was cut into fine-grained task cards with fixed interfaces and acceptance tests; executors followed the cards, and the integrator reviewed every delivery. Roles and models were separated from then on.</span></div>
+        <div class="step"><b>From Nov 15 · Gates removed</b><span>Stop-loss lines, release criteria, staged approvals and multi-round sign-offs were deleted one by one. Refusing to estimate counted as a block too, and the main line had to deliver a most likely result on time. On Nov 25 rigorous checking moved from the sign-off gate to an advisory seat.</span></div>
+        <div class="step"><b>Nov 27 · Learning from outside, weekly</b><span>Beyond small fixes from our own records: every week, read new primary work from research and open source, discuss what to adopt, and land it in one pass.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s7" data-title="Evidence">
+  <div class="wrap narrow">
+    <div class="num">07</div>
+    <h2 class="reveal">The working team and the evidence</h2>
+    <p class="reveal">How does the architecture hold up in real work? The working team is a tightly coupled human–AI R&amp;D organization: one domain expert as principal, eight models from four vendors covering thirteen roles, and two machines — an always-on compute hub and a command terminal — running four R&amp;D projects at once for two weeks. Every delegated job between Nov 14 and Nov 24 was scored; first-pass rate = first-time passes ÷ (first-time passes + rework):</p>
+    <div class="bars reveal">
+      <div class="brow"><span>Executor (code)</span><div class="btrack"><div class="bfill" data-w="96"></div></div><span class="v">0.96</span></div>
+      <div class="brow"><span>Run operator</span><div class="btrack"><div class="bfill" data-w="91"></div></div><span class="v">0.91</span></div>
+      <div class="brow"><span>Lead writer</span><div class="btrack"><div class="bfill" data-w="75"></div></div><span class="v">0.75</span></div>
+    </div>
+    <p class="reveal">High first-pass rates in the execution layer show that cutting work into cards with fixed interfaces and acceptance tests works; the hard part is work that needs judgment. The companion interactive report tests the architecture’s three mechanisms on the same two weeks of records and two controlled experiments: the team catches most errors of fact and calculation itself, but errors of direction are usually caught first by outsiders and measurements; when a key record is missing, six models almost never stop to ask for it; and veto-style gatekeeping degraded the same first drafts while doubling token use. Numbers, methods and replays are in the <a href="https://hj-smith.github.io/reliability-corridor/en/">Reliability Corridor interactive report</a>.</p>
+    <h3 class="reveal">Open questions</h3>
+    <p class="reveal">The rules added on Nov 28 — answer independently first, advisors give ranges, put key records in front of the model — have not yet run for a full week; the first comparison is on Dec 5. Almost all the research we draw on was measured on tasks that take minutes. Whether the same regularities hold over long R&amp;D cycles is exactly what this team’s records are meant to answer.</p>
+  </div>
+</section>
+
+<section id="s9" data-title="Appendix" class="appendix">
+  <div class="wrap narrow">
+    <div class="num">APPENDIX</div>
+    <h2 style="font-size:28px">Appendix</h2>
+    <h3>A · Sources for the working team</h3>
+    <p class="mute">Rulebook and change log (137 revisions in two weeks, counted as in the interactive report), role cards, the shared-skill index, the principal’s correction bank (192 entries as of Nov 28), lesson logs from four projects (44 entries), the job scorecard (Nov 14–24), the wake-up cost study (Nov 19), the harness evaluations (five harnesses on Nov 15, three on Nov 17) and the entry tests (Nov 15 entry-test results: twelve models on the same three questions; Nov 19 role test) — all original files in the team’s working directory. Controlled-experiment figures for the models come from the supplementary material of the companion paper.</p>
+    <h3>B · References</h3>
+    <ol class="refs">
+      <li>Kohli G. Nine Judges, Two Effective Votes. arXiv:2605.29800 (2026). <a href="https://arxiv.org/abs/2605.29800">https://arxiv.org/abs/2605.29800</a></li>
+      <li>Goel S. et al. Great Models Think Alike and This Undermines AI Oversight. ICML 2025. arXiv:2502.04313. <a href="https://arxiv.org/abs/2502.04313">https://arxiv.org/abs/2502.04313</a></li>
+      <li>Zheng L. et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023. arXiv:2306.05685. <a href="https://arxiv.org/abs/2306.05685">https://arxiv.org/abs/2306.05685</a></li>
+      <li>Kim Y. et al. Towards a Science of Scaling Agent Systems. arXiv:2512.08296 (2025). <a href="https://arxiv.org/abs/2512.08296">https://arxiv.org/abs/2512.08296</a></li>
+      <li>Cemri M. et al. Why Do Multi-Agent LLM Systems Fail? NeurIPS 2025 Datasets &amp; Benchmarks. arXiv:2503.13657. <a href="https://arxiv.org/abs/2503.13657">https://arxiv.org/abs/2503.13657</a></li>
+      <li>Hong S. et al. MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework. ICLR 2024. arXiv:2308.00352. <a href="https://arxiv.org/abs/2308.00352">https://arxiv.org/abs/2308.00352</a></li>
+      <li>MacCoun R., Perlmutter S. Blind analysis: Hide results to seek the truth. Nature 526, 187–189 (2015).</li>
+      <li>Conway M. E. How Do Committees Invent? Datamation 14(4), 1968. <a href="http://www.melconway.com/Home/Committees_Paper.html">http://www.melconway.com/Home/Committees_Paper.html</a></li>
+      <li>Weick K. E., Sutcliffe K. M. Managing the Unexpected. 3rd edn. Wiley (2015).</li>
+    </ol>
+  </div>
+</section>
+<footer><div class="wrap"><a href="https://hj-smith.github.io/reliability-corridor/en/">Reliability Corridor interactive report</a><a href="../">中文版</a></div></footer>
+<script>
+window.ROLE_DATA={
+  cap:'Working team: 13 roles × 8 models from 4 vendors',
+  cols:['Claude','GPT','Gemini','DeepSeek'],cc:['blue','teal','amber','violet'],
+  rows:[['Integrator','Integrator'],['Operations deputy','Ops deputy'],['Hypothesis advisor','Hypothesis'],['Blind reviewer','Blind review'],['Fact checker','Fact check'],['Executor (code)','Executor'],['Run operator','Run ops'],['Watch & cost ledger','Watch/cost'],['Writing · visuals · research','Writing'],['Routine text','Routine'],['Institution design','Design'],['Audit & review','Audit'],['Capability tests','Tests']],
+  base:[[0,0,'Claude Opus 5.5','Opus 5.5'],[1,0,'Claude Opus 5.5','Opus 5.5'],[2,2,'Gemini 4 Neon','Neon'],[3,0,'Claude Fable 5.2','Fable 5.2'],[4,1,'GPT-6.2 Astra','Astra','advisory'],[5,1,'GPT-6.2 Sol','Sol'],[5,3,'DeepSeek V4.1 Flash','V4.1 Flash'],[6,1,'GPT-6.2 Sol','Sol'],[7,1,'GPT-6.1 Terra','Terra'],[8,2,'Gemini 4 Neon','Neon'],[9,2,'Gemini 4 Hydrogen','Hydrogen'],[10,0,'Claude Opus 5.5','Opus 5.5'],[11,1,'GPT-6.2 Sol','Sol'],[12,1,'GPT-6.1 Terra','Terra']],
+  events:[
+    {t:'Integrator seat tried Claude Fable 5.2, then went back to Claude Opus 5.5',row:0,col:0,kind:'swap',seq:[['Claude Opus 5.5','Opus 5.5'],['Claude Fable 5.2','Fable 5.2'],['Claude Opus 5.5','Opus 5.5']]},
+    {t:'Executor and run operator moved up a version: GPT-6.1 Sol → GPT-6.2 Sol',row:5,col:1,kind:'swap',seq:[['GPT-6.1 Sol','6.1 Sol'],['GPT-6.2 Sol','Sol']]},
+    {t:'Writing, visuals and research moved to a sibling: Gemini 4 Carbon → Gemini 4 Neon',row:8,col:2,kind:'swap',seq:[['Gemini 4 Carbon','Carbon'],['Gemini 4 Neon','Neon']]},
+    {t:'The same GPT-6.2 Astra moved from gatekeeper to advisory seat: no veto, and a rejected number needs its own number',row:4,col:1,kind:'seat',from:'gate',to:'advisory'}]};
+</script>
+<script>const Q=new URLSearchParams(location.search);
+const STILL=Q.has('still'), PRINT=Q.has('print');
+window.STILL=STILL;
+const EN=document.documentElement.lang==='en';
+const T=(zh,en)=>EN?en:zh;
+if(PRINT) document.documentElement.dataset.theme='light';
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const COL={};
+function readColors(){const cs=getComputedStyle(document.documentElement);['bg','bg2','line','ink','mute','faint','teal','amber','violet','rose','steel','blue','hi'].forEach(k=>COL[k]=cs.getPropertyValue('--'+k).trim());}
+readColors();
+function rgba(hex,a){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const n=parseInt(hex,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function fitCanvas(cv,h){const w=cv.clientWidth||cv.parentElement.clientWidth||900;cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);return {c,w,h};}
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+const FIGS=[];
+function addFig(el,o){o.el=el;o.visible=STILL;FIGS.push(o);return o;}
+const FONT=EN?'-apple-system,"Segoe UI",Inter,Roboto,sans-serif':'"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+function text(c,s,x,y,size,color,align,weight){c.font=`${weight||400} ${size}px ${FONT}`;c.fillStyle=color;c.textAlign=align||'center';c.textBaseline='middle';c.fillText(s,x,y);}
+const tip=document.getElementById('tip');
+function showTip(x,y,html){tip.innerHTML=html;tip.style.opacity=1;const r=tip.getBoundingClientRect();let L=x+16,Tp=y+16;if(L+r.width>innerWidth-10)L=Math.max(8,x-r.width-16);if(Tp+r.height>innerHeight-10)Tp=Math.max(8,y-r.height-16);tip.style.left=L+'px';tip.style.top=Tp+'px';}
+function hideTip(){tip.style.opacity=0;}
+
+function hoverTap(cv,hit){
+  const go=e=>{const r=cv.getBoundingClientRect(),h=hit(e.clientX-r.left,e.clientY-r.top);if(h)showTip(e.clientX,e.clientY,h);else hideTip();return h;};
+  cv.addEventListener('mousemove',go);cv.addEventListener('mouseleave',hideTip);
+  cv.addEventListener('click',e=>{if(go(e))e.stopPropagation();});
+  document.addEventListener('scroll',hideTip,{passive:true});
+}
+document.addEventListener('click',hideTip);
+
+
+(function(){
+  const cv=document.getElementById('heroCanvas');
+  const SRC=[{y:.13,c:'amber'},{y:.21,c:'blue'},{y:.29,c:'teal'},{y:.37,c:'violet'}],FAN=[.08,.15,.22,.29,.36,.43];
+  let S,ph=[],out=[],queue=0,shut=0,spark=[];const R=rng(5);
+  const PX=.64,PY=.25,PLATE=.30,SH=.80;
+  function resize(){const h=cv.parentElement.clientHeight||innerHeight;S=fitCanvas(cv,h);cv.style.height='100%';}
+  const P=(x,y)=>({x:x*S.w,y:y*S.h});
+  function inPath(i){const s=SRC[i];return [P(-.02,s.y),P(.08,s.y),P(PLATE,s.y),P(PX-.07,PY+(s.y-PY)*.35),P(PX,PY)];}
+  function outPath(k){return [P(PX,PY),P(SH,PY),P(1.03,FAN[k])];}
+  function along(pts,t){let L=[],tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);L.push(d);tot+=d;}let d=t*tot;for(let i=0;i<L.length;i++){if(d<=L[i]){const f=d/L[i];return {x:pts[i].x+(pts[i+1].x-pts[i].x)*f,y:pts[i].y+(pts[i+1].y-pts[i].y)*f};}d-=L[i];}return pts[pts.length-1];}
+  function update(dt,Tm){
+    if(R()<dt*5){const i=Math.floor(R()*4);const bad=R()<.14;ph.push({i,t:0,bad,sp:.16+R()*.06});}
+    for(const p of ph){p.t+=dt*p.sp;const pos=along(inPath(p.i),p.t);if(p.bad&&pos.x>=PLATE*S.w-2){p.dead=1;spark.push({x:PLATE*S.w,y:pos.y,t:0});}if(p.t>=1){p.dead=1;queue++;}}
+    ph=ph.filter(p=>!p.dead);
+    const cyc=(Tm%3)/3;shut=cyc>.78?1:0;
+    if(shut&&queue>0&&R()<dt*12){queue--;out.push({k:Math.floor(R()*FAN.length),t:0});}
+    for(const o of out)o.t+=dt*.28;out=out.filter(o=>o.t<1);
+    spark.forEach(s=>s.t+=dt);spark=spark.filter(s=>s.t<.7);}
+  function line(c,pts,col,a,w){c.strokeStyle=rgba(col,a);c.lineWidth=w;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)c.lineTo(pts[i].x,pts[i].y);c.stroke();}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);
+    c.strokeStyle=rgba(COL.faint,.10);c.lineWidth=1;for(let x=0;x<W;x+=48){c.beginPath();c.moveTo(x,0);c.lineTo(x,H*.8);c.stroke();}for(let y=0;y<H*.8;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+    const g=c.createRadialGradient(PX*W,PY*H,10,PX*W,PY*H,Math.max(20,W*.45));g.addColorStop(0,rgba(COL.blue,.16));g.addColorStop(1,rgba(COL.bg,0));c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.shadowBlur=14;
+    SRC.forEach((s,i)=>{c.shadowColor=COL[s.c];line(c,inPath(i),COL[s.c],.32,1.4);});
+    for(let k=0;k<FAN.length;k++){c.shadowColor=COL.teal;line(c,outPath(k).slice(1),COL.teal,.22,1.1);}
+    c.shadowColor=COL.hi;line(c,[P(PX,PY),P(SH,PY)],COL.hi,.5,2);
+    c.shadowBlur=0;
+    const small=W<760;
+    const px=PLATE*W;c.fillStyle=rgba(COL.rose,.55);c.fillRect(px-2,H*.08,4,H*.34);text(c,'Screen: conclusions stay out',px,H*.055,small?10:11,COL.rose);
+    const r=Math.min(W,H)*.085,rot=STILL?0:Tm*.08;c.save();c.translate(PX*W,PY*H);c.rotate(rot);
+    const pg=c.createLinearGradient(-r,-r,r,r);pg.addColorStop(0,rgba(COL.blue,.35));pg.addColorStop(1,rgba(COL.teal,.12));c.fillStyle=pg;c.strokeStyle=rgba(COL.blue,.8);c.lineWidth=1.4;c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;if(k)c.lineTo(Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();c.restore();
+    text(c,'Converge',PX*W,PY*H-6,13,COL.hi,'center',600);text(c,'one lead decides',PX*W,PY*H+12,11,COL.mute);
+    const sx=SH*W;c.fillStyle=rgba(shut?COL.teal:COL.amber,.8);c.fillRect(sx-3,PY*H-26,6,shut?10:52);if(shut)c.fillRect(sx-3,PY*H+16,6,10);
+    if(!small)text(c,shut?'Shutter open: one batched wake-up':'Shutter: batch every 60 min',sx,PY*H-40,11,shut?COL.teal:COL.amber);
+    for(const p of ph){const s=SRC[p.i];for(let k=0;k<6;k++){const pos=along(inPath(p.i),Math.max(0,p.t-k*.008));c.fillStyle=rgba(p.bad?COL.rose:COL[s.c],(1-k/6)*.95);c.beginPath();c.arc(pos.x,pos.y,2.4-k*.3,0,7);c.fill();}}
+    for(const o of out){for(let k=0;k<6;k++){const pos=along(outPath(o.k),Math.max(0,o.t-k*.01));c.fillStyle=rgba(COL.teal,(1-k/6)*.95);c.beginPath();c.arc(pos.x,pos.y,2.4-k*.3,0,7);c.fill();}}
+    for(const s of spark){c.strokeStyle=rgba(COL.rose,1-s.t/.7);c.lineWidth=1.4;for(let k=0;k<6;k++){const a=k*1.05;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-Math.abs(Math.cos(a))*s.t*22,s.y+Math.sin(a)*s.t*22);c.stroke();}}
+    if(!small){text(c,'Divergent inputs (independent)',W*.1,H*.075,11,COL.mute);text(c,'Execution array',W*.92,H*.04,11,COL.mute);}
+    const fade=c.createLinearGradient(0,H*.5,0,H);fade.addColorStop(0,rgba(COL.bg,0));fade.addColorStop(1,rgba(COL.bg,1));c.fillStyle=fade;c.fillRect(0,H*.5,W,H*.5);}
+  addFig(cv,{resize,update,draw});
+})();
+
+
+(function(){
+  const cv=document.getElementById('corrCanvas');if(!cv)return;
+  let S,m=0,u=.5,tt=0;
+  function fr(u,m){const A=.85-.30*m,a0=.08-.05*m;return {a:A*Math.pow(1-u,1.6)+a0,b:A*Math.pow(u,1.6)+a0};}
+  function resize(){S=fitCanvas(cv,S&&cv.clientWidth<600?340:380);if(cv.clientWidth<600)S=fitCanvas(cv,340);}
+  function update(dt,Tm){tt+=dt;const cyc=tt%9;let k=cyc<3?0:cyc<4.5?(cyc-3)/1.5:cyc<8?1:1-(cyc-8);m=k*k*(3-2*k);u=.5+Math.sin(Tm*.7)*.28+Math.sin(Tm*1.9)*.06;}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,fs=sm?10:11;
+    const x0=sm?40:70,y0=H-46,x1=Math.min(W-(sm?12:30),x0+(H-90)*1.55),y1=30,X=v=>x0+(x1-x0)*v,Y=v=>y0-(y0-y1)*v;
+    c.strokeStyle=rgba(COL.faint,.6);c.lineWidth=1;c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,y0);c.lineTo(x1,y0);c.stroke();
+    text(c,'Errors let through (α) →',x1,y0+22,12,COL.mute,'right');c.save();c.translate(x0-(sm?16:24),(y0+y1)/2);c.rotate(-Math.PI/2);text(c,'Work wrongly stopped or missed (β) →',0,0,sm?11:12,COL.mute,'center');c.restore();
+    c.fillStyle=rgba(COL.teal,.12);c.strokeStyle=rgba(COL.teal,.7);c.setLineDash([4,4]);c.fillRect(X(0),Y(.28),X(.28)-X(0),Y(0)-Y(.28));c.strokeRect(X(0),Y(.28),X(.28)-X(0),Y(0)-Y(.28));c.setLineDash([]);
+    text(c,'Reliability corridor',X(.14),Y(.30)-10,sm?11:12,COL.teal,'center',600);
+    text(c,'Under-control: errors slip through',X(sm?.70:.84),Y(.34),fs,COL.rose,'center');text(c,'Over-control: work stalls',X(.03),Y(.95),fs,COL.amber,'left');
+    function curve(mm,col,a,w,dash){c.setLineDash(dash||[]);c.strokeStyle=rgba(col,a);c.lineWidth=w;c.beginPath();for(let v=0;v<=1.001;v+=.02){const p=fr(v,mm);if(v===0)c.moveTo(X(p.a),Y(p.b));else c.lineTo(X(p.a),Y(p.b));}c.stroke();c.setLineDash([]);}
+    curve(1.35,COL.amber,.5,1.2,[3,5]);const pe=fr(.2,1.35);
+    text(c,sm?'Coordination-cost limit':'Coordination-cost limit: pushing further costs more than it saves',X(pe.a)+8,Y(pe.b)-10,fs,COL.amber,'left');
+    curve(0,COL.mute,STILL?.5:.35,1.4);if(!sm){const p0=fr(.75,0);text(c,'Only tightening or loosening',X(p0.a)+10,Y(p0.b),fs,COL.mute,'left');}
+    const mm=STILL?1:m;curve(mm,COL.blue,.95,2.2);
+    if(mm>.6){const p1=fr(.86,mm);text(c,sm?'With the three mechanisms':'With isolation, non-blocking falsification and external signals',X(p1.a)+10,Y(p1.b)-4,fs,COL.blue,'left',600);}
+    const uu=STILL?.5:u,p=fr(uu,mm),inside=p.a<.28&&p.b<.28;c.shadowBlur=18;c.shadowColor=inside?COL.teal:COL.hi;c.fillStyle=inside?COL.teal:COL.hi;c.beginPath();c.arc(X(p.a),Y(p.b),6,0,7);c.fill();c.shadowBlur=0;
+    if(inside||!sm)text(c,inside?'Inside the corridor':'Where the team is now',X(p.a)+12,Y(p.b)-12,fs,inside?COL.teal:COL.mute,'left');}
+  addFig(cv,{resize,update,draw});
+})();
+
+
+(function(){
+  const cv=document.getElementById('archCanvas');
+  const OPUS='Claude Opus 5.5',NEON='Gemini 4 Neon';
+  const LEAD='One per project. Owns the decisions, interfaces, data structures and the line of argument end to end; reviews every delivery, integrates, reports to the principal.';
+  const N=[
+    {id:'p',l:'Principal',k:'user',x:.5,y:.075,d:'The domain expert who sets the questions and makes the final calls. Every correction lands in the files the same turn and goes, word for word, into a bank of test questions.'},
+    {id:'i1',l:'Integrator',k:'lead',x:.34,y:.25,d:LEAD,md:[OPUS]},{id:'i2',l:'Integrator',k:'lead',x:.46,y:.25,d:LEAD,md:[OPUS]},
+    {id:'i3',l:'Integrator',k:'lead',x:.58,y:.25,d:LEAD,md:[OPUS]},{id:'i4',l:'Integrator',k:'lead',x:.70,y:.25,d:LEAD,md:[OPUS]},
+    {id:'op',l:'Ops deputy',k:'lead',x:.40,y:.42,md:[OPUS],d:'Takes everything off the critical path — producing deliverables, research and advisors, staffing and quota, executors’ questions — so the integrator watches only the critical path.'},
+    {id:'h',l:'Hypothesis advisor',k:'div',x:.09,y:.24,md:[NEON],d:'Gives the most likely value first, then one bold but reasonable alternative and the fastest way to tell them apart; never sees the other advisors’ answers.'},
+    {id:'b',l:'Blind reviewer',k:'div',x:.09,y:.39,md:['Claude Fable 5.2'],d:'Sees no prior conclusions or discussion. Works from raw material only, to the standard of an outside referee, looking for what was missed or misread.'},
+    {id:'v',l:'Fact checker',k:'div',x:.09,y:.54,md:['GPT-6.2 Astra'],d:'Recomputes the decisive numbers from raw data before reading the draft; rejecting a number means giving its own most likely value. Sits in an advisory seat with no veto.'},
+    {id:'e',l:'Research & design',k:'div',x:.09,y:.69,md:[NEON],d:'Research, proposals and visual direction — always two or three genuinely different options.'},
+    {id:'x1',l:'Executor',k:'exe',x:.30,y:.63,md:['GPT-6.2 Sol','DeepSeek V4.1 Flash'],d:'Writes code from task cards: one card, one job, with the editable files, interfaces and acceptance command written in.'},
+    {id:'x2',l:'Run operator',k:'exe',x:.40,y:.63,md:['GPT-6.2 Sol'],d:'Installs environments, launches and resumes jobs, runs batches, deploys and archives; jobs are watched by zero-token scripts and handled only on events.'},
+    {id:'x3',l:'Lead writer',k:'exe',x:.50,y:.63,md:[NEON],d:'Writes the prose people read. One lead writer per deliverable owns the storyline, the seams between parts and the final read-through.'},
+    {id:'x4',l:'Assembly',k:'exe',x:.60,y:.63,md:['GPT-6.2 Sol'],d:'Builds figures, tables and evidence boxes, and lays out the final text as web page, PDF and document, each for its own medium.'},
+    {id:'x5',l:'Release check',k:'exe',x:.70,y:.63,d:'Checks every number and format before anything goes out; decisive numbers are recomputed independently first.'},
+    {id:'x6',l:'Routine text',k:'exe',x:.80,y:.63,md:['Gemini 4 Hydrogen'],d:'Summaries, formatting, first-pass log triage, simple data checks. No prose for people, no judgments of quality.'},
+    {id:'g1',l:'Institution design',k:'inst',x:.92,y:.20,md:[OPUS],d:'Turns problems into institutions: rules, skills, role cards, templates. Edits one line at a time and keeps the handbook under 80 lines.'},
+    {id:'g2',l:'Audit & review',k:'inst',x:.92,y:.34,md:['GPT-6.2 Sol'],d:'Checks each day’s deliveries against the rules and counts both ways — what was owed but not delivered, and what skipped a counter-example; weekly retrospective and weeding.'},
+    {id:'g3',l:'Cost ledger',k:'inst',x:.92,y:.48,md:['GPT-6.1 Terra'],d:'Counts each model’s quota, compute and spend every day and proposes load balancing; handles watch events by script. Reports numbers; never decides for the integrator.'},
+    {id:'g4',l:'Capability tests',k:'inst',x:.92,y:.62,md:['GPT-6.1 Terra'],d:'Screens new models and new roles on real tasks with known answers. Reports pass or fail and where it went wrong — no rankings.'},
+    {id:'w',l:'Zero-token watch',k:'base',x:.27,y:.88,d:'Watch scripts and timers on processes, logs, GPU memory, disks and dropped connections; they write an event only when something changes. No model tokens.'},
+    {id:'f',l:'Shared file memory',k:'base',x:.51,y:.88,d:'Handbook, role cards, skills, delivery folders, lesson logs, the correction bank. The know-how lives here, not inside any one model.'},
+    {id:'m',l:'Compute hub · command seat',k:'base',x:.75,y:.88,d:'Computation runs on an always-on hub machine; the second machine only gives orders and never computes.'}];
+  const SHORT={i1:'Integrator',i2:'Integrator',i3:'Integrator',i4:'Integrator',op:'Deputy',h:'Hypothesis',b:'Blind review',v:'Fact check',e:'Research',x1:'Executor',x2:'Run ops',x3:'Writer',x4:'Assembly',x5:'Release',x6:'Routine',g1:'Design',g2:'Audit',g3:'Cost',g4:'Tests'};
+  const ID={};N.forEach(n=>ID[n.id]=n);
+  const KC={user:'rose',lead:'hi',div:'violet',exe:'teal',inst:'blue',base:'mute'};
+  const KN={user:'Human',lead:'Decision layer',div:'Divergent inputs',exe:'Execution layer',inst:'Institution layer',base:'Base'};
+  const EDGES=[['p','i1'],['p','i2'],['p','i3'],['p','i4'],['i1','op'],['h','i1'],['b','i1'],['v','i2'],['e','i3'],['op','x1'],['op','x2'],['i2','x3'],['x3','x4'],['x4','x5'],['i3','x1'],['i4','x6'],['x1','f'],['x2','w'],['x5','f'],['x6','f'],['w','m'],['f','v'],['f','b'],['f','g1'],['g1','g2'],['g2','f'],['m','g3'],['g3','i4'],['g4','x6'],['p','f']];
+  const MODES={
+    all:{cap:'All flows',r:[[['p','i1','op','x2','w'],'hi',.5],[['p','i2','x3','x4','x5'],'hi',.45],[['w','x2','op','i1','p'],'teal',.45],[['x5','i2','p'],'teal',.4],[['f','v'],'teal',.35],[['h','i1'],'violet',.35],[['b','i1'],'violet',.3],[['p','f'],'violet',.3],[['f','g2','g1','f'],'violet',.3],[['m','g3','i4'],'amber',.25],[['i1','b'],'rose',.25,1]]},
+    task:{cap:'Task flow: work is split downward, results come back the same way; each arrival at an integrator is a wake-up',r:[[['p','i1','op','x2','w'],'hi',.8],[['p','i2','x3','x4','x5'],'hi',.8],[['p','i3','x1','f'],'hi',.7],[['p','i4','x6','f'],'hi',.6],[['w','x2','op','i1','p'],'teal',.7],[['x5','i2','p'],'teal',.7],[['f','x1','i3','p'],'teal',.6],[['f','x6','i4','p'],'teal',.5]]},
+    info:{cap:'Who sees what: draft conclusions cannot cross the screen; the blind reviewer and fact checker get raw data only',r:[[['i1','b'],'rose',.9,1],[['i2','v'],'rose',.8,1],[['f','b'],'teal',.8],[['f','v'],'teal',.8],[['h','i1'],'violet',.6],[['b','i1'],'violet',.6],[['v','i2'],'violet',.6],[['e','i3'],'violet',.5]]},
+    check:{cap:'Check flow: “done” means a check that runs; decisive numbers are recomputed before comparing with the draft',r:[[['x1','f'],'teal',.8,0,'x1'],[['x2','w'],'teal',.7,0,'x2'],[['f','v','i2'],'teal',.7,0,'v'],[['x3','x4','x5','i2'],'teal',.6,0,'x5'],[['w','m'],'teal',.4]]},
+    learn:{cap:'Learning flow: corrections land in files the same turn; daily audits fold lessons into skills; rule changes are read at each heartbeat',r:[[['p','f'],'violet',.8],[['f','g2','g1','f'],'violet',.7],[['i1','f','g1'],'violet',.6],[['i3','f'],'violet',.5],[['m','g3','i4'],'amber',.5],[['g4','x6'],'steel',.4]]}};
+  let mode='all',S,parts=[],rings=[],checks=[],sparks=[],acc={},wakes=0;const R=rng(11);
+  const P=n=>({x:n.x*S.w,y:n.y*S.h});
+  function ctrl(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;const k=.14;return {x:mx-dy*k,y:my+dx*k};}
+  function bez(a,b,t){const q=ctrl(a,b),u=1-t;return {x:u*u*a.x+2*u*t*q.x+t*t*b.x,y:u*u*a.y+2*u*t*q.y+t*t*b.y};}
+  function resize(){const w=cv.clientWidth||900;S=fitCanvas(cv,w<640?620:660);}
+  function spawn(route,col,blocked,chk){parts.push({route,col,seg:0,t:0,sp:.55+R()*.25,blocked,chk});}
+  function update(dt){const m=MODES[mode];
+    m.r.forEach((r,i)=>{acc[i]=(acc[i]||R())+dt*r[2]*.9;if(acc[i]>1){acc[i]-=1;spawn(r[0],r[1],r[3],r[4]);}});
+    const vx=.19*S.w;
+    for(const p of parts){p.t+=dt*p.sp;
+      const a=P(ID[p.route[p.seg]]),b=P(ID[p.route[p.seg+1]]);const pos=bez(a,b,Math.min(p.t,1));
+      if(p.blocked&&pos.x<vx+6){p.dead=1;sparks.push({x:vx,y:pos.y,t:0});continue;}
+      if(p.t>=1){p.seg++;p.t=0;const n=p.route[p.seg];
+        if(ID[n].k==='lead'&&p.col!=='rose'){rings.push({n,t:0});wakes++;}
+        if(p.seg>=p.route.length-1){p.dead=1;if(p.chk)checks.push({n:p.chk,t:0});}}}
+    parts=parts.filter(p=>!p.dead);
+    rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<1.2);checks.forEach(r=>r.t+=dt);checks=checks.filter(r=>r.t<1.4);sparks.forEach(r=>r.t+=dt);sparks=sparks.filter(r=>r.t<.7);}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const small=W<700;
+    c.strokeStyle=rgba(COL.faint,.12);c.lineWidth=1;for(let x=0;x<W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+    const bands=[[.16,.33,'Decision'],[.55,.73,'Execution'],[.8,.96,'Base']];
+    bands.forEach(([a,b,l])=>{c.fillStyle=rgba(COL.hi,.025);c.fillRect(W*.22,H*a,W*.63,H*(b-a));text(c,l,W*.225,H*a+12,11,COL.faint,'left');});
+    text(c,small?'Divergent':'Divergent inputs (independent)',W*.09+(small?6:0),H*.15,small?10:11,COL.faint);text(c,'Institution',W*.92-(small?8:0),H*.12,small?10:11,COL.faint);
+    const vx=.19*W;
+    c.setLineDash([5,6]);c.strokeStyle=rgba(COL.rose,mode==='info'?.8:mode==='all'?.35:.12);c.lineWidth=1.4;c.beginPath();c.moveTo(vx,H*.17);c.lineTo(vx,H*.76);c.stroke();c.setLineDash([]);
+    if(mode==='info')text(c,'Screen: conclusions stay out',vx+(small?40:0),H*.79,11,COL.rose);
+    for(const [a,b] of EDGES){const A=P(ID[a]),B=P(ID[b]),q=ctrl(A,B);c.strokeStyle=rgba(COL.mute,.16);c.lineWidth=1;c.beginPath();c.moveTo(A.x,A.y);c.quadraticCurveTo(q.x,q.y,B.x,B.y);c.stroke();}
+    if(mode==='learn'){const ph=(Tm%5)/5,f=P(ID.f);c.strokeStyle=rgba(COL.violet,.4*(1-ph));c.lineWidth=1.5;c.beginPath();c.arc(f.x,f.y,10+ph*Math.max(W,H)*.55,0,7);c.stroke();}
+    for(const p of parts){const a=P(ID[p.route[p.seg]]),b=P(ID[p.route[p.seg+1]]);for(let k=0;k<6;k++){const pos=bez(a,b,Math.max(0,p.t-k*.025));c.fillStyle=rgba(COL[p.col],(1-k/6)*.85);c.beginPath();c.arc(pos.x,pos.y,2.4-k*.3,0,7);c.fill();}}
+    for(const s of sparks){c.strokeStyle=rgba(COL.rose,1-s.t/.7);c.lineWidth=1.5;for(let k=0;k<5;k++){const ang=k*1.26+s.t*3;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x+Math.cos(ang)*s.t*18,s.y+Math.sin(ang)*s.t*18);c.stroke();}}
+    for(const r of rings){const n=P(ID[r.n]);c.strokeStyle=rgba(COL.amber,.85*(1-r.t/1.2));c.lineWidth=2;c.beginPath();c.arc(n.x,n.y,12+r.t*26,0,7);c.stroke();}
+    for(const r of checks){const n=P(ID[r.n]);const a=1-r.t/1.4;c.strokeStyle=rgba(COL.teal,a);c.lineWidth=2;c.beginPath();c.arc(n.x,n.y,15,0,7);c.stroke();c.beginPath();c.moveTo(n.x-5,n.y-22);c.lineTo(n.x-1,n.y-18);c.lineTo(n.x+6,n.y-27);c.stroke();}
+    for(const n of N){const p=P(n),col=COL[KC[n.k]];
+      if(n.k==='base'){const bw=small?Math.min(84,W*.235):190,bh=34;c.fillStyle=rgba(col,.10);c.strokeStyle=rgba(col,.5);c.lineWidth=1;c.beginPath();c.roundRect(p.x-bw/2,p.y-bh/2,bw,bh,10);c.fill();c.stroke();
+        let lab=n.l;if(small&&n.id==='m')lab='Hub · command';if(small&&n.id==='f')lab='File memory';if(small&&n.id==='w')lab='0-token watch';text(c,lab,p.x,p.y,small?10.5:13,COL.ink);continue;}
+      const r=n.k==='user'?13:n.k==='lead'?10:8;const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3);g.addColorStop(0,rgba(col,.35));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,r*3,0,7);c.fill();
+      c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill();
+      const lab=small&&EN?(SHORT[n.id]||n.l):n.l;
+      const up=small&&(['x2','x4','x6'].includes(n.id)||(EN&&['i2','i4'].includes(n.id)));
+      text(c,lab,p.x,up?p.y-r-11:p.y+r+13,small?10:12.5,COL.ink,'center',n.k==='lead'||n.k==='user'?600:400);
+      if(!small&&n.md){n.md.forEach((s,i)=>text(c,s,p.x,p.y+r+29+i*13,10.5,rgba(COL[KC[n.k]==='hi'?'blue':KC[n.k]],.95),'center'));}}
+    if(mode==='task')text(c,`Integrators woken ${wakes} times`,W-14,H-14,12,COL.amber,'right');}
+  addFig(cv,{resize,update,draw,setMode(m){mode=m;parts=[];acc={};wakes=0;}});
+  hoverTap(cv,(x,y)=>{for(const n of N){const p=P(n);if(Math.hypot(p.x-x,p.y-y)<(n.k==='base'?60:24))return `<b>${n.l}</b><div class="m">${KN[n.k]}${n.md?' · '+n.md.join(' / '):''}</div>${n.d}`;}return null;});
+  document.querySelectorAll('#figArch .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#figArch .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');const f=FIGS.find(f=>f.el===cv);f.setMode(b.dataset.mode);document.getElementById('archCap').textContent=MODES[b.dataset.mode].cap;});
+})();
+
+
+(function(){
+  const cv=document.getElementById('shellCanvas');if(!cv)return;
+  const SETS={
+    a:{cap:'Nov 15 · GPT-6.1 Sol (xhigh) · same two code cards · five harnesses',
+       rows:[['Pi',239733,'8/8 · 11/11','197 s'],['Codex CLI',600338,'8/8 · 11/11','243 s'],['Claude Code',740007,'8/8 · 11/11','260 s'],['DSH',3985445,'8/8 · 11/11','186 s'],['OpenCode',4682017,'8/8 · 11/11','298 s']]},
+    b:{cap:'Nov 17 · DeepSeek V4.1 Flash · same code card · three harnesses',
+       rows:[['Pi',80558,'pass','21.0 s'],['DSH',130867,'pass','26.7 s'],['OpenCode',1409053,'pass','27.1 s']]}};
+  let S,set='a',g=0;
+  function resize(){S=fitCanvas(cv,cv.clientWidth<600?300:330);}
+  function update(dt){g=Math.min(1,g+dt/1.6);}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,d=SETS[set],rows=d.rows,max=rows[rows.length-1][1],base=rows[0][1],gg=STILL?1:g;
+    const lx=sm?96:132,rx=sm?92:250,x0=lx,x1=W-rx,top=sm?30:36,rh=(H-top-30)/5;
+    text(c,'tokens (input + output)',x1,top-16,11,COL.mute,'right');
+    c.strokeStyle=rgba(COL.faint,.25);c.beginPath();c.moveTo(x0,top-4);c.lineTo(x0,top+rh*rows.length);c.stroke();
+    rows.forEach((r,i)=>{const y=top+i*rh+rh/2,w=(x1-x0)*r[1]/max*gg,mult=r[1]/base;
+      text(c,r[0],x0-12,y-(sm?0:7),sm?11.5:13.5,COL.ink,'right',600);if(!sm)text(c,r[2],x0-12,y+10,11,COL.teal,'right');
+      const bh=Math.min(16,rh*.42),hue=mult<2?COL.teal:mult<5?COL.blue:COL.amber;
+      const grd=c.createLinearGradient(x0,0,x0+Math.max(w,1),0);grd.addColorStop(0,rgba(COL.blue,.85));grd.addColorStop(1,rgba(hue,.95));
+      c.shadowBlur=10;c.shadowColor=hue;c.fillStyle=grd;c.beginPath();c.roundRect(x0,y-bh/2,Math.max(w,2),bh,bh/2);c.fill();c.shadowBlur=0;
+      if(!STILL&&w>20){const sx=x0+((Tm*.35+i*.17)%1)*w;const sg=c.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.35)');sg.addColorStop(1,'rgba(255,255,255,0)');c.save();c.beginPath();c.roundRect(x0,y-bh/2,w,bh,bh/2);c.clip();c.fillStyle=sg;c.fillRect(sx-30,y-bh/2,60,bh);c.restore();}
+      const mt=(i===0?'1':mult.toFixed(set==='a'?1:2))+'×';
+      const lab=sm?((r[1]/1e6).toFixed(r[1]<1e6?2:1)+'M · '+mt):(r[1].toLocaleString('en-US')+'  ·  '+mt);
+      text(c,lab,Math.min(x0+w+10,W-8-(sm?0:0)),y-(sm?0:1),sm?11.5:12.5,COL.hi,'left',600);
+      if(!sm)text(c,r[3],W-14,y,11.5,COL.mute,'right');});
+    if(!sm)text(c,'total time',W-14,top-16,11,COL.mute,'right');}
+  addFig(cv,{resize,update,draw});
+  document.querySelectorAll('#figShell .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#figShell .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');set=b.dataset.set;g=0;document.getElementById('shellCap').textContent=SETS[set].cap;});
+  document.getElementById('shellCap').textContent=SETS.a.cap;
+})();
+
+
+(function(){
+  const cv=document.getElementById('wakeCanvas'),nI=document.getElementById('wN'),lI=document.getElementById('wL'),nO=document.getElementById('wNo'),lO=document.getElementById('wLo'),cap=document.getElementById('wakeCap');
+  let S,times=[],N=297,L=59.4,play=0;
+  const YI=' B',WAN=' M';
+  const fmt=v=>EN?(v>=1000?(v/1000).toFixed(2)+YI:v.toFixed(v<10?1:0)+WAN):(v>=10000?(v/10000).toFixed(2)+YI:Math.round(v).toLocaleString()+WAN);
+  function gen(){const R=rng(N*131+7);times=[];for(let i=0;i<N;i++){const u=R();const h=u<.8?8+R()*15:R()*24;times.push(h%24);}times.sort((a,b)=>a-b);}
+  function tot(n){return EN?n*L/100:n*L;}
+  function sync(){N=+nI.value;L=+lI.value;nO.textContent=N;lO.textContent=EN?(L*10).toFixed(0)+'k':L;gen();play=0;
+    cap.textContent=`${N} × ${(L*10).toFixed(0)}k tokens = ${fmt(N*L/100)} tokens a day, spent only on rereading`;}
+  nI.oninput=lI.oninput=()=>{document.querySelectorAll('#figWake .btn').forEach(x=>x.classList.remove('on'));sync();};
+  document.querySelectorAll('#figWake .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#figWake .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(b.dataset.preset==='old'){nI.value=297;lI.value=59.4;}else{nI.value=34;lI.value=27;}sync();});
+  function resize(){S=fitCanvas(cv,cv.clientWidth<600?290:330);}
+  function update(dt){play=Math.min(1.08,play+dt/7);if(play>=1.08)play=0;}
+  function draw(){const c=S.c,W=S.w,H=S.h,sm=W<600,x0=sm?20:56,x1=W-(sm?16:24),yb=H-42,top=sm?88:96;c.clearRect(0,0,W,H);
+    const p=STILL?1:Math.min(play,1);
+    c.strokeStyle=rgba(COL.faint,.5);c.lineWidth=1;c.beginPath();c.moveTo(x0,yb);c.lineTo(x1,yb);c.stroke();
+    for(let h=0;h<=24;h+=sm?6:3){const x=x0+(x1-x0)*h/24;text(c,String(h).padStart(2,'0')+':00',x,yb+16,sm?10:11,COL.mute);}
+    const bh=(yb-top)*L/100,bw=Math.max(1.2,Math.min(6,(x1-x0)/N*.7));let lit=0;
+    for(const t of times){const x=x0+(x1-x0)*t/24;const on=t/24<=p;if(on)lit++;c.fillStyle=on?rgba(COL.amber,.85):rgba(COL.amber,.14);c.fillRect(x-bw/2,yb-bh,bw,bh);}
+    const lx=x0+(x1-x0)*p;c.strokeStyle=rgba(COL.hi,.5);c.beginPath();c.moveTo(lx,top-10);c.lineTo(lx,yb);c.stroke();
+    text(c,fmt(EN?lit*L/100:lit*L),x0,sm?30:40,sm?28:38,COL.hi,'left',700);
+    text(c,`tokens reread · wake-up ${lit} of ${N} today`,x0,sm?60:74,sm?12:13,COL.mute,'left');
+    if(!sm)text(c,`${(L*10).toFixed(0)}k tokens reread per wake-up`,x1,top-24,12,COL.amber,'right');}
+  sync();addFig(cv,{resize,update,draw});
+})();
+
+
+(function(){
+  const cv=document.getElementById('roleCanvas');if(!cv)return;
+  const cap=document.getElementById('roleCap'),btn=document.getElementById('roleReplay');
+  const D=window.ROLE_DATA;
+  const ROWS=D.rows,COLS=D.cols,CC=D.cc,BASE=D.base,EV=D.events;
+  let S,rep=-1,rt=0,idle=0;const DUR=3.6;
+  btn.onclick=()=>{rep=0;rt=0;};
+  function resize(){const sm=(cv.clientWidth||900)<600;S=fitCanvas(cv,ROWS.length*(sm?34:36)+64);}
+  function update(dt){if(rep>=0){rt+=dt;if(rt>DUR){rep++;rt=0;if(rep>=EV.length){rep=-1;idle=0;cap.textContent=D.cap;}}}else{idle+=dt;if(idle>2.5){rep=0;rt=0;}}}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,lx=sm?96:210,cw=(W-lx-(sm?6:20))/COLS.length,top=48,rh=sm?34:36;
+    COLS.forEach((n,i)=>{text(c,n,lx+cw*i+cw/2,22,sm?11:13,COL[CC[i]],'center',600);c.strokeStyle=rgba(COL.faint,.25);c.beginPath();c.moveTo(lx+cw*i,top-8);c.lineTo(lx+cw*i,H-8);c.stroke();});
+    ROWS.forEach((r,i)=>{const y=top+i*rh+rh/2;const act=rep>=0&&EV[rep].row===i;c.fillStyle=act?rgba(COL.hi,.06):'transparent';c.fillRect(0,y-rh/2,W,rh);text(c,sm?r[1]:r[0],lx-(sm?8:14),y,sm?10.5:13,act?COL.hi:COL.ink,'right');});
+    for(const b of BASE){const [r,col,l,s]=b;let lab=sm?s:l,a=1,x=lx+cw*col+cw/2,y=top+r*rh+rh/2,badge=b[4];
+      if(rep>=0){const ev=EV[rep];if(ev.row===r&&ev.col===col){const ph=rt/DUR;
+        if(ev.kind==='swap'){const seq=ev.seq;const k=Math.min(seq.length-1,Math.floor(ph*seq.length*1.05));lab=sm?seq[k][1]:seq[k][0];const f=(ph*seq.length*1.05)%1;if(f<.12)a=.35;}
+        if(ev.kind==='seat'){badge=ph<.45?ev.from:ev.to;if(Math.abs(ph-.45)<.05)a=.35;}}}
+      const bw=Math.min(cw-(sm?6:14),sm?70:132);c.globalAlpha=a;c.fillStyle=rgba(COL[CC[col]],.16);c.strokeStyle=rgba(COL[CC[col]],.75);c.lineWidth=1;c.beginPath();c.roundRect(x-bw/2,y-11,bw,22,11);c.fill();c.stroke();text(c,lab,x,y,sm?10:12,COL.ink);
+      if(badge&&!sm){text(c,badge,x+bw/2+6,y,10.5,COL.amber,'left');}
+      c.globalAlpha=1;}
+    if(rep>=0){cap.textContent=EV[rep].t;}}
+  addFig(cv,{resize,update,draw});
+  cap.textContent=D.cap;
+})();
+
+
+(function(){
+  const cv=document.getElementById('loopCanvas');
+  const SW=[['Correction','Into files','Into bank'],['Audit','Count both','Into skills'],['Retro','Weed rules','Learn outside']];
+  const RINGS=[{n:'Event loop',sp:.55,col:'rose',w:['Principal corrects','Into the files, same turn','Into the correction bank']},{n:'Daily loop',sp:.28,col:'teal',w:['Audit the day’s work','Count both ways','Lessons into skills']},{n:'Weekly loop',sp:.13,col:'violet',w:['Retrospective','Weed the rules','Learn from outside']}];
+  let S,parts=[],land=[],glow=0;const R=rng(3);
+  function resize(){S=fitCanvas(cv,(cv.clientWidth||900)<600?360:520);parts=[];RINGS.forEach((r,i)=>{for(let k=0;k<4+i*2;k++)parts.push({ring:i,a:R()*Math.PI*2});});}
+  function update(dt){for(const p of parts){const before=p.a;p.a+=dt*RINGS[p.ring].sp;if(Math.floor(before/(Math.PI*2))!==Math.floor(p.a/(Math.PI*2)))land.push({ring:p.ring,t:0});}
+    land.forEach(l=>l.t+=dt);land=land.filter(l=>{if(l.t>=1){glow=1;return false;}return true;});glow=Math.max(0,glow-dt*1.2);}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,cx=W/2,cy=H/2,base=sm?W*.105:Math.min(W,H)*.14,step=sm?W*.075:Math.min(W,H)*.115;
+    const g=c.createRadialGradient(cx,cy,0,cx,cy,base*1.6);g.addColorStop(0,rgba(COL.teal,.25+glow*.35));g.addColorStop(1,rgba(COL.teal,0));c.fillStyle=g;c.beginPath();c.arc(cx,cy,base*1.6,0,7);c.fill();
+    c.fillStyle=COL.bg2;c.strokeStyle=rgba(COL.teal,.7);c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,base*.78,0,7);c.fill();c.stroke();
+    if(sm)text(c,'Rules',cx,cy,10,COL.hi,'center',600);else{text(c,'Rules & skills',cx,cy-8,14,COL.hi,'center',600);text(c,'file memory',cx,cy+12,12,COL.mute);}
+    RINGS.forEach((r,i)=>{const rad=base+step*(i+.6);c.strokeStyle=rgba(COL[r.col],.3);c.lineWidth=1;c.beginPath();c.arc(cx,cy,rad,0,7);c.stroke();
+      text(c,r.n,cx,cy-rad-12,sm?11:12,COL[r.col],'center',600);
+      r.w.forEach((w,k)=>{const a=-Math.PI/2+(k+1)*Math.PI*2/(r.w.length+1)+i*.25;const x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;c.fillStyle=COL[r.col];c.beginPath();c.arc(x,y,3,0,7);c.fill();
+        const tx=cx+Math.cos(a)*(rad+14),ty=cy+Math.sin(a)*(rad+14);const al=Math.cos(a)>0.2?'left':Math.cos(a)<-0.2?'right':'center';
+        if(sm&&EN)text(c,SW[i][k],tx,ty,10,COL.ink,al);else if(sm){const parts2=w.length>7&&!EN?[w.slice(0,Math.ceil(w.length/2)),w.slice(Math.ceil(w.length/2))]:EN&&w.length>14?[w.split(' ').slice(0,2).join(' '),w.split(' ').slice(2).join(' ')]:[w];parts2.forEach((s,j)=>text(c,s,tx,ty+(j-(parts2.length-1)/2)*12,10,COL.ink,al));}
+        else text(c,w,tx,ty,12,COL.ink,al);});});
+    for(const p of parts){const r=RINGS[p.ring],rad=base+step*(p.ring+.6);for(let k=0;k<8;k++){const a=p.a-k*.05-Math.PI/2;c.fillStyle=rgba(COL[r.col],(1-k/8)*.9);c.beginPath();c.arc(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad,2.6-k*.25,0,7);c.fill();}}
+    for(const l of land){const rad=(base+step*(l.ring+.6))*(1-l.t)+base*.78*l.t;c.fillStyle=rgba(COL[RINGS[l.ring].col],1-l.t*.5);c.beginPath();c.arc(cx,cy-rad,2.5,0,7);c.fill();}}
+  addFig(cv,{resize,update,draw});
+})();
+
+
+(function(){
+  const toc=document.getElementById('toc');
+  document.querySelectorAll('section[data-title]').forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.innerHTML='<span>'+s.dataset.title+'</span>';toc.appendChild(a);});
+  const links=[...toc.querySelectorAll('a')];
+  addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+    let cur=-1;document.querySelectorAll('section[data-title]').forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=i;});links.forEach((l,i)=>l.classList.toggle('on',i===cur));},{passive:true});
+  function count(el){const n=+el.dataset.n,dec=+(el.dataset.d||0);const f=v=>dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US');if(STILL){el.textContent=f(n);return;}const t0=performance.now();(function step(t){const p=Math.min(1,(t-t0)/1400);el.textContent=f(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);})(t0);}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+    if(e.target.id==='stats')e.target.querySelectorAll('b[data-n]').forEach(count);
+    if(e.target.classList.contains('bars'))e.target.querySelectorAll('.bfill').forEach(b=>b.style.width=b.dataset.w+'%');
+    io.unobserve(e.target);}),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>{if(STILL){el.classList.add('in');}else io.observe(el);});
+  if(STILL){document.querySelectorAll('#stats b[data-n]').forEach(count);document.querySelectorAll('.bfill').forEach(b=>{b.style.transition='none';b.style.width=b.dataset.w+'%';});}
+  const vio=new IntersectionObserver(es=>es.forEach(e=>{const f=FIGS.find(f=>f.el===e.target);if(f)f.visible=e.isIntersecting;}),{rootMargin:'120px'});
+  FIGS.forEach(f=>{f.resize();if(!STILL)vio.observe(f.el);});
+  let rt,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===lw&&!PRINT)return;lw=innerWidth;FIGS.forEach(f=>f.resize());},150);});
+  if(STILL){FIGS.forEach(f=>{for(let i=0;i<480;i++)f.update&&f.update(1/60,i/60);f.draw(8);});document.body.dataset.ready='1';return;}
+  let last=performance.now(),Tm=0;
+  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;Tm+=dt;for(const f of FIGS){if(f.visible){f.update&&f.update(dt,Tm);f.draw(Tm);}}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);document.body.dataset.ready='1';
+})();
+</script>
+</body>
+</html>

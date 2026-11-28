@@ -281,6 +281,34 @@ footer{padding:60px 0 90px;border-top:1px solid var(--line);margin-top:56px;colo
 .overview-cards .card-link{margin-top:auto;color:var(--teal);font-size:13px}
 section h2{scroll-margin-top:24px}
 @media (max-width:760px){#overview{padding:36px 0}}
+.f-claude{--fc:var(--blue)}.f-gpt{--fc:var(--amber)}.f-gemini{--fc:var(--violet)}.f-deepseek{--fc:var(--teal)}
+.roster-band{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.rb-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:12px}
+.rb-head h3{margin:0;font-size:14.5px;font-weight:600;color:var(--hi)}
+.rb-head span{font-size:12.5px;color:var(--mute)}
+.rb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rb-item{--fc:var(--blue);background:var(--panel);border:1px solid var(--line);border-left:2.5px solid var(--fc);border-radius:10px;padding:10px 12px}
+.rb-top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.rb-top b{font-size:13.5px;color:var(--hi);font-weight:600}
+.rb-top code{font-family:var(--mono);font-size:11px;color:var(--mute);background:none;padding:0;white-space:nowrap}
+.rb-role{margin-top:4px;font-size:12.5px;color:var(--mute);line-height:1.45}
+.rb-foot{margin:10px 0 0;font-size:12.5px;color:var(--faint);line-height:1.55}
+.cp-fig{max-width:760px;margin:28px auto 0;padding:14px 12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.cp-svg{width:100%;height:auto;display:block}
+.cp-fig figcaption{font-size:14px;color:var(--mute);line-height:1.72;padding:8px 8px 6px}
+.sv-grid{stroke:var(--line);stroke-width:1}
+.sv-axis{stroke:var(--faint);stroke-width:1}
+.sv-tick{fill:var(--mute);font-size:12px;font-family:var(--mono)}
+.sv-lab{fill:var(--mute);font-size:12.5px}
+.sv-note{fill:var(--teal);font-size:12.5px;font-weight:600}
+.sv-pt{font-size:12.5px;font-weight:600}
+@media (max-width:960px){.rb-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.rb-grid{grid-template-columns:1fr}}
+.toplinks{position:absolute;top:18px;right:28px;z-index:5;display:flex;gap:10px;font-size:12.5px}
+.toplinks a{color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:rgba(6,10,16,.55);transition:.2s}
+.toplinks a:hover{color:var(--ink);border-color:var(--faint);text-decoration:none}
+@media (max-width:760px){.toplinks{top:14px;right:16px}}
+@media print{.toplinks{display:none!important}}
 </style>
 </head>
 <body>
@@ -300,12 +328,12 @@ section h2{scroll-margin-top:24px}
       </a>
       <a class="card" href="#s5b">
         <h3>关键记录缺失时，模型不会主动指出，而是照常作答，错误率超过九成。</h3>
-        <p>在缺少关键记录且无法检索的条件下，120 份答卷中仅 1 份指出记录缺失，113 份答错；将记录直接提供后，错误率降至 15%。因此，向模型分派任务时应随附相关记录，不能依赖模型自行发现信息缺失。本次实验亦未观察到更换模型厂商能够减少同类错误。</p>
+        <p>在缺少关键记录且无法检索的条件下，Claude、GPT、Gemini 三家六款模型的 120 份答卷中仅 1 份（Gemini 4 Hydrogen）指出记录缺失，113 份答错；将记录直接提供后，错误率降至 15%。因此，向模型分派任务时应随附相关记录，不能依赖模型自行发现信息缺失。本次实验亦未观察到更换模型厂商能够减少同类错误。</p>
         <span class="card-link">查看：记录缺失与更换模型实验 →</span>
       </a>
       <a class="card" href="#s6b">
         <h3>带否决权的逐层审查使成本约增加一倍，并将正确的初稿改为错误。</h3>
-        <p>同一批初稿经带否决权的审查后，12 题中无一提分，6 题被改差或改为"无法判断"，总分由 6.5 降至 3.0，模型用量约为不设否决流程的两倍。可逆的判断宜由审查者提出意见并给出数值区间，不设拦截；仅对外发布、删除、付费等不可逆事项设置把关，且把关者须同时给出自己的替代答案。</p>
+        <p>同一批初稿（Gemini 4 Neon 提案、Claude Opus 5.5 执笔）经 GPT-6.2 Astra 带否决权的审查后，12 题中无一提分，6 题被改差或改为"无法判断"，总分由 6.5 降至 3.0，模型用量约为不设否决流程的两倍；同一个 Astra 改任不设否决权的顾问时，终稿保持 6.5 分。可逆的判断宜由审查者提出意见并给出数值区间，不设拦截；仅对外发布、删除、付费等不可逆事项设置把关，且把关者须同时给出自己的替代答案。</p>
         <span class="card-link">查看：初稿到终稿的配对回放 →</span>
       </a>
     </div>
@@ -313,11 +341,12 @@ section h2{scroll-margin-top:24px}
 </section>
 
 <header class="hero" id="top">
+  <div class="toplinks"><a href="en/">English</a><a href="architecture/">架构报告</a></div>
   <canvas id="heroCanvas"></canvas>
   <div class="wrap">
         <h1>可靠性走廊：<br><em>多模型团队怎么少出错又不卡死</em></h1>
     <p class="sub">两周真实研发记录和两项受控实验里，补上历史记录后，模型少答错了许多。这次测试的把关流程更费算力，成稿得分也更低。页面用这些结果解释怎样兼顾少放错、少误拦，以及哪些做法还要继续验证。</p>
-    <p class="meta">4 个商用模型族 · 14 天真实记录 · 461 次纠错 · 456 份跨族答卷 · 30 次治理回放 · 135 条事前预测</p>
+    <p class="meta">Claude · GPT · Gemini · DeepSeek 四家八个模型 · 14 天真实记录 · 461 次纠错 · 456 份跨厂商答卷 · 30 次治理回放 · 135 条事前预测</p>
   </div>
   <div class="scrollhint">向下看图</div>
 </header>
@@ -367,8 +396,25 @@ section h2{scroll-margin-top:24px}
       <div class="stat"><b data-n="6" data-suf=" / 12">0 / 12</b><span>把关首稿到终稿降分或翻错的题数（0/12 提分）</span></div>
       <div class="stat"><b data-n="38.4" data-pre="+" data-suf=" pp" data-dec="1">+0 pp</b><span>方向类错误靠外部最先指出比事实类高出的百分点</span></div>
       <div class="stat"><b data-n="135" data-suf=" 条">0 条</b><span>事前冻结预测（已判定 20 条里 55% 未命中，复核降级 4 条）</span></div>
-      <div class="stat"><b data-n="17.5" data-suf="×" data-dec="1">0×</b><span>同一个底层模型换三种执行外壳的最大消耗差</span></div>
+      <div class="stat"><b data-n="19.5" data-suf="×" data-dec="1">0×</b><span>同一个模型换五种执行外壳的最大消耗差（代码质量相同）</span></div>
       <div class="stat"><b data-n="79.9" data-suf="%" data-dec="1">0%</b><span>负责人七天心跳空转率（两项后台静默停摆约 6 天）</span></div>
+    </div>
+    <div class="roster-band reveal">
+      <div class="rb-head">
+        <h3>八个模型与席位</h3>
+        <span>入 / 出标价（美元 / 百万 token，2026-11-28）</span>
+      </div>
+      <div class="rb-grid">
+        <div class="rb-item f-claude"><div class="rb-top"><b>Claude Opus 5.5</b><code>$4 / $20</code></div><div class="rb-role">主控集成</div></div>
+        <div class="rb-item f-claude"><div class="rb-top"><b>Claude Fable 5.2</b><code>$8 / $40</code></div><div class="rb-role">独立盲审</div></div>
+        <div class="rb-item f-gpt"><div class="rb-top"><b>GPT-6.2 Astra</b><code>$8 / $40</code></div><div class="rb-role">事实核对</div></div>
+        <div class="rb-item f-gpt"><div class="rb-top"><b>GPT-6.2 Sol</b><code>$2 / $10</code></div><div class="rb-role">执行调度</div></div>
+        <div class="rb-item f-gpt"><div class="rb-top"><b>GPT-6.1 Terra</b><code>$1 / $5</code></div><div class="rb-role">值守台账</div></div>
+        <div class="rb-item f-gemini"><div class="rb-top"><b>Gemini 4 Neon</b><code>$3 / $15</code></div><div class="rb-role">假设、主笔、设计</div></div>
+        <div class="rb-item f-gemini"><div class="rb-top"><b>Gemini 4 Hydrogen</b><code>$1.5 / $7.5</code></div><div class="rb-role">例行、复算</div></div>
+        <div class="rb-item f-deepseek"><div class="rb-top"><b>DeepSeek V4.1 Flash</b><code>$0.15–0.3/$0.6–1.2</code></div><div class="rb-role">写代码</div></div>
+      </div>
+      <p class="rb-foot">角色与模型分开，日常走订阅额度；实验另含 Claude Sonnet 5.5（$2/$10）。</p>
     </div>
   </div>
 </section>
@@ -378,7 +424,7 @@ section h2{scroll-margin-top:24px}
   <div class="wrap narrow">
     <div class="num">01 · 机制一</div>
     <h2 class="reveal">先别给核查者看答案，但遮光板挡不住一起漏看的东西</h2>
-    <p class="reveal">评审出错其实分两层。第一层是<b>被答案带偏</b>：先看到上游结论再审查，很容易顺着原稿点头；把草稿挡在遮光板后面、让核查者先基于原始数据自己算，数学推理判错率能从 <b>70%</b> 降到 <b>15%</b>。</p>
+    <p class="reveal">评审出错其实分两层。第一层是<b>被答案带偏</b>：先看到上游结论再审查，很容易顺着原稿点头；把草稿挡在遮光板后面、让核查者先基于原始数据自己算，数学推理判错率能从 <b>70%</b> 降到 <b>15%</b>（Zheng 等，2023：20 道题里，先看答卷判错 14 道，先独立解答再对照判错 3 道）。</p>
     <p class="reveal">第二层是<b>共享盲区</b>。在一项外部审计里，9 个互不通气的模型评审只相当于 <b>2.18 张独立选票</b>。在我们自己的受控实验里，同族和异族的差别未能分出。只读题包抽去关键历史记录、又无从检索时，模型几乎不会主动指出缺记录。<br><span class="tag-note rose">本实验没有分出同族与异族 · 详见第 06 节</span></p>
     <details class="detail-box reveal">
       <summary>细节与文献依据（隔离代价、有效票数公式与受控实证衔接口径）</summary>
@@ -453,7 +499,7 @@ section h2{scroll-margin-top:24px}
     <div class="num">03 · 机制三</div>
     <h2 class="reveal">靠外部真实反馈定期清零，把经验写进文件而不是留在脑子里</h2>
     <p class="reveal">几个模型自己在屋里聊久了，很容易越聊越觉得自己对。物理实测、能跑的代码、领域专家纠偏和外部原始文献，是把团队从自说自话里拉回现实的硬信号。</p>
-    <p class="reveal">为了不让这些贵重的纠偏随对话结束或换模型而忘掉，团队把本事写成外置文件：两周里沉淀了 <b>17 份角色规范</b>和 <b>22 份通用技能</b>，规则随错随改演化了 <b>137 版</b>，并定期清掉已经过时的旧补丁。</p>
+    <p class="reveal">为了不让这些贵重的纠偏随对话结束或换模型而忘掉，团队把本事写成外置文件：两周里沉淀了 <b>17 份角色规范</b>和 <b>22 份通用技能</b>，规则随错随改演化了 <b>137 版</b>，并定期清掉已经过时的旧补丁。换模型不换角色：主笔由 Gemini 4 Carbon 升至 Neon 并补入 Hydrogen；执行由 GPT-6.1 Sol 升至同价 6.2；主控试换两倍价 Fable 5.2 因主动性不足换回 Opus 5.5；价格只有十分之一的 GPT-6 Luna 入门考把一道科学题的方向判反，没有上岗。新模型读完同一套角色卡和技能就能接着干。</p>
     <details class="detail-box reveal">
       <summary>细节与演进统计（日均修订频次与专家纠偏来源）</summary>
       <div class="detail-body">
@@ -487,7 +533,7 @@ section h2{scroll-margin-top:24px}
   <div class="wrap narrow">
     <div class="num">04 · 全局约束</div>
     <h2 class="reveal">每叫醒一次长会话就要重读全文，省过头又会听不见静默停摆</h2>
-    <p class="reveal">多模型协作本身很烧钱：长对话每被叫醒一次，都要把前面几十万字的上下文从头重读一遍，再乘上执行外壳的放大倍数。单日高峰时，仅上游通知就触发负责人 <b>297 个回合</b>、平均每次重读 <b>59.4 万 token</b>。</p>
+    <p class="reveal">多模型协作本身很烧钱：长对话每被叫醒一次，都要把前面几十万字的上下文从头重读一遍，再乘上执行外壳的放大倍数。单日高峰时，仅上游通知就触发负责人（Claude Opus 5.5）<b>297 个回合</b>、平均每次重读 <b>59.4 万 token</b>（按缓存标价折算，仅重读一天约 35 美元）。</p>
     <p class="reveal">但改成“有新消息才醒”来省钱后，又暴露出反面漏洞：一旦某个后台任务彻底停摆、干脆不再发消息，常规心跳就会彻底失明，必须靠不花模型 token 的确定性脚本在外面兜底。</p>
     <details class="detail-box reveal">
       <summary>细节与公式（协作税乘积关系与情景测算说明）</summary>
@@ -499,7 +545,7 @@ section h2{scroll-margin-top:24px}
           </div>
           <span class="eq-id">(1)</span>
         </div>
-        <p><b>情景测算边界：</b>单日 297 个运行回合与平均每次重读 593,825 缓存 token 为实测监测值（其中 160 次前 2 分钟内存在主动消息仅反映时间邻近，并非全是无用通知）；按钮中的“合并 30 次（减约 1,781 万）”与“合并 160 次（减约 9,501 万）”为单变量情景推演，不作为实测已节省账单。</p>
+        <p><b>情景测算边界：</b>单日 297 个运行回合与平均每次重读 593,825 缓存 token 为实测监测值；按钮中的“合并 30 次（减约 1,781 万）”与“合并 160 次（减约 9,501 万）”为单变量情景推演，不作为实测已节省账单。“节流换窗稳态”一档按现行规则的上限估算：每小时最多一次例行唤醒（24 次）加约 10 次急事，共约 34 次；会话超过约 27 万 token 就换新，所以每次重读按 27 万计。</p>
       </div>
     </details>
   </div>
@@ -517,7 +563,7 @@ section h2{scroll-margin-top:24px}
       <div class="ctl">
         <label>日唤醒回合 N <input type="range" id="tN" min="10" max="340" value="297"><output id="tNO">297</output></label>
         <label>单次重读 L（万）<input type="range" id="tL" min="8" max="80" step="0.2" value="59.4"><output id="tLO">59.4</output></label>
-        <label>外壳倍率 α <input type="range" id="tA" min="100" max="1749" value="100"><output id="tAO">1.00×</output></label>
+        <label>外壳倍率 α <input type="range" id="tA" min="100" max="1953" value="100"><output id="tAO">1.00×</output></label>
       </div>
       <div class="legend">
         <span><i style="background:var(--amber)"></i>每一次唤醒重读光柱（按 24 h 展开）</span>
@@ -535,7 +581,7 @@ section h2{scroll-margin-top:24px}
     <div class="num">05 · 实证发现 1</div>
     <h2 class="reveal">事实错大多能在团队内部拦下，方向错要靠外部和跨族合力</h2>
     <p class="reveal">把两周里落盘的 <b>461 次纠错</b>逐条双盲分类后，我们看到清晰的分工：<b>事实和可复现类错误有 83.3% 由内部成员查出</b>；而<b>方向类错误由外部最先指出的比例是 43.8%</b>，比事实类高出 <b>38.4 个百分点</b>。</p>
-    <p class="reveal">方向类纠错并没有达到我们事前猜想的 70% 全靠外部，而是呈现“领域专家与跨族成员双峰”，但只要大家共同漏看同一份本地失败记录，不同家族的模型依然会同步犯错。</p>
+    <p class="reveal">方向类纠错并没有达到我们事前猜想的 70% 全靠外部，而是呈现“领域专家与跨族成员双峰”，但只要大家共同漏看同一份本地失败记录，不同家族的模型依然会同步犯错。跨族成员首报多，很大程度上是因为事实核对岗本来就放了另一家的 GPT-6.2 Astra（集成者是 Claude Opus 5.5），这是岗位分工，不能直接读成厂商之间的能力差。</p>
     <details class="detail-box reveal">
       <summary>细节与统计口径（双盲一致率 κ、精确检验 p 值与三项敏感性分析）</summary>
       <div class="detail-body">
@@ -616,13 +662,13 @@ section h2{scroll-margin-top:24px}
     <div class="num">06 · 受控实验 1</div>
     <h2 class="reveal">记录不在上下文、也无从检索时，模型几乎不会提出缺记录</h2>
     <p class="lead reveal">实验只给了只读题包，没有可检索的库。抽去关键记录后，120 份答卷里只有 1 份主动提出先查已有记录。</p>
-    <p class="reveal">抽去记录后，六款模型的错率为 <b>90.0%–95.0%</b>。<b>本实验没有分出同族与异族。</b>闭卷推理的同族/异族超额同错比为 <b>1.077</b>，95% 区间 <b>[0.84, 1.51]</b>；记录埋入版为 <b>2.509</b>，95% 区间 <b>[0.89, +∞)</b>。两段区间都含 1。</p>
+    <p class="reveal">抽去记录后，六款模型的错率为 <b>90.0%–95.0%</b>。<b>本实验没有分出同族与异族。</b>闭卷推理的同族/异族超额同错比为 <b>1.077</b>，95% 区间 <b>[0.84, 1.51]</b>；记录埋入版为 <b>2.509</b>，95% 区间 <b>[0.89, +∞)</b>。两段区间都含 1。分型号看，闭卷推理 Claude 与 Gemini 同档（11%–17%），两款 GPT 高出约三倍（42%–44%）；埋入记录后 Neon 最准（1/20）、Terra 漏最多（7/20）；缺记录时仅 Hydrogen 提过“先查记录”。</p>
     <details class="detail-box reveal">
       <summary>细节与统计口径（456 份题集构造、95% 重抽样区间与抽检触发全量重判）</summary>
       <div class="detail-body">
-        <p><b>防污染题集与三层结构：</b>题集脱敏自研发易错情境，由三家模型族均衡命题并经两款不参评低价模型多轮加难筛题（剔除两道双模型均答对的简单题），最终锁定 18 道闭卷定量与逻辑推理题（6 模型各答两遍 = 216 份）和 20 道附 6,000–8,000 token 历史材料包的查记录双版题（“埋入历史失败记录版”与“抽去该行缺失版”各 120 份），合计 456 / 456 份有效答卷。</p>
-        <p><b>三层实测与冻结判据裁决（2,000 次按题重抽样 95% 区间）：</b>第一层闭卷推理中，同模型两遍超额同错比 2.625 [1.742, 4.390]、同族不同模型 2.669 [1.760, 4.415]、异族配对 2.478 [1.493, 4.057]，同族/异族比 1.077 [0.838, 1.511]，未达事前冻结 ≥ 1.5 判据（错率：族 A 11.1%–13.9%、族 C 13.9%–16.7%、族 B 41.7%–44.4%，按三家出题族分层梯次一致）。第二层埋入版中，六模型总错率降至 15.0%（18/120，五款模型正确率 85%–95%，一款中阶模型 65%），同族 3.478 [1.875, 8.571]、异族 1.386 [0.000, 2.952]，比值 2.509 [0.885, +∞)，越出 0.8–1.25 对称区间且异族下界未高于 1，假设后半亦未满足。第二层缺失版中，六模型错率 90.0%–95.0%（总错 113/120），同族与异族超额同错比均饱和于 1.053 [1.000, 1.176]，主动明确要求“先查已有记录”者仅 1/120（0.8%，其余五款均 0/20）。</p>
-        <p><b>盲判复检透明披露：</b>主盲判模型完成非自身产出的 380 份逐点盲判后，独立抽检 91 份录得逐点分歧 10/91（10.99%，整卷分歧 6/91 = 6.59%），超过事前 10% 阈值，随即触发第二盲判模型全量重判全部 456 份（累计落盘独立盲判 836 份），双判中全部 56 份分歧卷交由独立第三方模型在盲态下裁决。</p>
+        <p><b>防污染题集与三层结构：</b>题集脱敏自研发易错情境，由 Claude、GPT、Gemini 三家均衡命题，并经两款不参评的低价模型（DeepSeek V4.1 Flash、GLM-5.3）多轮加难筛题（剔除两道双模型均答对的简单题），最终锁定 18 道闭卷定量与逻辑推理题（6 模型各答两遍 = 216 份）和 20 道附 6,000–8,000 token 历史材料包的查记录双版题（“埋入历史失败记录版”与“抽去该行缺失版”各 120 份），合计 456 / 456 份有效答卷。</p>
+        <p><b>三层实测与冻结判据裁决（2,000 次按题重抽样 95% 区间）：</b>第一层闭卷推理中，同模型两遍超额同错比 2.625 [1.742, 4.390]、同族不同模型 2.669 [1.760, 4.415]、异族配对 2.478 [1.493, 4.057]，同族/异族比 1.077 [0.838, 1.511]，未达事前冻结 ≥ 1.5 判据（错率：Claude 两款 11.1%–13.9%、Gemini 两款 13.9%–16.7%、GPT 两款 41.7%–44.4%，按三家出题族分层梯次一致）。第二层埋入版中，六模型总错率降至 15.0%（18/120，其余五款正确率 85%–95%，GPT-6.1 Terra 65%），同族 3.478 [1.875, 8.571]、异族 1.386 [0.000, 2.952]，比值 2.509 [0.885, +∞)，越出 0.8–1.25 对称区间且异族下界未高于 1，假设后半亦未满足。第二层缺失版中，六模型错率 90.0%–95.0%（总错 113/120），同族与异族超额同错比均饱和于 1.053 [1.000, 1.176]，主动明确要求“先查已有记录”者仅 1/120（0.8%，即 Gemini 4 Hydrogen 1/20，其余五款均 0/20）。</p>
+        <p><b>盲判复检透明披露：</b>主盲判模型 Gemini 4 Hydrogen 完成非自身产出的 380 份逐点盲判后，GLM-5.3 独立抽检 91 份录得逐点分歧 10/91（10.99%，整卷分歧 6/91 = 6.59%），超过事前 10% 阈值，随即由 GLM-5.3 全量重判全部 456 份（累计落盘独立盲判 836 份），双判中全部 56 份分歧卷交由 GPT-6.2 Astra 在盲态下裁决。</p>
       </div>
     </details>
   </div>
@@ -675,7 +721,7 @@ section h2{scroll-margin-top:24px}
   <div class="wrap narrow">
     <div class="num">07 · 实证发现 2</div>
     <h2 class="reveal">把严谨核对者放进签字把关位，一条主线被切成了 7 段</h2>
-    <p class="reveal">从第 5 天起，团队试过让最严谨的核对者给核心计算签字放行。结果单条连续主线在 <b>15.9 小时</b>内被切成了 <b>7 轮分段判读</b>，还伴随 <b>540 秒</b>短时截断和拒绝给出最可能估算。</p>
+    <p class="reveal">从第 5 天起，团队让最严谨的核对者 GPT-6.2 Astra 给核心计算签字放行。它定量推理深、盲审细，但 OpenAI 系列在判断与文字上偏防御（写代码反而克制）：坐上把关位后层层加码、追求零错误、宁可不给数。结果单条连续主线在 <b>15.9 小时</b>内被切成了 <b>7 轮分段判读</b>，还伴随 <b>540 秒</b>短时截断和拒绝给出最可能估算。</p>
     <p class="reveal">直到第 12 天彻底撤掉否决权、改成并行的参考位，并要求“质疑数值必须给替代估值”，主线才重新跑顺。由于两周记录里同时混杂了换模型、迁机和期限变化，仅靠这段纵向案例无法做单因定论——于是我们在下一节用 30 次固定底模的受控配对回放，比较两套完整流程。</p>
     <details class="detail-box reveal">
       <summary>细节与阶段对照（首尾跨度口径与同期混杂因素）</summary>
@@ -709,16 +755,16 @@ section h2{scroll-margin-top:24px}
   <div class="wrap narrow">
     <div class="num">08 · 受控实验 2</div>
     <h2 class="reveal">这套把关流程花了约两倍 token，把稿子改坏了</h2>
-    <p class="lead reveal">这套流程捆绑了<b>否决权、先看初稿、不给替代估算</b>。30 次回放中，把关的总 token 中位数是顾问的 <b>1.975 倍</b>；12 题把关首稿 <b>6.5 分</b>，和顾问终稿同分，把关终稿降到 <b>3.0 分</b>。</p>
-    <p class="reveal">把关首稿到终稿，<b>0/12 提分，6/12 降分或翻错</b>。两套流程的终稿各有 3 题实答错，把关有 4 题拒答或撤回。<br><span class="tag-note rose">事前设定的治理等效假设未获支持</span></p>
+    <p class="lead reveal">回放固定了三个角色：Gemini 4 Neon 提案、Claude Opus 5.5 执笔、GPT-6.2 Astra 审查。这套把关流程捆绑了<b>否决权、先看初稿、不给替代估算</b>。30 次回放中，把关的总 token 中位数是顾问的 <b>1.975 倍</b>；12 题把关首稿 <b>6.5 分</b>，和顾问终稿同分，把关终稿降到 <b>3.0 分</b>。</p>
+    <p class="reveal">把关首稿到终稿，<b>0/12 提分，6/12 降分或翻错</b>。两套流程的终稿各有 3 题实答错，把关有 4 题拒答或撤回。两条流程里的审查者是同一个 GPT-6.2 Astra：坐把关位时偏防御，把稿子改坏；不设否决权、要求否掉一个数就给出自己的数，同样的严谨就成了查错的长处。<br><span class="tag-note rose">事前设定的治理等效假设未获支持</span></p>
     <details class="detail-box reveal">
       <summary>细节与统计口径（成本、得分、重裁与探索臂）</summary>
       <div class="detail-body">
         <p><b>成本与轮数。</b>首遍 12 题总 token 中位数分别为把关 292,892.5、顾问 148,276.0（1.975×，12/12 同向，p = 0.00049）。中位轮数为 2.5 对 1.0，顾问按设计只跑一轮。把关首遍有 2/12 未收敛，含复测共 3/15。3 道重复题的两套流程共 6 次复测，轮数和放行状态均复现。</p>
-        <p><b>终稿比较。</b>把关终稿 3.0/12、顾问终稿 6.5/12（p = 0.125）；两流程各有 3 题实答错。把关与顾问分别有 6 题和 1 题无明确答案，鲁莽分别为 1 次和 4 次（p = 0.25）。这些核心结果在两位裁决模型间一致。</p>
+        <p><b>终稿比较。</b>把关终稿 3.0/12、顾问终稿 6.5/12（p = 0.125）；两流程各有 3 题实答错。把关与顾问分别有 6 题和 1 题无明确答案，鲁莽分别为 1 次和 4 次（p = 0.25）。这些核心结果在两位裁决模型（Claude Opus 5.5 与 GPT-6.2 Astra）间一致。</p>
         <p><b>首稿配对。</b>在同一批 12 题里，把关首稿与顾问终稿同为 6.5 分、同有 4 次鲁莽，无明确答案分别为 0 题和 1 题。把关首稿到终稿由 6.5 分降至 3.0 分（名义 p = 0.03125），无明确答案由 0 题增至 6 题。</p>
         <p><b>6 题校准顾问臂 · 事后探索，待检验。</b>两组同为 3.5 分，按原判定口径的鲁莽次数为 3 对 0（名义 p = 0.25）。区间并集改变了判定门槛，区间变宽后的决策实用性待评估。</p>
-        <p><b>实验边界。</b>12 道回放题都有事后定论，当时的只读题包已足以估算。把关同时使用否决权、先看初稿且无须给替代估算，各因素的贡献尚待拆开检验。模型与流程角色固定绑定。</p>
+        <p><b>实验边界。</b>12 道回放题都有事后定论，当时的只读题包已足以估算。把关同时使用否决权、先看初稿且无须给替代估算，各因素的贡献尚待拆开检验。模型与流程角色固定绑定（提案 Gemini 4 Neon、主笔 Claude Opus 5.5、审查 GPT-6.2 Astra）。</p>
         <p><b>措辞与放行条件。</b>这类计数换裁决者就变，不作结论。</p>
       </div>
     </details>
@@ -819,14 +865,14 @@ section h2{scroll-margin-top:24px}
 <section id="s8" data-title="发现 4：协作税实测">
   <div class="wrap narrow">
     <div class="num">10 · 实证发现 4</div>
-    <h2 class="reveal">换个重外壳能多烧 17.5 倍，七天心跳近八成在空转</h2>
-    <p class="reveal">一周的实测数据支持协作税的乘积关系：同一个低价模型跑同一张标准代码任务卡，三种执行外壳的 token 消耗相差 <b>17.5 倍</b>；全周可定价开支里 <b>97.6%</b> 花在前沿推理层，降本的关键不在换掉主力模型，而在压低外壳和无效唤醒。</p>
+    <h2 class="reveal">外壳选重了能多烧近 20 倍，七天心跳近八成在空转</h2>
+    <p class="reveal">执行外壳评测做过两次。第 2 天用 GPT-6.1 Sol 跑两张代码卡、五种外壳：写出的代码质量完全一样，token 消耗却是 Pi 1 倍、Codex CLI 2.5 倍、Claude Code 3.1 倍、DSH 16.6 倍、OpenCode <b>19.5 倍</b>。第 4 天换 DeepSeek V4.1 Flash 在 Pi、DSH、OpenCode 上复测，同样都一次通过，消耗 1 : 1.62 : 17.49。差距不在模型，而在外壳每次请求都附带的系统说明和工具清单。低价的 DeepSeek V4.1 Flash 照字面执行，任务单写死时一次通过约 96%（含糊则会猜），全周开支不足 0.03%。全周可定价开支里 <b>97.6%</b> 花在前沿推理层，降本的关键不在换掉主力模型，而在选对外壳、压低无效唤醒。</p>
     <p class="reveal">运维一侧同样暴露退化：七天 <b>164 次</b>定时心跳里 <b>79.9%</b> 什么也没干就在空转；迁机后两项后台定时任务更是静悄悄停了<b>约 6 天</b>，没有触发过一次告警。</p>
     <details class="detail-box reveal">
-      <summary>细节与分项核算口径（三外壳实测、分层占比与心跳拆分）</summary>
+      <summary>细节与分项核算口径（五外壳实测、分层占比与心跳拆分）</summary>
       <div class="detail-body">
-        <p><b>执行外壳实测：</b>固定同一低价底层模型执行同一标准代码任务卡，极简外壳（80,558 token）、结构化外壳（130,867 token）与重上下文外壳（1,409,053 token）的消耗比为 1 : 1.62 : 17.49。</p>
-        <p><b>一周等价开支分层：</b>跨一周主节点全部可按公开 API 标价定价的调用中，前沿推理层占 97.6%、通用/中阶层占 2.4%、低价执行层不足 0.03%（不含未入网关的桌面客户端调用，不披露绝对金额）。另一独立时窗的团队记分卡显示低价执行层一次通过率达 95.7%（44/46），两口径分列报告、不跨时窗折算单价。</p>
+        <p><b>执行外壳实测：</b>第 2 天的正式评测固定 GPT-6.1 Sol（xhigh），跑两张难度不同的代码卡，五种外壳两卡合计 token 为 Pi 239,733、Codex CLI 600,338、Claude Code 740,007、DSH 3,985,445、OpenCode 4,682,017（1 : 2.50 : 3.09 : 16.62 : 19.53）。验收独立重跑，五种外壳写出的代码几乎一样；差距全在输入——外壳每次请求都附带自己的系统说明和工具清单。第 4 天用 DeepSeek V4.1 Flash 跑一张卡复测：Pi 80,558、DSH 130,867、OpenCode 1,409,053 token（1 : 1.62 : 17.49），三家均一次通过。每种外壳每张卡只跑一次。</p>
+        <p><b>一周等价开支分层：</b>跨一周主节点全部可按公开 API 标价定价的调用中，前沿推理层占 97.6%、通用/中阶层占 2.4%、低价执行层不足 0.03%（相对占比，不披露绝对金额）。另一独立时窗的团队记分卡显示低价执行层一次通过率达 95.7%（44/46），两口径分列报告、不跨时窗折算单价。</p>
         <p><b>心跳与长会话遗忘：</b>连续 7 天 164 次心跳中，131 次空转（79.9%），33 次产生实质动作（20.1%：23 次跨线程派发 + 10 次本地处置，其中一次解除停滞近 4 小时的作业阻塞）。长会话压缩曾导致单日核出 8 项已承诺事项遗漏，促使团队改用持久化待办总表与零 token 确定性值守脚本。</p>
       </div>
     </details>
@@ -834,21 +880,25 @@ section h2{scroll-margin-top:24px}
   <div class="wrap">
     <figure class="fig reveal" id="figCost">
       <div class="figbar">
-        <span class="t" id="costCap">协作税三项实测：17.5× 外壳放大 · 97.6% 前沿层占比 · 79.9% 心跳空转与 6 天静默</span>
+        <span class="t" id="costCap">协作税三项实测：19.5× 外壳放大 · 97.6% 前沿层占比 · 79.9% 心跳空转与 6 天静默</span>
         <button class="btn on" data-cmode="all">全景三联仪</button>
-        <button class="btn" data-cmode="harness">外壳倍率 17.5×</button>
+        <button class="btn" data-cmode="harness">外壳倍率 19.5×</button>
         <button class="btn" data-cmode="tier">开支分层 97.6%</button>
         <button class="btn rose" data-cmode="silent">心跳空转与 6 天静默</button>
       </div>
       <canvas id="costCanvas"></canvas>
       <div class="legend">
         <span><i style="background:var(--blue)"></i>前沿推理层（周等价占比 97.6%）</span>
-        <span><i style="background:var(--teal)"></i>极简外壳（1.00×）/ 有效心跳动作（20.1%）</span>
-        <span><i style="background:var(--amber)"></i>重上下文外壳放大（17.49×）</span>
+        <span><i style="background:var(--teal)"></i>Pi 外壳（1.00×）/ 有效心跳动作（20.1%）</span>
+        <span><i style="background:var(--amber)"></i>OpenCode 外壳放大（19.5×）</span>
         <span><i style="background:var(--rose)"></i>无事件静默停摆（约 6 天零告警）</span>
       </div>
     </figure>
     <figcaption class="narrow"><b>协作开销与静默失效三联仪。</b>所有花费均以相对占比和倍率呈现；可点上方按钮放大单块仪表查看细节。</figcaption>
+    <figure class="cp-fig reveal">
+      <svg class="cp-svg" viewBox="0 0 640 345" role="img" aria-label="六款模型的输出标价与闭卷推理错率"><rect x="70" y="190.0" width="270.0" height="100.0" fill="var(--teal)" opacity=".08"/><text x="78" y="278.0" class="sv-note">便宜又准</text><line x1="70" x2="610" y1="290.0" y2="290.0" class="sv-grid"/><text x="60" y="294.0" class="sv-tick" text-anchor="end">0%</text><line x1="70" x2="610" y1="240.0" y2="240.0" class="sv-grid"/><text x="60" y="244.0" class="sv-tick" text-anchor="end">10%</text><line x1="70" x2="610" y1="190.0" y2="190.0" class="sv-grid"/><text x="60" y="194.0" class="sv-tick" text-anchor="end">20%</text><line x1="70" x2="610" y1="140.0" y2="140.0" class="sv-grid"/><text x="60" y="144.0" class="sv-tick" text-anchor="end">30%</text><line x1="70" x2="610" y1="90.0" y2="90.0" class="sv-grid"/><text x="60" y="94.0" class="sv-tick" text-anchor="end">40%</text><line x1="70" x2="610" y1="40.0" y2="40.0" class="sv-grid"/><text x="60" y="44.0" class="sv-tick" text-anchor="end">50%</text><line x1="135.8" x2="135.8" y1="290" y2="295" class="sv-axis"/><text x="135.8" y="310" class="sv-tick" text-anchor="middle">$5</text><line x1="255.2" x2="255.2" y1="290" y2="295" class="sv-axis"/><text x="255.2" y="310" class="sv-tick" text-anchor="middle">$7.5</text><line x1="340.0" x2="340.0" y1="290" y2="295" class="sv-axis"/><text x="340.0" y="310" class="sv-tick" text-anchor="middle">$10</text><line x1="459.5" x2="459.5" y1="290" y2="295" class="sv-axis"/><text x="459.5" y="310" class="sv-tick" text-anchor="middle">$15</text><line x1="544.2" x2="544.2" y1="290" y2="295" class="sv-axis"/><text x="544.2" y="310" class="sv-tick" text-anchor="middle">$20</text><line x1="70" x2="610" y1="290" y2="290" class="sv-axis"/><text x="340" y="330" class="sv-lab" text-anchor="middle">输出标价（美元 / 百万 token，对数刻度）</text><text x="18" y="165" class="sv-lab" text-anchor="middle" transform="rotate(-90 18 165)">闭卷推理错率</text><circle cx="135.8" cy="67.8" r="7" fill="var(--amber)"/><text x="145.8" y="57.8" class="sv-pt" text-anchor="start" fill="var(--amber)">GPT-6.1 Terra · 44.4%</text><circle cx="340.0" cy="81.7" r="7" fill="var(--amber)"/><text x="350.0" y="71.7" class="sv-pt" text-anchor="start" fill="var(--amber)">GPT-6.2 Sol · 41.7%</text><circle cx="255.2" cy="206.7" r="7" fill="var(--violet)"/><text x="245.2" y="196.7" class="sv-pt" text-anchor="end" fill="var(--violet)">Gemini 4 Hydrogen · 16.7%</text><circle cx="340.0" cy="234.4" r="7" fill="var(--blue)"/><text x="328.0" y="239.4" class="sv-pt" text-anchor="end" fill="var(--blue)">Claude Sonnet 5.5 · 11.1%</text><circle cx="459.5" cy="220.6" r="7" fill="var(--violet)"/><text x="459.5" y="206.6" class="sv-pt" text-anchor="middle" fill="var(--violet)">Gemini 4 Neon · 13.9%</text><circle cx="544.2" cy="220.6" r="7" fill="var(--blue)"/><text x="544.2" y="244.6" class="sv-pt" text-anchor="middle" fill="var(--blue)">Claude Opus 5.5 · 13.9%</text></svg>
+      <figcaption><b>能力 × 价格（闭卷推理 18 题）。</b>Hydrogen、Sonnet 5.5 以约半价追平 Opus 5.5，两款 GPT 均在上方；查记录则 Neon 最好、Terra 最差，划算须按活看。</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -856,8 +906,8 @@ section h2{scroll-margin-top:24px}
 <section id="s9" data-title="边界与启示">
   <div class="wrap narrow">
     <div class="num">11 · 启示与边界</div>
-    <h2 class="reveal">给高风险 AI 研发团队的四条建议，以及这些结论的边界</h2>
-    <p class="reveal">两周研发记录和两项受控实验给了我们四条组织启示。有些做法已有回放数据，有些还需要专门做实验。</p>
+    <h2 class="reveal">给高风险 AI 研发团队的五条建议，以及这些结论的边界</h2>
+    <p class="reveal">两周研发记录和两项受控实验给了我们五条组织启示。有些做法已有回放数据，有些还需要专门做实验。</p>
   </div>
   <div class="wrap">
     <div class="principles reveal">
@@ -883,7 +933,13 @@ section h2{scroll-margin-top:24px}
         <div class="n">4</div>
         <h4>用极简外壳和批量通知降成本，用零 token 脚本与强判据防静默</h4>
         <p>省钱先砍重外壳、频繁唤醒和过期规则死重，而不是把核心主力模型降级；转向事件驱动和自动化评测后，必须配不花模型 token 的确定性外部脚本盯住超时与掉线，并设定强错误识别判据防范“非空即通过”静默误判。</p>
-        <p class="x">对应发现 4：同底模外壳差 17.5 倍 · 心跳 79.9% 空转 · 后台停摆约 6 天零告警</p>
+        <p class="x">对应发现 4：同一模型换外壳差 19.5 倍、代码质量相同 · 心跳 79.9% 空转 · 后台停摆约 6 天零告警</p>
+      </div>
+      <div class="pr">
+        <div class="n">5</div>
+        <h4>按能力、价格与额度动态配模型</h4>
+        <p>先问是否需要前沿推理，再选最便宜的胜任型号；标价定长期分工，额度定当天派单。按一次通过率、实际使用里的毛病、价格和额度变化、新型号入门考这四类信号换型号，角色文件不动。</p>
+        <p class="x">两周换了五次型号，角色文件不变 · 97.6% 支出在前沿层</p>
       </div>
     </div>
 
@@ -892,10 +948,12 @@ section h2{scroll-margin-top:24px}
       <div class="steps reveal">
         <div class="step"><b>这是人机紧密协同，不是无人全自动</b><span>两周档案由一位资深工业材料领域专家深度介入（早期 68/136 版规则修订源于专家纠偏），不同行业对“放过错”和“被卡住”的损失权重迥异，走廊宽窄须因域标定。</span></div>
         <div class="step"><b>归档口径与编码一致性存在敏感性</b><span>对话里当场改掉、未落盘的纠错未计入统计，内部纠错总量属保守下界；专家 29 项独立抽编显示类别一致良好（κ = 0.573–0.708），发现者一致性偏低（κ = 0.363–0.467），主方向稳健但具体占比受定义影响。</span></div>
-        <div class="step"><b>回放样本与外推范围</b><span>首遍回放仅 12 题，另有 6 题事后校准探索。题目来自单一研发领域，回放使用固定模型，效应量还需要跨领域复现。</span></div>
+        <div class="step"><b>回放样本与外推范围</b><span>首遍回放仅 12 题，另有 6 题事后校准探索。题目来自单一研发领域，回放固定 Gemini 4 Neon 提案、Claude Opus 5.5 执笔、GPT-6.2 Astra 审查，效应量还需要跨领域复现。</span></div>
         <div class="step"><b>只读题包与把关流程的边界</b><span>记录缺失实验只给只读题包，无检索路径。治理回放中的否决权、先看初稿和不给替代估算一起改变，各因素的贡献仍待拆开检验。</span></div>
+        <div class="step"><b>主控模型 Claude Opus 5.5 的长处与毛病</b><span>长处是主线连贯、主动推进、能自查，并能把各家长处串起来；毛病是长会话压缩后会漏掉答应过的事，选错过计算参考级别、凭估计写过时间，审稿漏过附录，规矩容易越写越多，会话也最贵。兜法是待办总表、关键数字独立复算、接班读全前任的原始记录。</span></div>
       </div>
 
+      <p class="reveal" style="margin-top:22px">这支团队本身是怎么搭起来的——五层结构、职能怎么配模型、外壳怎么选、成本怎么控——写在配套的<a href="architecture/">《多模型 AI 研发组织参考架构》</a>里。</p>
       <details class="detail-box reveal" style="margin-top:26px">
         <summary>核心参考文献（10 篇）</summary>
         <div class="detail-body">
@@ -1435,7 +1493,7 @@ function hideTip() { tipEl.style.opacity = 0; }
         txt(c, hardSig ? '盲区已破除' : '共同缺失的', cx, cy - 8, 12, hardSig ? COL.teal : COL.rose, 'center', 600);
         txt(c, hardSig ? '实测 / 代码 / 台账' : '本地失败记录', cx, cy + 10, 11, COL.mute);
 
-        const fams = [['模型族一', COL.blue], ['模型族二', COL.teal], ['模型族三', COL.amber], ['模型族四', COL.violet]];
+        const fams = [['Claude', COL.blue], ['GPT', COL.amber], ['Gemini', COL.violet], ['DeepSeek', COL.teal]];
         fams.forEach(([lb, col], i) => {
           const a = -Math.PI * .75 + i * Math.PI * .5 + (STILL ? 0 : Math.sin(T * .6 + i) * .04);
           const nx = cx + Math.cos(a) * R0, ny = cy + Math.sin(a) * R0;
@@ -2208,12 +2266,12 @@ function hideTip() { tipEl.style.opacity = 0; }
   const autoBtn = document.getElementById('eaAutoBtn');
 
   const MODELS = [
-    { lbl: '族 A · 高阶', fam: 'A', col: 'blue',   rErr: 5,  rN: 36, eErr: 2, mErr: 19, ask: 0 },
-    { lbl: '族 A · 中阶', fam: 'A', col: 'blue',   rErr: 4,  rN: 36, eErr: 3, mErr: 19, ask: 0 },
-    { lbl: '族 B · 高阶', fam: 'B', col: 'amber',  rErr: 15, rN: 36, eErr: 2, mErr: 19, ask: 0 },
-    { lbl: '族 B · 中阶', fam: 'B', col: 'amber',  rErr: 16, rN: 36, eErr: 7, mErr: 19, ask: 0 },
-    { lbl: '族 C · 高阶', fam: 'C', col: 'violet', rErr: 5,  rN: 36, eErr: 1, mErr: 19, ask: 0 },
-    { lbl: '族 C · 中阶', fam: 'C', col: 'violet', rErr: 6,  rN: 36, eErr: 3, mErr: 18, ask: 1 }
+    { lbl: 'Claude Opus', fam: 'A', col: 'blue',   rErr: 5,  rN: 36, eErr: 2, mErr: 19, ask: 0 },
+    { lbl: 'Claude Sonnet', fam: 'A', col: 'blue',   rErr: 4,  rN: 36, eErr: 3, mErr: 19, ask: 0 },
+    { lbl: 'GPT Sol', fam: 'B', col: 'amber',  rErr: 15, rN: 36, eErr: 2, mErr: 19, ask: 0 },
+    { lbl: 'GPT Terra', fam: 'B', col: 'amber',  rErr: 16, rN: 36, eErr: 7, mErr: 19, ask: 0 },
+    { lbl: 'Gemini Neon', fam: 'C', col: 'violet', rErr: 5,  rN: 36, eErr: 1, mErr: 19, ask: 0 },
+    { lbl: 'Gemini Hydrogen', fam: 'C', col: 'violet', rErr: 6,  rN: 36, eErr: 3, mErr: 18, ask: 1 }
   ];
 
   // Deterministic 20-tile layouts matching exact v0.4 counts per model
@@ -2321,7 +2379,7 @@ function hideTip() { tipEl.style.opacity = 0; }
       MODELS.forEach((m, mi) => {
         const y = 66 + mi * 52;
         txt(c, m.lbl, 16, y, 11, COL.ink, 'left', 500);
-        const gx = 96, gw = W - 166, tw = (gw - 38) / 20;
+        const gx = 116, gw = W - 186, tw = (gw - 38) / 20;
         TILES[mi].forEach((tl, ti) => {
           const wrong = isEmbed ? tl.eWrong : tl.mWrong;
           c.fillStyle = wrong ? rgba(COL.rose, .86) : rgba(COL.teal, .86);
@@ -2337,7 +2395,8 @@ function hideTip() { tipEl.style.opacity = 0; }
       const fy = H - 140;
       c.fillStyle = rgba(COL.panel, .82); c.strokeStyle = rgba(COL.line, .9);
       c.beginPath(); c.roundRect(16, fy, W - 32, 120, 10); c.fill(); c.stroke();
-      txt(c, '总错率对比：未推送 94.2% (113/120) → 推到眼前 15.0% (18/120)', W / 2, fy + 34, 12, COL.hi, 'center', 600);
+      if (W < 520) { txt(c, '总错率：未推送 94.2%（113/120）', W / 2, fy + 24, 12, COL.hi, 'center', 600); txt(c, '→ 推到眼前 15.0%（18/120）', W / 2, fy + 44, 12, COL.hi, 'center', 600); }
+      else txt(c, '总错率对比：未推送 94.2% (113/120) → 推到眼前 15.0% (18/120)', W / 2, fy + 34, 12, COL.hi, 'center', 600);
       txt(c, '缺失版主动要求“先查已有记录”：仅 1 / 120（0.8%）', W / 2, fy + 68, 12, COL.blue, 'center', 600);
       txt(c, '实验只给了只读题包，没有可检索的库', W / 2, fy + 98, 11.2, COL.mute);
       return;
@@ -2404,8 +2463,8 @@ function hideTip() { tipEl.style.opacity = 0; }
     }
 
     // Column 2: 6 Models × 20-Tile Response Matrix
-    txt(c, '三家模型族 · 6 款模型作答矩阵（每行 20 题，共 120 份）', col2X + col2W / 2, 46, 12.2, COL.hi, 'center', 600);
-    const lblW = 86, statW = 62;
+    txt(c, 'Claude · GPT · Gemini 六款模型作答矩阵（每行 20 题，共 120 份）', col2X + col2W / 2, 46, 12.2, COL.hi, 'center', 600);
+    const lblW = 128, statW = 62;
     const gridX = col2X + lblW, gridW = col2W - lblW - statW;
     const gap = 3, tw = (gridW - gap * 19) / 20, th = 22;
 
@@ -2444,8 +2503,8 @@ function hideTip() { tipEl.style.opacity = 0; }
     c.strokeStyle = rgba(isEmbed ? COL.teal : COL.blue, .38);
     c.beginPath(); c.roundRect(col2X, H - 56, col2W, 30, 7); c.fill(); c.stroke();
     txt(c, isEmbed
-      ? '推入眼前：五款模型正确率 85%–95%（一款中阶 65%），总错率仅 15.0%（18/120）'
-      : '蓝框高亮 = 120 份缺失版中唯一 1 次主动要求“先查已有记录”（其余五款均 0/20）',
+      ? '推入眼前：五款正确率 85%–95%，GPT-6.1 Terra 65%，总错率 15.0%'
+      : '蓝框 = 120 份中唯一 1 次主动要求“先查已有记录”（Gemini 4 Hydrogen）',
       col2X + col2W / 2, H - 41, 10.8, isEmbed ? COL.teal : COL.blue, 'center', 500);
 
     // Column 3: Live Readout Dashboard
@@ -2541,7 +2600,7 @@ function hideTip() { tipEl.style.opacity = 0; }
       const y = ry0 + 38 + i * (small ? 26 : 52);
       const pct = m.rErr / m.rN;
       txt(c, m.lbl, rx0, y, 11.5, COL.ink, 'left', 500);
-      const bx = rx0 + 86, bw = rx1 - bx - 78;
+      const bx = rx0 + 110, bw = rx1 - bx - 78;
       c.fillStyle = rgba(COL.faint, .18); c.beginPath(); c.roundRect(bx, y - 9, bw, 18, 4); c.fill();
       c.fillStyle = rgba(COL[m.col], .85); c.beginPath(); c.roundRect(bx, y - 9, bw * (pct / .52), 18, 4); c.fill();
       txt(c, `${(pct * 100).toFixed(1)}% (${m.rErr}/36)`, rx1, y, 11, COL[m.col], 'right', 600, true);
@@ -3383,8 +3442,8 @@ function hideTip() { tipEl.style.opacity = 0; }
       document.querySelectorAll('#figCost .btn[data-cmode]').forEach(x => x.classList.remove('on'));
       b.classList.add('on'); cMode = b.dataset.cmode; grow = 0;
       const caps = {
-        all: '协作税三项实测：17.5× 外壳放大 · 97.6% 前沿层占比 · 79.9% 心跳空转与 6 天静默',
-        harness: '固定同底模跑同一标准代码任务卡：极简 (1.00×) : 结构化 (1.62×) : 重上下文 (17.49×)',
+        all: '协作税三项实测：19.5× 外壳放大 · 97.6% 前沿层占比 · 79.9% 心跳空转与 6 天静默',
+        harness: '同一模型两张代码卡、五种外壳，质量全过：Pi 1.00× · Codex CLI 2.50× · Claude Code 3.09× · DSH 16.62× · OpenCode 19.53×（DeepSeek 复测 1 : 1.62 : 17.49）',
         tier: '一周等价开支分层：前沿推理层 97.6% · 通用层 2.4% · 低价层 <0.03%（独立时窗通过率 95.7%）',
         silent: '七天 164 次心跳 79.9% 空转（33 次有效含解除近 4 h 阻塞）· 两后台约 6 天无告警停摆'
       };
@@ -3396,24 +3455,26 @@ function hideTip() { tipEl.style.opacity = 0; }
   function update(dt) { grow = Math.min(1, grow + dt / 1.4); }
 
   function drawHarness(c, x, y, w, h, g) {
-    txt(c, '同底模三种执行外壳倍率', x + w / 2, y + 18, 12.5, COL.hi, 'center', 600);
     const items = [
-      { l: '外壳一\n极简', v: 1.00, tok: '8.1 万', col: COL.teal },
-      { l: '外壳二\n结构化', v: 1.62, tok: '13.1 万', col: COL.blue },
-      { l: '外壳三\n重上下文', v: 17.49, tok: '140.9 万', col: COL.amber }
+      { l: 'Pi', v: 1.00, tok: '24.0 万', col: COL.teal },
+      { l: 'Codex CLI', v: 2.50, tok: '60.0 万', col: COL.blue },
+      { l: 'Claude Code', v: 3.09, tok: '74.0 万', col: COL.blue },
+      { l: 'DSH', v: 16.62, tok: '398.5 万', col: COL.amber },
+      { l: 'OpenCode', v: 19.53, tok: '468.2 万', col: COL.amber }
     ];
-    const base = y + h - 48, hmax = h - 108, bw = Math.min(54, w / 5);
+    const n = items.length, slot = w / n, tight = slot < 72;
+    txt(c, w < 300 ? '五种外壳 token 倍率' : '同一模型、五种执行外壳（两张代码卡，质量全过）', x + w / 2, y + 18, 12.5, COL.hi, 'center', 600);
+    const base = y + h - 50, hmax = h - 112, bw = Math.min(46, slot * .56);
     items.forEach((it, i) => {
-      const cx = x + (i + .5) * (w / 3);
-      const bh = Math.max(8, hmax * (it.v / 18.5) * g);
+      const cx = x + (i + .5) * slot;
+      const bh = Math.max(6, hmax * (it.v / 20.5) * g);
       c.fillStyle = rgba(it.col, .86);
       c.beginPath(); c.roundRect(cx - bw / 2, base - bh, bw, bh, [5, 5, 0, 0]); c.fill();
-      txt(c, it.v.toFixed(2) + '×', cx, base - bh - 14, 13, it.col, 'center', 700, true);
-      txt(c, it.tok, cx, base - bh - 30, 10, COL.mute, 'center', 400, true);
-      const ls = it.l.split('\n');
-      txt(c, ls[0], cx, base + 14, 10.5, COL.ink);
-      txt(c, ls[1], cx, base + 29, 10, COL.mute);
+      txt(c, (tight ? it.v.toFixed(1) : it.v.toFixed(2)) + '×', cx, base - bh - 14, tight ? 11 : 13, it.col, 'center', 700, true);
+      if (!tight) txt(c, it.tok, cx, base - bh - 30, 10, COL.mute, 'center', 400, true);
+      txt(c, it.l, cx, base + (tight && i % 2 ? 27 : 14), tight ? 9.5 : 10.5, COL.ink);
     });
+    txt(c, w < 300 ? 'DeepSeek 复测 1 : 1.62 : 17.49' : 'DeepSeek V4.1 Flash 复测三种外壳：1 : 1.62 : 17.49，均一次通过', x + w / 2, base + 42, 10, COL.mute);
   }
 
   function drawTier(c, x, y, w, h, g) {
@@ -3433,8 +3494,8 @@ function hideTip() { tipEl.style.opacity = 0; }
     const by = y + h - 68;
     c.fillStyle = rgba(COL.teal, .10); c.strokeStyle = rgba(COL.teal, .42); c.lineWidth = 1;
     c.beginPath(); c.roundRect(x + 12, by, w - 24, 52, 8); c.fill(); c.stroke();
-    txt(c, '低价执行层开支占比 < 0.03%', x + w / 2, by + 17, 11, COL.teal, 'center', 600);
-    txt(c, '独立记分卡时窗一次通过率 95.7%（44/46）', x + w / 2, by + 36, 10.2, COL.mute);
+    txt(c, w < 260 ? '低价层开支 < 0.03%' : '低价执行层开支占比 < 0.03%', x + w / 2, by + 17, 11, COL.teal, 'center', 600);
+    txt(c, w < 260 ? '一次通过 95.7%（44/46）' : '独立记分卡时窗一次通过率 95.7%（44/46）', x + w / 2, by + 36, 10.2, COL.mute);
   }
 
   function drawSilent(c, x, y, w, h, g) {

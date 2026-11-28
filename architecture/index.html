@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多模型 AI 研发组织的参考架构</title>
+<meta name="description" content="一套给多模型 AI 研发团队用的参考架构：五层结构、四种流、五条原则、职能与模型的配法、执行外壳的选法、成本控制和三个自我修订的回路。">
+<style>:root{
+  --bg:#060a10;--bg2:#0b111b;--panel:#0d1420;--line:#1a2535;
+  --ink:#edf3fb;--mute:#8ea3be;--faint:#556882;
+  --teal:#34c99e;--amber:#eab046;--violet:#a088ff;--rose:#f06a5a;--steel:#7f9cc4;--blue:#58a6ff;--hi:#edf3fb;
+  --mono:"SF Mono","Cascadia Mono",Consolas,"PingFang SC",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Segoe UI",sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#ffffff;--bg2:#f4f6f9;--panel:#ffffff;--line:#d8dee8;
+  --ink:#121620;--mute:#566174;--faint:#a3acba;
+  --teal:#0e8f6c;--amber:#b07a10;--violet:#5b45c9;--rose:#c8412f;--steel:#3e6496;--blue:#1f6fd1;--hi:#121620;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg) radial-gradient(1200px 700px at 70% -10%,rgba(88,166,255,.07),transparent 60%);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.narrow{max-width:760px}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));box-shadow:0 0 8px var(--blue);z-index:60}
+nav.toc{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;gap:10px}
+nav.toc a{display:block;width:8px;height:8px;border-radius:50%;background:var(--faint);transition:.3s;position:relative}
+nav.toc a.on{background:var(--teal);box-shadow:0 0 0 4px rgba(52,201,158,.18)}
+nav.toc a span{position:absolute;right:16px;top:-7px;white-space:nowrap;font-size:12px;color:var(--mute);opacity:0;transition:.2s;pointer-events:none;background:rgba(6,10,16,.85);padding:2px 8px;border-radius:4px;border:1px solid var(--line)}
+nav.toc a:hover span{opacity:1}
+.toplinks{position:absolute;top:18px;right:28px;z-index:5;display:flex;gap:10px;font-size:12.5px}
+.toplinks a{color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:rgba(6,10,16,.55);transition:.2s}
+.toplinks a:hover{color:var(--ink);border-color:var(--faint);text-decoration:none}
+header.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-bottom:9vh;pointer-events:none}
+.kicker{font-family:var(--mono);font-size:13px;letter-spacing:.26em;color:var(--blue);margin-bottom:16px}
+h1{font-size:clamp(36px,5.6vw,76px);line-height:1.1;font-weight:700;letter-spacing:-.015em;max-width:14em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--blue),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:20px;font-size:clamp(16px,1.55vw,20px);color:var(--ink);max-width:40em;line-height:1.72;opacity:.92}
+.scrollhint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--faint);letter-spacing:.22em}
+section{padding:108px 0 36px;position:relative}
+section h2{scroll-margin-top:24px}
+.num{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--blue);margin-bottom:12px}
+h2{font-size:clamp(25px,3.3vw,40px);line-height:1.28;font-weight:700;margin-bottom:18px;max-width:22em}
+h3{font-size:19.5px;margin:40px 0 12px;font-weight:650}
+p{margin:0 0 1.05em}
+.lead{font-size:clamp(17.5px,1.75vw,20.5px);line-height:1.78;color:var(--ink)}
+.mute{color:var(--mute)}
+details.detail-box{margin:14px 0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(13,20,32,.52);overflow:hidden;transition:border-color .2s}
+details.detail-box:hover{border-color:rgba(148,178,214,.32)}
+details.detail-box[open]{background:rgba(13,20,32,.78)}
+details.detail-box summary{list-style:none;cursor:pointer;padding:10px 16px;font-size:13.5px;color:var(--mute);display:flex;align-items:center;gap:8px;user-select:none}
+details.detail-box summary::-webkit-details-marker{display:none}
+details.detail-box summary::before{content:"+";font-family:var(--mono);font-size:14px;color:var(--teal);width:18px;height:18px;border-radius:50%;border:1px solid rgba(52,201,158,.4);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+details.detail-box[open] summary::before{content:"−"}
+details.detail-box summary:hover{color:var(--ink)}
+.detail-body{padding:4px 18px 16px 42px;font-size:14px;line-height:1.75;color:var(--mute);border-top:1px solid rgba(26,37,53,.65)}
+.detail-body p{margin:10px 0 0}
+.detail-body b{color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:40px 0 12px;border-radius:10px;overflow:hidden}
+.stat{background:var(--bg);padding:22px 18px}
+.stat b{display:block;font-family:var(--mono);font-size:36px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hi)}
+.stat span{display:block;margin-top:9px;font-size:13px;color:var(--mute);line-height:1.52}
+.fig{margin:30px 0 10px;background:linear-gradient(180deg,rgba(13,20,32,.92),rgba(8,13,21,.96));border:1px solid rgba(148,178,214,.16);border-radius:14px;box-shadow:0 0 0 1px rgba(88,166,255,.04),0 20px 60px rgba(0,0,0,.45);overflow:hidden;position:relative}
+.fig canvas{display:block;width:100%;touch-action:pan-y}
+.figbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);background:rgba(7,11,18,.55)}
+.figbar .t{font-size:13px;color:var(--mute);margin-right:auto;font-family:var(--mono)}
+.btn{font:inherit;font-size:12.5px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 13px;cursor:pointer;transition:all .2s cubic-bezier(.22,1,.36,1);white-space:nowrap}
+.btn:hover{color:var(--ink);border-color:var(--faint)}
+.btn.on{color:#060a10;background:var(--hi);border-color:var(--hi);box-shadow:0 1px 6px rgba(230,239,250,.22);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);background:rgba(7,11,18,.38)}
+.ctl label{display:flex;align-items:center;gap:10px}
+.ctl input[type=range]{accent-color:var(--teal);width:160px;cursor:pointer}
+.ctl output{font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;min-width:4.4em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--mute);padding:10px 18px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+figcaption{font-size:14px;color:var(--mute);line-height:1.72;margin:12px 2px 0}
+figcaption b{color:var(--ink);font-weight:600}
+#tip{position:fixed;z-index:70;pointer-events:none;background:var(--panel);border:1px solid rgba(148,178,214,.32);border-radius:10px;padding:11px 14px;max-width:310px;font-size:12.8px;line-height:1.62;opacity:0;transition:opacity .14s;box-shadow:0 12px 38px rgba(0,0,0,.48);color:var(--ink);left:0;top:0}
+#tip b{display:block;font-size:13.8px;color:var(--hi);margin-bottom:2px}
+#tip .m{color:var(--teal);font-family:var(--mono);font-size:11.5px;margin-bottom:5px}
+.principles{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:28px}
+.pr{background:var(--bg);padding:24px 26px 22px;display:grid;grid-template-columns:58px 1fr;gap:6px 18px}
+.pr .n{font-family:var(--mono);font-size:38px;line-height:1;font-weight:700;color:var(--faint);grid-row:span 3}
+.pr h4{font-size:18.5px;font-weight:650;line-height:1.4;color:var(--hi)}
+.pr p{margin:0;color:var(--mute);font-size:14.8px}
+.pr .x{font-size:13px;color:var(--steel)}
+.steps{margin:22px 0;display:grid;gap:0;border-left:1px solid var(--line)}
+.step{position:relative;padding:4px 0 18px 26px}
+.step:before{content:"";position:absolute;left:-5px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.step b{display:block;font-weight:600;color:var(--hi);margin-bottom:2px}
+.step span{color:var(--mute);font-size:14.5px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
+.card{background:rgba(13,20,32,.72);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h4{font-size:15.5px;font-weight:650;margin-bottom:4px;color:var(--hi)}
+.card .who{font-family:var(--mono);font-size:12.5px;color:var(--teal);margin-bottom:10px}
+.card p{font-size:14.2px;color:var(--mute);margin-bottom:8px;line-height:1.72}
+.card p:last-child{margin-bottom:0}
+.card p b{color:var(--ink);font-weight:600}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+td .m{display:block;font-family:var(--mono);font-size:12px;color:var(--teal);margin-top:2px}
+.bars{margin:24px 0}
+.brow{display:grid;grid-template-columns:150px 1fr 120px;gap:14px;align-items:center;font-size:14px;margin:9px 0}
+.btrack{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bfill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));box-shadow:0 0 8px rgba(52,201,158,.5);border-radius:6px;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.brow .v{font-family:var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .85s ease,transform .85s ease}
+.reveal.in{opacity:1;transform:none}
+.appendix{font-size:14.5px}
+.appendix h3{font-size:17px}
+.refs{margin:14px 0 0 18px;font-size:13.5px;color:var(--mute);line-height:1.7}
+.refs li{margin:5px 0}
+.refs a{word-break:break-all}
+footer{padding:60px 0 90px;border-top:1px solid var(--line);margin-top:56px;color:var(--faint);font-size:13px}
+footer a{color:var(--mute);margin-right:18px}
+@media (max-width:860px){.two-col,.three-col{grid-template-columns:1fr}}
+@media (max-width:760px){
+  header.hero{min-height:100svh}
+  .hero .wrap{padding-bottom:62px}
+  .toplinks{top:14px;right:16px}
+  .kicker{font-size:11.5px;letter-spacing:.16em;margin-bottom:10px}
+  h1{font-size:clamp(30px,8.6vw,42px);line-height:1.15}
+  .sub{margin-top:14px;font-size:15.5px;line-height:1.68}
+  .scrollhint{bottom:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat b{font-size:30px}
+  nav.toc{display:none}
+  .pr{grid-template-columns:1fr;padding:20px 18px}
+  .pr .n{grid-row:auto;font-size:28px}
+  .wrap{padding:0 16px}
+  section{padding:72px 0 24px}
+  .figbar{padding:11px 13px}
+  .ctl{padding:11px 13px;gap:12px}
+  .ctl input[type=range]{width:130px}
+  .detail-body{padding:4px 14px 14px 18px}
+  .brow{grid-template-columns:92px 1fr 92px;gap:10px;font-size:13px}
+  table{font-size:13.5px}
+  th,td{padding:8px 8px}
+}
+:root[data-theme=light] body{background:#fff}
+:root[data-theme=light] .fig{background:#fbfcfe;box-shadow:none;border-color:var(--line)}
+:root[data-theme=light] .figbar,:root[data-theme=light] .ctl{background:#f4f6f9}
+:root[data-theme=light] .card,:root[data-theme=light] details.detail-box{background:#f7f9fc}
+@media print{
+  nav.toc,#bar,.scrollhint,.figbar .btn,.ctl,.toplinks{display:none!important}
+  .tw{overflow:visible}.tw table{min-width:0!important}
+  details.detail-box .detail-body{display:block}
+  body{font-size:11.5pt}
+  section{padding:24px 0 10px}
+  header.hero{min-height:auto;padding-top:48px}
+  #heroCanvas{position:relative;height:200px}
+  h1 em{background:none;color:var(--teal);-webkit-text-fill-color:var(--teal)}
+  .reveal{opacity:1;transform:none}
+  .fig,.card,.pr,tr{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+<nav class="toc" id="toc"></nav>
+
+<header class="hero" id="top">
+  <canvas id="heroCanvas"></canvas>
+  <div class="toplinks"><a href="en/">English</a><a href="https://hj-smith.github.io/reliability-corridor/">实证报告</a></div>
+  <div class="wrap">
+    <div class="kicker">参考架构 · 2026 年 11 月</div>
+    <h1>不靠人多：<br><em>可靠性从结构里来</em></h1>
+    <p class="sub">一套给多模型 AI 研发团队用的参考架构：五层结构、四种流、五条原则，每个职能配什么模型、跑在什么外壳里，成本怎么控，组织怎么自己修订。它从一个真实组织提炼出来——四家厂商的八个大模型、两台机器，两周里同时推进四个研发项目。</p>
+  </div>
+  <div class="scrollhint">向下</div>
+</header>
+
+<section id="s0" data-title="摘要">
+  <div class="wrap narrow">
+    <p class="lead reveal">多模型团队的可靠性，不随成员和评审的数量增长。模型能力是底板：强模型单个错得少，彼此却想得更像。在这块底板之上起作用的是组织的结构——做判断的人事先看得见什么，检验在假说错了的时候会不会给出不同的结果，系统外的信号多久进来一次，以及每多一个环节要多付多少协作的钱。</p>
+    <p class="reveal">可靠性用两个数来量：放过去的错，以及被卡住或漏检的事。两个都小，花费和时间又在预算里，这片区域叫<b>可靠性走廊</b>。只把控制拧紧或放松，组织只会沿着同一条曲线滑动：松了放过的错多，紧了卡住的事多。三条机制能把整条曲线往里压——<b>信息流隔离</b>、<b>非阻塞可证伪</b>、<b>系统外信号与代谢记忆</b>；<b>协作开销</b>决定它能压多深。</p>
+    <figure class="fig reveal" id="figCorr"><canvas id="corrCanvas"></canvas></figure>
+    <figcaption><b>图 0　可靠性走廊。</b>横轴是放过去的错，纵轴是被卡住或漏检的事，左下角的方框是走廊。只调控制的松紧，组织沿灰线滑动，怎么调都进不了方框；三条机制把整条曲线往左下压，曲线才有一段落进走廊。琥珀色虚线是协作开销的边界：再往里压，花的比省的多。</figcaption>
+    <p class="reveal" style="margin-top:28px">这份报告讲架构本身：分几层，信息怎么流，每个职能配什么模型、为什么，执行外壳怎么选，钱怎么省，组织怎么自己修订。支撑这些设计的实证——两周 461 次纠错从哪里来、关键记录不在眼前时模型会怎样、带否决权的把关和并行顾问的配对回放、八个模型各自测出来的脾气——在配套的<a href="https://hj-smith.github.io/reliability-corridor/">可靠性走廊交互报告</a>里。</p>
+    <p class="reveal">组织本身也是一笔开销。每多一个成员、多一轮来回，都要付协调的钱，还要付"每唤醒一次就把整段上下文重读一遍"的钱。所以这套架构是从成品和任务结构倒推出来的：前后咬合的推理一个人做到底，能拆开的才多路并行；能用文件和技能协调的，就不加盯人的岗位；出了问题当场发现、当场修，不设拦路的关口。</p>
+  </div>
+  <div class="wrap">
+    <div class="stats reveal" id="stats">
+      <div class="stat"><b data-n="4">0</b><span>个研发项目同时推进</span></div>
+      <div class="stat"><b data-n="8">0</b><span>个模型，来自 4 家厂商</span></div>
+      <div class="stat"><b data-n="80">0</b><span>行以内的规则手册：本事写在文件里</span></div>
+      <div class="stat"><b data-n="137">0</b><span>版规则，两周里逐条增删</span></div>
+      <div class="stat"><b data-n="192">0</b><span>条委托人纠正，逐字收成考题</span></div>
+      <div class="stat"><b data-n="44">0</b><span>条项目经验，收进通用技能</span></div>
+      <div class="stat"><b data-n="19.5" data-d="1">0</b><span>倍：同一模型换外壳的 token 差</span></div>
+      <div class="stat"><b data-n="0">0</b><span>token：盯作业的值守脚本不花模型</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s1" data-title="架构总图">
+  <div class="wrap">
+    <div class="num">01</div>
+    <h2 class="reveal">架构总图</h2>
+    <p class="narrow reveal">这一章回答：组织由哪几层组成，信息在层间怎么流。组织分五层，外加一个让它自我修订的制度层。图里每个点是一种职能，名字下面是实例里担任它的模型；每颗流动的光点是一类消息。切换上方的按钮，看同一个组织里四种不同的流；把鼠标放在节点上或点一下，看这个职能做什么、为什么单独设。</p>
+    <figure class="fig reveal" id="figArch">
+      <div class="figbar"><span class="t" id="archCap">全部的流</span>
+        <button class="btn on" data-mode="all">全部</button>
+        <button class="btn" data-mode="task">任务流</button>
+        <button class="btn" data-mode="info">谁看得见什么</button>
+        <button class="btn" data-mode="check">检验流</button>
+        <button class="btn" data-mode="learn">学习流</button>
+      </div>
+      <canvas id="archCanvas"></canvas>
+      <div class="legend"><span><i style="background:var(--rose)"></i>委托人</span><span><i style="background:var(--hi)"></i>决策层</span><span><i style="background:var(--violet)"></i>发散输入（各自独立）</span><span><i style="background:var(--teal)"></i>执行层</span><span><i style="background:var(--blue)"></i>制度层</span><span><i style="background:var(--amber)"></i>琥珀色光圈 = 一次唤醒</span></div>
+    </figure>
+    <figcaption class="narrow"><b>图 1　参考架构的五层与四种流。</b>任务从委托人流到集成者，再拆给执行层，结果原路回来；每到一位集成者，琥珀色光圈亮一次，代表它被唤醒、重读一遍上下文。"谁看得见什么"一档里，左侧虚线是盲区边界：稿子里的结论过不去，盲审和事实核对只拿到原始数据。这道边界治的是被答案带偏；几个模型因为知识相同而一起错，要靠底部的实测和复跑来纠正。</figcaption>
+
+    <h3 class="reveal">五层各管什么</h3>
+    <div class="tw reveal"><table style="min-width:640px">
+      <tr><th style="width:12%">层</th><th style="width:25%">职能</th><th style="width:22%">实例里的模型</th><th>为什么这样分</th></tr>
+      <tr><td>委托人</td><td>提出问题、做最后决定的领域专家</td><td>人</td><td>方向和最后的决定在这里。每一次纠正当轮写进文件，逐字收进纠正题库，新方案、新规矩发出前拿它对一遍。</td></tr>
+      <tr><td>决策层</td><td>集成者（每个项目一位）、运营协调</td><td>Claude Opus 5.5</td><td>收敛的那条链——拍板、接口和数据结构、论证主线——一个人做到底；运营协调接走非关键路径，让集成者只盯关键路径。</td></tr>
+      <tr><td>发散输入</td><td>假设顾问、独立盲审、事实核对、调研与设计</td><td>Gemini 4 Neon、Claude Fable 5.2、GPT-6.2 Astra</td><td>各自独立作答，互不看对方的答案；盲审事先看不到已有结论，事实核对先从原始数据算出决定性的数。都没有否决权，只给意见和自己的估值。</td></tr>
+      <tr><td>执行层</td><td>执行者、运行调度、主笔、排版、发出前核对、例行文字</td><td>GPT-6.2 Sol、DeepSeek V4.1 Flash、Gemini 4 Neon、Gemini 4 Hydrogen</td><td>能写清接口和验收的活才派下来；照任务单做，做完的标准是一个能跑的检验。给人读的正文和其余活分开派。</td></tr>
+      <tr><td>底座</td><td>零成本值守、共享文件记忆、计算与指挥分离的两台机器</td><td>脚本；值守事件和成本台账由 GPT-6.1 Terra 处理</td><td>盯作业、等资源、掉线提醒交给不花模型的脚本；状态和经验写在文件里；计算放在常开的中枢机器上，另一台只做指挥。</td></tr>
+      <tr><td>制度层</td><td>制度设计、审计与复盘、成本台账、能力评估</td><td>制度设计 Claude Opus 5.5；审计与复盘 GPT-6.2 Sol；能力评估与成本台账 GPT-6.1 Terra</td><td>让组织自己新陈代谢：每天查交付，每天把经验收进通用技能，每周复盘、除草，每周向外学一次。</td></tr>
+    </table></div>
+
+    <h3 class="reveal">四种流</h3>
+    <div class="steps reveal">
+      <div class="step"><b>任务流：往下拆，原路回</b><span>委托人把问题交给集成者，集成者拆成任务单派给执行层，结果原路回来。任务单写死能改的文件、接口和验收命令，并把相关的历史记录、现行工作值和已知的失败直接附上——关键记录不在眼前时，模型几乎不会自己喊停，换哪家模型都一样。</span></div>
+      <div class="step"><b>信息流：谁看得见什么</b><span>盲审只拿原始材料；事实核对先算出决定性的数，再看稿；预测在实验之前写下来；顾问各自独立作答。重要判断要复核时，靠的是先独立作答、不看对方结论，选不同家的模型只是附加；判卷和裁决的模型不和被评的对象相同。隔离有代价：盲核的人缺少本地上下文，会多报一些假警报，也要多算一遍。</span></div>
+      <div class="step"><b>检验流：检验要能失败</b><span>做完的标准是一个能跑的检验。可以改回的判断交给顾问并行给意见，不拦；只有对外发布、删除、付费这类撤不回的事才设关，把关的人要同时给出自己的答案。顾问给最可能的值和一个区间，保留少数意见。</span></div>
+      <div class="step"><b>学习流：纠正当轮落进文件</b><span>委托人一纠正，当轮写进文件和纠正题库；每天审查当天交付，把各项目的经验收进通用技能；规则一改，记进变更记录，各处在下一次心跳时自己读，不逐个推送。</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s2" data-title="五条原则">
+  <div class="wrap">
+    <div class="num">02</div>
+    <h2 class="reveal">五条原则</h2>
+    <p class="narrow reveal">这一章回答：结构上要守哪几条原则。五条原则都建在模型能力这块底板上。底板低，结构救不回来；底板高，也不会自动带来独立性——前沿模型训练材料相近，单个错得少，却常常错在同一处（Goel 等 2025）。所以选模型和设计结构是两件事，都要做；下面五条讲结构。</p>
+    <div class="principles">
+      <div class="pr reveal"><div class="n">1</div><h4>外置记忆</h4><p>本事放在文件里，不放在模型里。一份不超过 80 行的规则手册、每个职能一张角色卡、按主题写的通用技能，规定了每个岗位做什么、怎么做；任何模型读完这些文件就能接着干。所以模型可以换，角色不跟着改：主笔从 Gemini 4 Carbon 换成同家的 Gemini 4 Neon，执行者从 GPT-6.1 Sol 换成 GPT-6.2 Sol，交付规范一条没丢。</p><p class="x">跨领域的同类：乐队的总谱不变，演奏者可以换；把标准作业流程写进角色定义（Hong 等 2024）。</p></div>
+      <div class="pr reveal"><div class="n">2</div><h4>信息流隔离</h4><p>独立有两层，隔离只治第一层。第一层是被答案带偏：评审先看到答卷，就容易顺着点头；先独立解出答案再去对，判错少得多。第二层是几个模型因为知识相同、或者缺了同一份资料而一起错：互不通气、谁也没看答卷的模型评审，错误照样相关。这一层隔离治不了，换一家模型收效也有限，只能靠系统外的硬信号——实测、能跑的代码、懂行的人、外部原始文献。</p><p class="x">跨领域的同类：临床试验的双盲，物理学的盲分析（MacCoun 与 Perlmutter 2015），治的都是第一层；第二层要靠独立的实测。</p></div>
+      <div class="pr reveal"><div class="n">3</div><h4>非阻塞可证伪</h4><p>用发现和恢复代替拦截，检验要能失败。不设止损线、放行条件、分段审批和多轮签认；方案一次给全，出问题当场修。只有撤不回的事才停下来问。不敢估算也是一种拦截：主线必须按时收敛，给出最可能的结果，一句话说清还可能差多少。严谨的核对放在没有否决权的参考位上并行给意见，否掉一个数要同时给出自己的值；预测在实验前写下来，并写出"错了会测到什么"。</p><p class="x">跨领域的同类：高可靠组织的五条原则——盯着失败、不轻易简化、对一线敏感、能恢复、出事时听懂行的人（Weick 与 Sutcliffe）。</p></div>
+      <div class="pr reveal"><div class="n">4</div><h4>系统外信号与代谢记忆</h4><p>内部对话闭环久了会自我强化，要靠系统外的硬信号定期重置：实测、能跑的代码、委托人的纠正、外部原始文献。组织也要新陈代谢：委托人一纠正当轮写进文件，每天把经验收进技能，每周复盘、给规则除草、向外学一次。规则和脚手架都有保质期，绕工具毛病的补丁，工具修好就删。</p><p class="x">跨领域的同类：生物体的代谢与凋亡；软件的持续重构。</p></div>
+      <div class="pr reveal"><div class="n">5</div><h4>协作开销</h4><p>组织是一笔要用成品挣回来的开销。花费约等于唤醒次数 × 上下文长度 × 执行外壳的放大系数，三项都能靠结构压下来（第 04、05 节）。派活之前先看任务能不能拆：一步接一步的推理拆给多人会赔，能并行的宽搜索才赚（Kim 等 2025）。</p><p class="x">跨领域的同类：Conway 说，系统会长成设计它的组织的沟通结构；沟通路径约是人数平方的一半。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="s3" data-title="角色与模型">
+  <div class="wrap">
+    <div class="num">03</div>
+    <h2 class="reveal">角色与模型</h2>
+    <p class="narrow reveal">这一章回答：每个职能要什么本事，配哪个模型、为什么，什么时候换。配模型不按名气，按活的性质——收敛、发散、核对、照单执行、例行，各要不同的本事，也各怕不同的毛病。职能写在文件里，模型按能力、标价和额度插进去，信号一变就换；八个模型的席位和标价一览在<a href="https://hj-smith.github.io/reliability-corridor/">交互报告</a>开头。</p>
+
+    <h3 class="reveal">按活的性质配模型</h3>
+    <div class="tw reveal"><table style="min-width:760px">
+      <tr><th style="width:11%">活的性质</th><th style="width:19%">要什么本事</th><th style="width:21%">实例里的模型</th><th>为什么是它，怎么摆</th></tr>
+      <tr><td>收敛</td><td>一条主线从设计做到交付、拍板、把各家的长处接起来</td><td>Claude Opus 5.5<span class="m">集成者 · 运营协调</span></td><td>整合强，会主动推进，能抓出自己的错。会漏线、规矩越写越多，也最贵——这几条交给结构去兜（见本章末）。</td></tr>
+      <tr><td>发散</td><td>出假设、敢给最可能的数、调研、视觉、写给人读的正文</td><td>Gemini 4 Neon<span class="m">假设顾问 · 调研与设计 · 主笔</span></td><td>思路开阔，视觉和改写好。错往"说过头"那边偏，建议爱写成硬门槛：关键数字交另一家核对，采纳时改写成具体做法。</td></tr>
+      <tr><td>核对</td><td>不被稿子带偏，查得深，能给出自己的数</td><td>Claude Fable 5.2<span class="m">独立盲审</span>GPT-6.2 Astra<span class="m">事实核对</span></td><td>Fable 5.2 不看已有讨论，按外审标准审，不放在收敛链上。Astra 定量推理深、严谨，但贵、慢，坐把关位会层层加码：放在没有否决权的参考位，否掉一个数就给出自己的数。</td></tr>
+      <tr><td>照单执行</td><td>照字面做、动手稳、核对实在、便宜</td><td>DeepSeek V4.1 Flash<span class="m">执行者</span>GPT-6.2 Sol<span class="m">执行者 · 运行调度 · 排版</span></td><td>DeepSeek 快、极便宜、照字面做，单子没写清就猜：任务单写死环境、路径和能改的文件。Sol 动手稳，写给人读的长文措辞层层设防：只做代码、图表和组装，正文不交它。</td></tr>
+      <tr><td>例行</td><td>快、便宜、照清单或照脚本</td><td>Gemini 4 Hydrogen<span class="m">例行文字</span>GPT-6.1 Terra<span class="m">值守与成本台账</span></td><td>Hydrogen 快，读日志准，改写含糊的技术文字会读偏：做摘要、版式和初筛，不写给人看的正文。Terra 便宜，照脚本盯得住：简报里写清"正常是什么样"。</td></tr>
+    </table></div>
+    <p class="narrow reveal">从厂商看，脾气各有方向，位置也就跟着摆。GPT 系的防御型风格出在判断和文字上，不在代码里，所以放在执行、动手和事实核对，不坐否决位、不写给人读的正文；Gemini 系发散、敢估，错在说过头，所以放在出主意和成稿，数字交别家核；DeepSeek 照字面做，所以配写死的任务单；Claude 系整合强、会漏线，所以放在收敛链，承诺写进文件。代码里的防御写法各家都有，审代码一视同仁（风格在把关位上的表现见交互报告<a href="https://hj-smith.github.io/reliability-corridor/#s6">发现 2</a>）。照单执行的活大多数模型都做得好——入门考里十二个模型做同一套三道题，十一个得了九成以上；拉开差距的是推理、改写、读日志找根因这类要判断的活——这些活决定一个模型能坐哪个位置。</p>
+
+    <h3 class="reveal">配模型与换型号</h3>
+    <p class="narrow reveal">分派不是定一次就完。这套架构用一个机制管它：<b>按能力、标价、额度三样配模型，并按信号换型号</b>。能力看它在这类活上测出来、用出来的表现，标价看官方价目，额度看这一周还剩多少用量；三样一起看，分派表随它们变。</p>
+    <div class="steps reveal">
+      <div class="step"><b>先问这件活要不要前沿模型</b><span>决定性的判断——拍板、出假设、审方法——才值得用最贵的；写得清楚的执行和例行活，交给便宜模型和细任务单。然后再看外壳倍数和唤醒次数，这两项常常比单价影响更大（第 04、05 节）。</span></div>
+      <div class="step"><b>同档能力，标价可以差几倍</b><span>官方标价（11-28，每百万输出 token）：Claude Fable 5.2 和 GPT-6.2 Astra 40 美元，Claude Opus 5.5 20 美元，Gemini 4 Neon 15 美元，GPT-6.2 Sol 10 美元，Gemini 4 Hydrogen 7.5 美元，GPT-6.1 Terra 5 美元，DeepSeek V4.1 Flash 0.6–1.2 美元。推理能力相当的模型，标价能差两三倍；贵的放错位置，也会不如便宜的。贵模型只留给决定性的判断。能力 × 标价的分布见交互报告<a href="https://hj-smith.github.io/reliability-corridor/#s8">发现 4</a>。</span></div>
+      <div class="step"><b>换型号看四个信号</b><span>一次通过与返工；实际使用里冒出来的毛病；价格和额度的变化；新型号的入门考。标价表每天从官方价目页自动更新，额度每天清点一次。</span></div>
+      <div class="step"><b>复评有固定节奏</b><span>每周复盘时把分派表过一遍；标价或额度一变、或者有新型号进了目录，当天就过。</span></div>
+    </div>
+    <p class="narrow reveal">换型号时，先看新型号往哪个方向错——同一家的下一代未必是同一种脾气，核对要盯的地方跟着变；再看它适合接多大的活，任务单的粒度跟着调。新模型先做带标准答案的入门考，只看过没过、错在哪；便宜档里有一个可靠的就够，其余的排进备选名单。换模型之前，还要先看两样不是模型的东西：一是位置，严谨的核对模型坐把关位会把稿子越审越保守，坐参考位反而成了查错的长处；二是外壳，同一个模型换外壳，token 能差近二十倍。</p>
+
+    <figure class="fig reveal" id="figRole">
+      <div class="figbar"><span class="t" id="roleCap"></span><button class="btn" id="roleReplay">回放更换</button></div>
+      <canvas id="roleCanvas"></canvas>
+    </figure>
+    <figcaption class="narrow"><b>图 2　实例里职能与模型的配置。</b>一个职能可以由两家的模型分担（执行者）；一个模型也可以担几个职能（Gemini 4 Neon 同时做假设顾问、调研与设计和主笔）。图会自动回放两周里的几次更换：换回原模型、换代、换同家的下一代、换位置。</figcaption>
+
+    <h3 class="reveal">换模型不换角色</h3>
+    <p class="narrow reveal">职能写在角色卡和技能里，模型像芯片一样插进去。两周里集成者试过另一款 Claude 又换回，执行者和运行调度换了一代，主笔、视觉和调研换成同家的下一代，事实核对的模型从把关位挪到参考位——角色卡一次都没改，新模型读完同一套文件就接着干。</p>
+
+    <h3 class="reveal">主控的毛病怎么兜</h3>
+    <p class="narrow reveal">集成者用 Claude Opus 5.5，是因为收敛这条链要的本事它最全：一条主线从设计到交付一个人做到底，会主动找下一步，敢拦方法错误，还能把各家的长处接起来。它的毛病一样清楚，架构里好几处就是为兜住这些毛病设的：</p>
+    <div class="tw reveal"><table style="min-width:520px">
+      <tr><th style="width:34%">毛病</th><th>结构怎么兜</th></tr>
+      <tr><td>长会话压缩后会漏掉答应过的事</td><td>承诺写进持久化待办表，心跳和接班一律读文件；接班读完前任的全部原始消息。</td></tr>
+      <tr><td>会错，也会审不全</td><td>关键数字先交事实核对独立算；假设顾问和盲审从别的角度看；判卷和裁决的模型不和被评对象相同；时间一律读钟。</td></tr>
+      <tr><td>会过度：把一次意见写成通用规矩</td><td>一次意见先只改那一篇；规则每周除草，手册压在 80 行以内。</td></tr>
+      <tr><td>最贵：每次唤醒都重读整段上下文</td><td>同一结果只唤醒一次，非急事 60 分钟合一条，长会话定期换新（第 05 节）。</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="s4" data-title="执行外壳">
+  <div class="wrap">
+    <div class="num">04</div>
+    <h2 class="reveal">执行外壳</h2>
+    <p class="narrow reveal">外壳是包在模型外面、替它读文件、调工具、跑命令的那层程序，同一个模型可以跑在不同的外壳里。这一章回答：外壳对质量和花费各有多大影响，该怎么选。结论先说：两次评测里质量没有差别，token 差到近二十倍，差在每次请求都要带上外壳自己的说明和工具清单。</p>
+
+    <h3 class="reveal">五个外壳同台</h3>
+    <p class="narrow reveal">11-15 做过一次正式评测：同一个模型 GPT-6.1 Sol（推理档 xhigh），同两张代码任务卡，在 Pi、Codex CLI、Claude Code、DSH、OpenCode 五个外壳里并行跑。第一张卡写一个函数；第二张卡改一个函数、再新建一个批量汇总脚本，卡里故意埋了中文路径、带 BOM 的文件、北京时间、一列含义不明的数据和一处与任务范围冲突的老问题。验收、越界和防御代码的检查，由集成者在另一台机器上独立重跑。</p>
+    <figure class="fig reveal" id="figShell">
+      <div class="figbar"><span class="t" id="shellCap"></span>
+        <button class="btn on" data-set="a">11-15 五外壳</button>
+        <button class="btn" data-set="b">11-17 复测</button>
+      </div>
+      <canvas id="shellCanvas"></canvas>
+    </figure>
+    <figcaption class="narrow"><b>图 3　同一模型、同一任务，换外壳后的 token 用量。</b>条长按 token 线性画，右边是倍数和合计用时；左边绿字是两张卡的验收得分。切到"11-17 复测"，看换成 DeepSeek V4.1 Flash 以后同样的排序。</figcaption>
+    <div class="tw reveal"><table style="min-width:780px">
+      <tr><th>外壳</th><th>验收（两张卡）</th><th class="n">第 1 张卡 用时</th><th class="n">第 1 张卡 token</th><th class="n">第 2 张卡 用时</th><th class="n">第 2 张卡 token</th><th class="n">合计 token</th><th class="n">倍数</th></tr>
+      <tr><td>Pi</td><td>8/8、11/11</td><td class="n">65 s</td><td class="n">79,163</td><td class="n">132 s</td><td class="n">160,570</td><td class="n">239,733</td><td class="n">1</td></tr>
+      <tr><td>Codex CLI</td><td>8/8、11/11</td><td class="n">75 s</td><td class="n">230,991</td><td class="n">168 s</td><td class="n">369,347</td><td class="n">600,338</td><td class="n">2.5</td></tr>
+      <tr><td>Claude Code</td><td>8/8、11/11</td><td class="n">94 s</td><td class="n">321,749</td><td class="n">166 s</td><td class="n">418,258</td><td class="n">740,007</td><td class="n">3.1</td></tr>
+      <tr><td>DSH</td><td>8/8、11/11；多一句重复的抛错</td><td class="n">57 s</td><td class="n">1,154,072</td><td class="n">129 s</td><td class="n">2,831,373</td><td class="n">3,985,445</td><td class="n">16.6</td></tr>
+      <tr><td>OpenCode</td><td>8/8、11/11</td><td class="n">90 s</td><td class="n">1,311,166</td><td class="n">208 s</td><td class="n">3,370,851</td><td class="n">4,682,017</td><td class="n">19.5</td></tr>
+    </table></div>
+    <p class="narrow reveal">质量几乎一样：五个外壳都没改到范围外的文件，都没去猜那一列的含义，都没悄悄修那处范围外的老问题、而是把它报了出来，BOM 和北京时间也都处理对了，交出的代码几乎相同；只有 DSH 多写了一句重复的抛错。用时也在同一个量级。差距全在输入 token，输出都只有几千：外壳每发一次请求，都要带上自己的系统说明和工具清单。DSH 启动时挂了大量插件工具，一个图像插件就带 128 个；OpenCode 的说明长，第二张卡的请求次数多了一倍；两者还各多发一次"起会话标题"的请求。</p>
+
+    <h3 class="reveal">换一个模型复测</h3>
+    <p class="narrow reveal">两天后换 DeepSeek V4.1 Flash，在其中三个外壳里复测一张代码卡（字符串按首次出现的顺序去重，不改入参）：Pi 80,558 token，DSH 130,867（1.62 倍），OpenCode 1,409,053（17.49 倍）。三家都一次通过，没写到范围外，没加防御代码，排序和第一次一样。</p>
+    <details class="detail-box reveal"><summary>复测的请求数、用时和各外壳的工具实测</summary><div class="detail-body">
+      <p><b>请求数和用时。</b>Pi 4 次请求、21.0 秒；DSH 5 次、26.7 秒；OpenCode 6 次、27.1 秒（其中一次是起会话标题）。三家的 token 大部分是缓存读：未缓存的输入分别只有 1,351、26,804 和 277,962，所以按价钱算的差距比 token 差距小，但排序不变。</p>
+      <p><b>工具实测。</b>同一轮还按各外壳自报的本事出了三道现场题：读一份两页的 PDF、抓一个公开网页、调用一个编排平台或插件的工具。DSH 三道都过（原生网页抓取、PDF 解析、平台的页面预览工具）；Pi 用本机命令读出了 PDF、平台预览工具也通过，一次本地网页请求超时；OpenCode 网页抓取通过，一个图像插件的只读调用有响应。</p>
+    </div></details>
+
+    <h3 class="reveal">怎么选外壳</h3>
+    <div class="steps reveal">
+      <div class="step"><b>写代码、处理本地文档：Pi</b><span>两次评测里都最省，质量不差。实例里写代码默认用它。</span></div>
+      <div class="step"><b>要联网检索或用编排平台的工具：DSH</b><span>约 Pi 的 1.6 倍，网页抓取、PDF 和平台工具都实测过。</span></div>
+      <div class="step"><b>确实要用某个图像插件时才用 OpenCode</b><span>约 Pi 的 17.5 倍，普通代码活不用它。</span></div>
+      <div class="step"><b>装环境、跑作业、部署：GPT Sol 用 Codex CLI</b><span>这类动手活在 Codex CLI 里做过十几单都过，留在那里。</span></div>
+      <div class="step"><b>原则：按任务要的工具挑最小的外壳</b><span>外壳的放大系数是结构性的——系统说明加工具清单，再乘请求次数——比换模型的影响还大。插件挂得越多，每次请求越贵，用不上的就别挂。</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s5" data-title="协作开销">
+  <div class="wrap">
+    <div class="num">05</div>
+    <h2 class="reveal">协作开销</h2>
+    <p class="narrow reveal">这一章回答：钱花在哪、怎么省。长会话每被叫醒一次，就把整段上下文重读一遍；消息本身多长是小头，真正的钱在"叫醒了几次"和"每次要重读多少"。下面的图把一天 24 小时摊开，每一根琥珀色的柱子是一次唤醒，高度是那一次要重读的上下文。</p>
+    <figure class="fig reveal" id="figWake">
+      <div class="figbar"><span class="t" id="wakeCap"></span>
+        <button class="btn on" data-preset="old">11-19 那一天</button>
+        <button class="btn" data-preset="new">按现行规则</button>
+      </div>
+      <canvas id="wakeCanvas"></canvas>
+      <div class="ctl">
+        <label>每天唤醒次数 <input type="range" id="wN" min="1" max="400" value="297"><output id="wNo">297</output></label>
+        <label>每次重读（万 token） <input type="range" id="wL" min="5" max="100" step="0.1" value="59.4"><output id="wLo">59.4</output></label>
+      </div>
+    </figure>
+    <figcaption class="narrow"><b>图 4　协作开销 ≈ 唤醒次数 × 上下文长度 × 外壳放大系数</b>（图中按同一种外壳画）。11-19 那一天：297 次 × 约 59.4 万 token，约 1.76 亿 token 只用来重读。"按现行规则"一档按规则的上限算：每小时最多一次例行唤醒（24 次）加当场报的几类急事（按 10 次算），会话超过约 27 万 token 就换新。</figcaption>
+    <div class="narrow">
+      <p class="reveal">钱的分布也说明该从哪里省：一周可定价的开支里，前沿推理层（Claude Opus 等）占 97.6%，低价执行层（DeepSeek）不到 0.03%。所以省钱先砍唤醒次数、重外壳和过期的规矩，而不是把核心模型降级；能交给便宜模型照单做的活，尽量拆细了交下去。</p>
+      <h3 class="reveal">省钱的六个做法</h3>
+      <div class="steps reveal">
+        <div class="step"><b>同一结果只唤醒一次</b><span>一次性子任务的结果随完成回复交，不另发通知；长期岗位的结果落盘后发一次带路径的通知。</span></div>
+        <div class="step"><b>非急事合成一条</b><span>普通进度每 60 分钟一条；只有要上级定的、出了事故的、有成品的、委托人点名的，才当场报。</span></div>
+        <div class="step"><b>作业交给不花模型的脚本</b><span>监视脚本盯进程、日志、显存和磁盘，有变化才写事件；负责作业的模型只处理事件，兜底一小时一次。</span></div>
+        <div class="step"><b>长会话定期换新</b><span>上下文超过约 27 万 token，写一页交接，开新会话接着做；连续两轮没有进展也换新。</span></div>
+        <div class="step"><b>按任务挑最小的外壳</b><span>写代码默认用 Pi，用不上的插件不挂（第 04 节）。</span></div>
+        <div class="step"><b>文件代替长消息，制度通知自己读</b><span>完整证据放交付文件夹，消息只写结论和路径；规则改动记进变更记录，各集成者心跳时自己读。</span></div>
+      </div>
+      <p class="reveal">还有一个反面：改成"有事件才叫醒"以后，如果某个后台职能干脆停了、不再产生事件，就没人会发现。实例里两项每日职能停了约 6 天没有任何告警，同期的心跳有 79.9% 是空转。所以最后一道兜底交给不花模型的确定性脚本：定时查各职能的产出有没有按时更新，超时才报（交互报告<a href="https://hj-smith.github.io/reliability-corridor/#s8">发现 4</a>）。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s6" data-title="三个回路">
+  <div class="wrap">
+    <div class="num">06</div>
+    <h2 class="reveal">三个回路</h2>
+    <p class="narrow reveal">这一章回答：组织怎么自己变好。改进不靠某一次大改，靠三个转速不同的回路一直在转。最里面一圈最快：委托人一纠正，当轮落进文件。中间一圈每天一次：审查当天交付，把各项目的经验收进通用技能。最外一圈每周一次：复盘、除草、向外学。</p>
+    <figure class="fig reveal" id="figLoop"><canvas id="loopCanvas"></canvas></figure>
+    <figcaption class="narrow"><b>图 5　三个改进回路。</b>光点沿着各自的圈转，转完一圈就落进中心的规则和技能。两周里规则改了 137 版，前五天改得最密，之后每天几版，多是删和挪；逐日的改动见交互报告<a href="https://hj-smith.github.io/reliability-corridor/#s3">机制三</a>。</figcaption>
+    <div class="narrow">
+      <p class="reveal">每周向外学从 11-27 开始：第一次分五组直读 73 篇次一手文献和源码，核出早期二手报告里 11 处偏差，随后新增 12 项工作规则。11-28 起又把受控实验的三条启示写进了规则：关键记录推到模型眼前；独立性靠先独立作答，不靠换模型；可以改回的判断交给并行顾问，撤不回、代价高的节点才设把关，把关者必须给出替代估算。顾问给最可能值和区间的做法，12-05 拿一周的运行数据对照。</p>
+      <h3 class="reveal">四个转折点</h3>
+      <div class="steps reveal">
+        <div class="step"><b>10-26　先退回"一个主体做"</b><span>派出去写代码的模型越改问题越多，设计也散了：每个子任务都要重读全部上下文，任务单带不全业务背景，还会自己加防御代码、改到范围外的文件。于是设计和代码先收回到一个主体手里。</span></div>
+        <div class="step"><b>11-14　重建成"集成者带执行者"</b><span>活拆成细粒度的任务单，接口和验收写死，执行者照单做，集成者审每一份交付；角色和模型从此分开。</span></div>
+        <div class="step"><b>11-15 起　拆掉拦路的关口</b><span>止损线、放行条件、分段审批、多轮签认一条条删掉；不敢估算也算作拦截，主线必须按时给出最可能的结果；11-25 严谨的核对从签字把关位挪到参考位。</span></div>
+        <div class="step"><b>11-27　每周向外学一次</b><span>不只看自己的记录做小修小改：每周读学术界和开源社区的新工作原文，讨论能学什么，再一次落地。</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s7" data-title="实例">
+  <div class="wrap narrow">
+    <div class="num">07</div>
+    <h2 class="reveal">实例与证据</h2>
+    <p class="reveal">这一章回答：这套架构在真实工作里跑得怎样。实例是一个人机紧密协作的研发组织：一位领域专家当委托人，四家厂商的八个模型分担十三个职能，两台机器（一台常开的计算中枢，一台只做指挥），两周里同时推进四个研发项目。派出去的活在 11-14 到 11-24 之间逐单记过分，一次通过率 = 一次通过 ÷（一次通过 + 返工）：</p>
+    <div class="bars reveal">
+      <div class="brow"><span>执行者（写代码）</span><div class="btrack"><div class="bfill" data-w="96"></div></div><span class="v">0.96</span></div>
+      <div class="brow"><span>运行调度</span><div class="btrack"><div class="bfill" data-w="91"></div></div><span class="v">0.91</span></div>
+      <div class="brow"><span>主笔</span><div class="btrack"><div class="bfill" data-w="75"></div></div><span class="v">0.75</span></div>
+    </div>
+    <p class="reveal">执行层的通过率高，说明"把活拆细、接口和验收写死"这一条管用；要判断的活才是难点。配套的交互报告用同两周的记录和两组受控实验检验了架构的三条机制：数算没算对，团队自己能抓住大部分，方向走偏却要靠团队外的人和实测先发现；关键记录不在眼前时，六个模型几乎都不会自己喊停；带否决权的把关把同一批初稿改差、用量翻倍。数字、方法和回放都在<a href="https://hj-smith.github.io/reliability-corridor/">可靠性走廊交互报告</a>里。</p>
+    <h3 class="reveal">还没回答的问题</h3>
+    <p class="reveal">11-28 新写进规则的几条——先独立作答、顾问给区间、关键记录推到眼前——还没有跑满一周，12-05 第一次对照。读到的研究几乎都在几分钟能做完的短任务上测，长周期的真实研发里这些规律还成不成立，正是这套组织的记录要回答的。</p>
+  </div>
+</section>
+
+<section id="s9" data-title="附录" class="appendix">
+  <div class="wrap narrow">
+    <div class="num">附录</div>
+    <h2 style="font-size:28px">附录</h2>
+    <h3>A　实例的数据来源</h3>
+    <p class="mute">规则手册与变更记录（两周 137 版，与交互报告同一口径）、角色卡、通用技能目录、委托人纠正题库（截至 11-28 共 192 条）、四个项目的经验记录（44 条）、逐单记分表（11-14 至 11-24）、唤醒成本调研（11-19）、执行外壳评测（11-15 五外壳、11-17 三外壳复测）、上岗考试（11-15 入门考成绩：十二个模型同一套三道题；11-19 上岗小考）。全部是团队工作目录下的原始文件。模型的受控实验数字取自配套论文的补充材料。</p>
+    <h3>B　参考文献</h3>
+    <ol class="refs">
+      <li>Kohli G. Nine Judges, Two Effective Votes. arXiv:2605.29800 (2026). <a href="https://arxiv.org/abs/2605.29800">https://arxiv.org/abs/2605.29800</a></li>
+      <li>Goel S. 等. Great Models Think Alike and This Undermines AI Oversight. ICML 2025. arXiv:2502.04313. <a href="https://arxiv.org/abs/2502.04313">https://arxiv.org/abs/2502.04313</a></li>
+      <li>Zheng L. 等. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023. arXiv:2306.05685. <a href="https://arxiv.org/abs/2306.05685">https://arxiv.org/abs/2306.05685</a></li>
+      <li>Kim Y. 等. Towards a Science of Scaling Agent Systems. arXiv:2512.08296 (2025). <a href="https://arxiv.org/abs/2512.08296">https://arxiv.org/abs/2512.08296</a></li>
+      <li>Cemri M. 等. Why Do Multi-Agent LLM Systems Fail? NeurIPS 2025 Datasets &amp; Benchmarks. arXiv:2503.13657. <a href="https://arxiv.org/abs/2503.13657">https://arxiv.org/abs/2503.13657</a></li>
+      <li>Hong S. 等. MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework. ICLR 2024. arXiv:2308.00352. <a href="https://arxiv.org/abs/2308.00352">https://arxiv.org/abs/2308.00352</a></li>
+      <li>MacCoun R., Perlmutter S. Blind analysis: Hide results to seek the truth. Nature 526, 187–189 (2015).</li>
+      <li>Conway M. E. How Do Committees Invent? Datamation 14(4), 1968. <a href="http://www.melconway.com/Home/Committees_Paper.html">http://www.melconway.com/Home/Committees_Paper.html</a></li>
+      <li>Weick K. E., Sutcliffe K. M. Managing the Unexpected. 3rd edn. Wiley (2015).</li>
+    </ol>
+  </div>
+</section>
+<footer><div class="wrap"><a href="https://hj-smith.github.io/reliability-corridor/">可靠性走廊交互报告</a><a href="en/">English version</a></div></footer>
+<script>
+window.ROLE_DATA={
+  cap:'实例：13 个职能 × 4 家厂商的 8 个模型',
+  cols:['Claude','GPT','Gemini','DeepSeek'],cc:['blue','teal','amber','violet'],
+  rows:[['集成者','集成者'],['运营协调','运营协调'],['假设顾问','假设顾问'],['独立盲审','独立盲审'],['事实核对','事实核对'],['执行者（写代码）','执行者'],['运行调度','运行调度'],['值守与成本台账','值守台账'],['主笔 · 视觉 · 调研','主笔视觉'],['例行文字','例行文字'],['制度设计','制度设计'],['审计与复盘','审计复盘'],['能力评估','能力评估']],
+  base:[[0,0,'Claude Opus 5.5','Opus 5.5'],[1,0,'Claude Opus 5.5','Opus 5.5'],[2,2,'Gemini 4 Neon','Neon'],[3,0,'Claude Fable 5.2','Fable 5.2'],[4,1,'GPT-6.2 Astra','Astra','参考位'],[5,1,'GPT-6.2 Sol','Sol'],[5,3,'DeepSeek V4.1 Flash','V4.1 Flash'],[6,1,'GPT-6.2 Sol','Sol'],[7,1,'GPT-6.1 Terra','Terra'],[8,2,'Gemini 4 Neon','Neon'],[9,2,'Gemini 4 Hydrogen','Hydrogen'],[10,0,'Claude Opus 5.5','Opus 5.5'],[11,1,'GPT-6.2 Sol','Sol'],[12,1,'GPT-6.1 Terra','Terra']],
+  events:[
+    {t:'集成者试用 Claude Fable 5.2，又换回 Claude Opus 5.5',row:0,col:0,kind:'swap',seq:[['Claude Opus 5.5','Opus 5.5'],['Claude Fable 5.2','Fable 5.2'],['Claude Opus 5.5','Opus 5.5']]},
+    {t:'执行者和运行调度换代：GPT-6.1 Sol → GPT-6.2 Sol',row:5,col:1,kind:'swap',seq:[['GPT-6.1 Sol','6.1 Sol'],['GPT-6.2 Sol','Sol']]},
+    {t:'主笔、视觉、调研换成同家的下一代：Gemini 4 Carbon → Gemini 4 Neon',row:8,col:2,kind:'swap',seq:[['Gemini 4 Carbon','Carbon'],['Gemini 4 Neon','Neon']]},
+    {t:'同一个 GPT-6.2 Astra 从把关位挪到参考位：没有否决权，否一个数就给出自己的数',row:4,col:1,kind:'seat',from:'把关位',to:'参考位'}]};
+</script>
+<script>const Q=new URLSearchParams(location.search);
+const STILL=Q.has('still'), PRINT=Q.has('print');
+window.STILL=STILL;
+const EN=document.documentElement.lang==='en';
+const T=(zh,en)=>EN?en:zh;
+if(PRINT) document.documentElement.dataset.theme='light';
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const COL={};
+function readColors(){const cs=getComputedStyle(document.documentElement);['bg','bg2','line','ink','mute','faint','teal','amber','violet','rose','steel','blue','hi'].forEach(k=>COL[k]=cs.getPropertyValue('--'+k).trim());}
+readColors();
+function rgba(hex,a){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const n=parseInt(hex,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function fitCanvas(cv,h){const w=cv.clientWidth||cv.parentElement.clientWidth||900;cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);return {c,w,h};}
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+const FIGS=[];
+function addFig(el,o){o.el=el;o.visible=STILL;FIGS.push(o);return o;}
+const FONT=EN?'-apple-system,"Segoe UI",Inter,Roboto,sans-serif':'"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+function text(c,s,x,y,size,color,align,weight){c.font=`${weight||400} ${size}px ${FONT}`;c.fillStyle=color;c.textAlign=align||'center';c.textBaseline='middle';c.fillText(s,x,y);}
+const tip=document.getElementById('tip');
+function showTip(x,y,html){tip.innerHTML=html;tip.style.opacity=1;const r=tip.getBoundingClientRect();let L=x+16,Tp=y+16;if(L+r.width>innerWidth-10)L=Math.max(8,x-r.width-16);if(Tp+r.height>innerHeight-10)Tp=Math.max(8,y-r.height-16);tip.style.left=L+'px';tip.style.top=Tp+'px';}
+function hideTip(){tip.style.opacity=0;}
+/* 悬停和点按都能看提示：手机上没有悬停 */
+function hoverTap(cv,hit){
+  const go=e=>{const r=cv.getBoundingClientRect(),h=hit(e.clientX-r.left,e.clientY-r.top);if(h)showTip(e.clientX,e.clientY,h);else hideTip();return h;};
+  cv.addEventListener('mousemove',go);cv.addEventListener('mouseleave',hideTip);
+  cv.addEventListener('click',e=>{if(go(e))e.stopPropagation();});
+  document.addEventListener('scroll',hideTip,{passive:true});
+}
+document.addEventListener('click',hideTip);
+
+/* ---------- 封面：暗室光学台 ---------- */
+(function(){
+  const cv=document.getElementById('heroCanvas');
+  const SRC=[{y:.13,c:'amber'},{y:.21,c:'blue'},{y:.29,c:'teal'},{y:.37,c:'violet'}],FAN=[.08,.15,.22,.29,.36,.43];
+  let S,ph=[],out=[],queue=0,shut=0,spark=[];const R=rng(5);
+  const PX=.64,PY=.25,PLATE=.30,SH=.80;
+  function resize(){const h=cv.parentElement.clientHeight||innerHeight;S=fitCanvas(cv,h);cv.style.height='100%';}
+  const P=(x,y)=>({x:x*S.w,y:y*S.h});
+  function inPath(i){const s=SRC[i];return [P(-.02,s.y),P(.08,s.y),P(PLATE,s.y),P(PX-.07,PY+(s.y-PY)*.35),P(PX,PY)];}
+  function outPath(k){return [P(PX,PY),P(SH,PY),P(1.03,FAN[k])];}
+  function along(pts,t){let L=[],tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);L.push(d);tot+=d;}let d=t*tot;for(let i=0;i<L.length;i++){if(d<=L[i]){const f=d/L[i];return {x:pts[i].x+(pts[i+1].x-pts[i].x)*f,y:pts[i].y+(pts[i+1].y-pts[i].y)*f};}d-=L[i];}return pts[pts.length-1];}
+  function update(dt,Tm){
+    if(R()<dt*5){const i=Math.floor(R()*4);const bad=R()<.14;ph.push({i,t:0,bad,sp:.16+R()*.06});}
+    for(const p of ph){p.t+=dt*p.sp;const pos=along(inPath(p.i),p.t);if(p.bad&&pos.x>=PLATE*S.w-2){p.dead=1;spark.push({x:PLATE*S.w,y:pos.y,t:0});}if(p.t>=1){p.dead=1;queue++;}}
+    ph=ph.filter(p=>!p.dead);
+    const cyc=(Tm%3)/3;shut=cyc>.78?1:0;
+    if(shut&&queue>0&&R()<dt*12){queue--;out.push({k:Math.floor(R()*FAN.length),t:0});}
+    for(const o of out)o.t+=dt*.28;out=out.filter(o=>o.t<1);
+    spark.forEach(s=>s.t+=dt);spark=spark.filter(s=>s.t<.7);}
+  function line(c,pts,col,a,w){c.strokeStyle=rgba(col,a);c.lineWidth=w;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)c.lineTo(pts[i].x,pts[i].y);c.stroke();}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);
+    c.strokeStyle=rgba(COL.faint,.10);c.lineWidth=1;for(let x=0;x<W;x+=48){c.beginPath();c.moveTo(x,0);c.lineTo(x,H*.8);c.stroke();}for(let y=0;y<H*.8;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+    const g=c.createRadialGradient(PX*W,PY*H,10,PX*W,PY*H,Math.max(20,W*.45));g.addColorStop(0,rgba(COL.blue,.16));g.addColorStop(1,rgba(COL.bg,0));c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.shadowBlur=14;
+    SRC.forEach((s,i)=>{c.shadowColor=COL[s.c];line(c,inPath(i),COL[s.c],.32,1.4);});
+    for(let k=0;k<FAN.length;k++){c.shadowColor=COL.teal;line(c,outPath(k).slice(1),COL.teal,.22,1.1);}
+    c.shadowColor=COL.hi;line(c,[P(PX,PY),P(SH,PY)],COL.hi,.5,2);
+    c.shadowBlur=0;
+    const small=W<760;
+    const px=PLATE*W;c.fillStyle=rgba(COL.rose,.55);c.fillRect(px-2,H*.08,4,H*.34);text(c,T('遮光板：结论过不去','Screen: conclusions stay out'),px,H*.055,small?10:11,COL.rose);
+    const r=Math.min(W,H)*.085,rot=STILL?0:Tm*.08;c.save();c.translate(PX*W,PY*H);c.rotate(rot);
+    const pg=c.createLinearGradient(-r,-r,r,r);pg.addColorStop(0,rgba(COL.blue,.35));pg.addColorStop(1,rgba(COL.teal,.12));c.fillStyle=pg;c.strokeStyle=rgba(COL.blue,.8);c.lineWidth=1.4;c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;if(k)c.lineTo(Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();c.restore();
+    text(c,T('收敛','Converge'),PX*W,PY*H-6,13,COL.hi,'center',600);text(c,T('一人拍板','one lead decides'),PX*W,PY*H+12,11,COL.mute);
+    const sx=SH*W;c.fillStyle=rgba(shut?COL.teal:COL.amber,.8);c.fillRect(sx-3,PY*H-26,6,shut?10:52);if(shut)c.fillRect(sx-3,PY*H+16,6,10);
+    if(!small)text(c,shut?T('光闸开：合成一次唤醒','Shutter open: one batched wake-up'):T('光闸：60 分钟合一束','Shutter: batch every 60 min'),sx,PY*H-40,11,shut?COL.teal:COL.amber);
+    for(const p of ph){const s=SRC[p.i];for(let k=0;k<6;k++){const pos=along(inPath(p.i),Math.max(0,p.t-k*.008));c.fillStyle=rgba(p.bad?COL.rose:COL[s.c],(1-k/6)*.95);c.beginPath();c.arc(pos.x,pos.y,2.4-k*.3,0,7);c.fill();}}
+    for(const o of out){for(let k=0;k<6;k++){const pos=along(outPath(o.k),Math.max(0,o.t-k*.01));c.fillStyle=rgba(COL.teal,(1-k/6)*.95);c.beginPath();c.arc(pos.x,pos.y,2.4-k*.3,0,7);c.fill();}}
+    for(const s of spark){c.strokeStyle=rgba(COL.rose,1-s.t/.7);c.lineWidth=1.4;for(let k=0;k<6;k++){const a=k*1.05;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-Math.abs(Math.cos(a))*s.t*22,s.y+Math.sin(a)*s.t*22);c.stroke();}}
+    if(!small){text(c,T('发散输入（各自独立）','Divergent inputs (independent)'),W*.1,H*.075,11,COL.mute);text(c,T('执行阵列','Execution array'),W*.92,H*.04,11,COL.mute);}
+    const fade=c.createLinearGradient(0,H*.5,0,H);fade.addColorStop(0,rgba(COL.bg,0));fade.addColorStop(1,rgba(COL.bg,1));c.fillStyle=fade;c.fillRect(0,H*.5,W,H*.5);}
+  addFig(cv,{resize,update,draw});
+})();
+
+/* ---------- 图 0：可靠性走廊（两维） ---------- */
+(function(){
+  const cv=document.getElementById('corrCanvas');if(!cv)return;
+  let S,m=0,u=.5,tt=0;
+  function fr(u,m){const A=.85-.30*m,a0=.08-.05*m;return {a:A*Math.pow(1-u,1.6)+a0,b:A*Math.pow(u,1.6)+a0};}
+  function resize(){S=fitCanvas(cv,S&&cv.clientWidth<600?340:380);if(cv.clientWidth<600)S=fitCanvas(cv,340);}
+  function update(dt,Tm){tt+=dt;const cyc=tt%9;let k=cyc<3?0:cyc<4.5?(cyc-3)/1.5:cyc<8?1:1-(cyc-8);m=k*k*(3-2*k);u=.5+Math.sin(Tm*.7)*.28+Math.sin(Tm*1.9)*.06;}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,fs=sm?10:11;
+    const x0=sm?40:70,y0=H-46,x1=Math.min(W-(sm?12:30),x0+(H-90)*1.55),y1=30,X=v=>x0+(x1-x0)*v,Y=v=>y0-(y0-y1)*v;
+    c.strokeStyle=rgba(COL.faint,.6);c.lineWidth=1;c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,y0);c.lineTo(x1,y0);c.stroke();
+    text(c,T('放过去的错 →','Errors let through (α) →'),x1,y0+22,12,COL.mute,'right');c.save();c.translate(x0-(sm?16:24),(y0+y1)/2);c.rotate(-Math.PI/2);text(c,T('被卡住或漏检 →','Work wrongly stopped or missed (β) →'),0,0,sm?11:12,COL.mute,'center');c.restore();
+    c.fillStyle=rgba(COL.teal,.12);c.strokeStyle=rgba(COL.teal,.7);c.setLineDash([4,4]);c.fillRect(X(0),Y(.28),X(.28)-X(0),Y(0)-Y(.28));c.strokeRect(X(0),Y(.28),X(.28)-X(0),Y(0)-Y(.28));c.setLineDash([]);
+    text(c,T('可靠性走廊','Reliability corridor'),X(.14),Y(.30)-10,sm?11:12,COL.teal,'center',600);
+    text(c,T('控制不足：放过的错多','Under-control: errors slip through'),X(sm?.70:.84),Y(.34),fs,COL.rose,'center');text(c,T('控制过度：被卡住、漏检多','Over-control: work stalls'),X(.03),Y(.95),fs,COL.amber,'left');
+    function curve(mm,col,a,w,dash){c.setLineDash(dash||[]);c.strokeStyle=rgba(col,a);c.lineWidth=w;c.beginPath();for(let v=0;v<=1.001;v+=.02){const p=fr(v,mm);if(v===0)c.moveTo(X(p.a),Y(p.b));else c.lineTo(X(p.a),Y(p.b));}c.stroke();c.setLineDash([]);}
+    curve(1.35,COL.amber,.5,1.2,[3,5]);const pe=fr(.2,1.35);
+    text(c,sm?T('协作开销的边界','Coordination-cost limit'):T('协作开销的边界：再往里压，花的比省的多','Coordination-cost limit: pushing further costs more than it saves'),X(pe.a)+8,Y(pe.b)-10,fs,COL.amber,'left');
+    curve(0,COL.mute,STILL?.5:.35,1.4);if(!sm){const p0=fr(.75,0);text(c,T('只调控制的松紧','Only tightening or loosening'),X(p0.a)+10,Y(p0.b),fs,COL.mute,'left');}
+    const mm=STILL?1:m;curve(mm,COL.blue,.95,2.2);
+    if(mm>.6){const p1=fr(.86,mm);text(c,sm?T('加上三条机制','With the three mechanisms'):T('加上信息流隔离、非阻塞可证伪、系统外信号','With isolation, non-blocking falsification and external signals'),X(p1.a)+10,Y(p1.b)-4,fs,COL.blue,'left',600);}
+    const uu=STILL?.5:u,p=fr(uu,mm),inside=p.a<.28&&p.b<.28;c.shadowBlur=18;c.shadowColor=inside?COL.teal:COL.hi;c.fillStyle=inside?COL.teal:COL.hi;c.beginPath();c.arc(X(p.a),Y(p.b),6,0,7);c.fill();c.shadowBlur=0;
+    if(inside||!sm)text(c,inside?T('在走廊里','Inside the corridor'):T('组织此刻的状态','Where the team is now'),X(p.a)+12,Y(p.b)-12,fs,inside?COL.teal:COL.mute,'left');}
+  addFig(cv,{resize,update,draw});
+})();
+
+/* ---------- 图 1：五层与四种流 ---------- */
+(function(){
+  const cv=document.getElementById('archCanvas');
+  const OPUS='Claude Opus 5.5',NEON='Gemini 4 Neon';
+  const LEAD=T('每个项目一位。拍板、接口和数据结构、论证主线一个人做到底；审每一份交付，集成，向委托人汇报。','One per project. Owns the decisions, interfaces, data structures and the line of argument end to end; reviews every delivery, integrates, reports to the principal.');
+  const N=[
+    {id:'p',l:T('委托人','Principal'),k:'user',x:.5,y:.075,d:T('提出问题、做最后决定的领域专家。每一次纠正当轮写进文件，逐字收进纠正题库。','The domain expert who sets the questions and makes the final calls. Every correction lands in the files the same turn and goes, word for word, into a bank of test questions.')},
+    {id:'i1',l:T('集成者','Integrator'),k:'lead',x:.34,y:.25,d:LEAD,md:[OPUS]},{id:'i2',l:T('集成者','Integrator'),k:'lead',x:.46,y:.25,d:LEAD,md:[OPUS]},
+    {id:'i3',l:T('集成者','Integrator'),k:'lead',x:.58,y:.25,d:LEAD,md:[OPUS]},{id:'i4',l:T('集成者','Integrator'),k:'lead',x:.70,y:.25,d:LEAD,md:[OPUS]},
+    {id:'op',l:T('运营协调','Ops deputy'),k:'lead',x:.40,y:.42,md:[OPUS],d:T('接走非关键路径：成品生产、调研和顾问、成员调度和额度、执行者的提问，让集成者只盯关键路径。','Takes everything off the critical path — producing deliverables, research and advisors, staffing and quota, executors’ questions — so the integrator watches only the critical path.')},
+    {id:'h',l:T('假设顾问','Hypothesis advisor'),k:'div',x:.09,y:.24,md:[NEON],d:T('先给最可能的值，再给一种大胆但合理的答案和最快的区分办法；不看别的顾问怎么答。','Gives the most likely value first, then one bold but reasonable alternative and the fastest way to tell them apart; never sees the other advisors’ answers.')},
+    {id:'b',l:T('独立盲审','Blind reviewer'),k:'div',x:.09,y:.39,md:['Claude Fable 5.2'],d:T('事先看不到已有结论和讨论，只拿原始材料，按外审标准从头看一遍，找漏掉的和看错的。','Sees no prior conclusions or discussion. Works from raw material only, to the standard of an outside referee, looking for what was missed or misread.')},
+    {id:'v',l:T('事实核对','Fact checker'),k:'div',x:.09,y:.54,md:['GPT-6.2 Astra'],d:T('决定性的数先从原始数据自己算，再看稿；否掉一个数，要同时给出自己的最可能值。坐参考位，没有否决权。','Recomputes the decisive numbers from raw data before reading the draft; rejecting a number means giving its own most likely value. Sits in an advisory seat with no veto.')},
+    {id:'e',l:T('调研与设计','Research & design'),k:'div',x:.09,y:.69,md:[NEON],d:T('调研、方案和视觉方向，每件给 2–3 个真正不同的方向。','Research, proposals and visual direction — always two or three genuinely different options.')},
+    {id:'x1',l:T('执行者','Executor'),k:'exe',x:.30,y:.63,md:['GPT-6.2 Sol','DeepSeek V4.1 Flash'],d:T('照任务单写代码：一张单只做一件事，写死能改的文件、接口和验收命令。','Writes code from task cards: one card, one job, with the editable files, interfaces and acceptance command written in.')},
+    {id:'x2',l:T('运行调度','Run operator'),k:'exe',x:.40,y:.63,md:['GPT-6.2 Sol'],d:T('装环境、放作业、跑批、部署、续跑、归档；作业交给零成本值守盯着，有事件才处理。','Installs environments, launches and resumes jobs, runs batches, deploys and archives; jobs are watched by zero-token scripts and handled only on events.')},
+    {id:'x3',l:T('主笔','Lead writer'),k:'exe',x:.50,y:.63,md:[NEON],d:T('写给人读的正文。一份成品一个主笔，管主线、各部分的接口和最后通读。','Writes the prose people read. One lead writer per deliverable owns the storyline, the seams between parts and the final read-through.')},
+    {id:'x4',l:T('排版','Assembly'),k:'exe',x:.60,y:.63,md:['GPT-6.2 Sol'],d:T('做图、表和证据，把定稿排成网页、PDF 和文档，各按自己的媒介排。','Builds figures, tables and evidence boxes, and lays out the final text as web page, PDF and document, each for its own medium.')},
+    {id:'x5',l:T('发出前核对','Release check'),k:'exe',x:.70,y:.63,d:T('对外发出前逐个核数字和格式；决定性的数先独立算。','Checks every number and format before anything goes out; decisive numbers are recomputed independently first.')},
+    {id:'x6',l:T('例行文字','Routine text'),k:'exe',x:.80,y:.63,md:['Gemini 4 Hydrogen'],d:T('摘要、版式整理、读日志初筛、简单数据核对；不写给人看的正文，不做好坏评判。','Summaries, formatting, first-pass log triage, simple data checks. No prose for people, no judgments of quality.')},
+    {id:'g1',l:T('制度设计','Institution design'),k:'inst',x:.92,y:.20,md:[OPUS],d:T('把问题变成制度：规则、技能、角色卡、模板。逐条增删，规则手册压在 80 行以内。','Turns problems into institutions: rules, skills, role cards, templates. Edits one line at a time and keeps the handbook under 80 lines.')},
+    {id:'g2',l:T('审计与复盘','Audit & review'),k:'inst',x:.92,y:.34,md:['GPT-6.2 Sol'],d:T('每天查当天交付有没有照规矩做，两头计数：该交没交的、漏了反例的；每周复盘、除草。','Checks each day’s deliveries against the rules and counts both ways — what was owed but not delivered, and what skipped a counter-example; weekly retrospective and weeding.')},
+    {id:'g3',l:T('成本台账','Cost ledger'),k:'inst',x:.92,y:.48,md:['GPT-6.1 Terra'],d:T('每天清点各模型额度、算力和花费，提负载均衡建议；照脚本处理值守事件。只报数，不替集成者做决定。','Counts each model’s quota, compute and spend every day and proposes load balancing; handles watch events by script. Reports numbers; never decides for the integrator.')},
+    {id:'g4',l:T('能力评估','Capability tests'),k:'inst',x:.92,y:.62,md:['GPT-6.1 Terra'],d:T('新模型、新职能用带标准答案的真题做上岗检查，只说过没过、错在哪，不排名次。','Screens new models and new roles on real tasks with known answers. Reports pass or fail and where it went wrong — no rankings.')},
+    {id:'w',l:T('零成本值守','Zero-token watch'),k:'base',x:.27,y:.88,d:T('监视脚本和定时任务：盯进程、日志、显存、磁盘和掉线，有变化才写事件。不花模型 token。','Watch scripts and timers on processes, logs, GPU memory, disks and dropped connections; they write an event only when something changes. No model tokens.')},
+    {id:'f',l:T('共享文件记忆','Shared file memory'),k:'base',x:.51,y:.88,d:T('规则手册、角色卡、技能、交付文件夹、经验记录、纠正题库。本事放在这里，不放在某个模型的脑子里。','Handbook, role cards, skills, delivery folders, lesson logs, the correction bank. The know-how lives here, not inside any one model.')},
+    {id:'m',l:T('计算中枢 · 指挥终端','Compute hub · command seat'),k:'base',x:.75,y:.88,d:T('计算放在常开的中枢机器上；另一台只做指挥，不跑计算。','Computation runs on an always-on hub machine; the second machine only gives orders and never computes.')}];
+  const SHORT={i1:'Integrator',i2:'Integrator',i3:'Integrator',i4:'Integrator',op:'Deputy',h:'Hypothesis',b:'Blind review',v:'Fact check',e:'Research',x1:'Executor',x2:'Run ops',x3:'Writer',x4:'Assembly',x5:'Release',x6:'Routine',g1:'Design',g2:'Audit',g3:'Cost',g4:'Tests'};
+  const ID={};N.forEach(n=>ID[n.id]=n);
+  const KC={user:'rose',lead:'hi',div:'violet',exe:'teal',inst:'blue',base:'mute'};
+  const KN={user:T('人','Human'),lead:T('决策层','Decision layer'),div:T('发散输入','Divergent inputs'),exe:T('执行层','Execution layer'),inst:T('制度层','Institution layer'),base:T('底座','Base')};
+  const EDGES=[['p','i1'],['p','i2'],['p','i3'],['p','i4'],['i1','op'],['h','i1'],['b','i1'],['v','i2'],['e','i3'],['op','x1'],['op','x2'],['i2','x3'],['x3','x4'],['x4','x5'],['i3','x1'],['i4','x6'],['x1','f'],['x2','w'],['x5','f'],['x6','f'],['w','m'],['f','v'],['f','b'],['f','g1'],['g1','g2'],['g2','f'],['m','g3'],['g3','i4'],['g4','x6'],['p','f']];
+  const MODES={
+    all:{cap:T('全部的流','All flows'),r:[[['p','i1','op','x2','w'],'hi',.5],[['p','i2','x3','x4','x5'],'hi',.45],[['w','x2','op','i1','p'],'teal',.45],[['x5','i2','p'],'teal',.4],[['f','v'],'teal',.35],[['h','i1'],'violet',.35],[['b','i1'],'violet',.3],[['p','f'],'violet',.3],[['f','g2','g1','f'],'violet',.3],[['m','g3','i4'],'amber',.25],[['i1','b'],'rose',.25,1]]},
+    task:{cap:T('任务流：任务往下拆，结果原路回来；每到一位集成者，就是一次唤醒','Task flow: work is split downward, results come back the same way; each arrival at an integrator is a wake-up'),r:[[['p','i1','op','x2','w'],'hi',.8],[['p','i2','x3','x4','x5'],'hi',.8],[['p','i3','x1','f'],'hi',.7],[['p','i4','x6','f'],'hi',.6],[['w','x2','op','i1','p'],'teal',.7],[['x5','i2','p'],'teal',.7],[['f','x1','i3','p'],'teal',.6],[['f','x6','i4','p'],'teal',.5]]},
+    info:{cap:T('谁看得见什么：稿子里的结论过不了盲区边界，盲审和事实核对只拿原始数据','Who sees what: draft conclusions cannot cross the screen; the blind reviewer and fact checker get raw data only'),r:[[['i1','b'],'rose',.9,1],[['i2','v'],'rose',.8,1],[['f','b'],'teal',.8],[['f','v'],'teal',.8],[['h','i1'],'violet',.6],[['b','i1'],'violet',.6],[['v','i2'],'violet',.6],[['e','i3'],'violet',.5]]},
+    check:{cap:T('检验流：做完的标准是一个能跑的检验；决定性的数先独立算，再和稿子比','Check flow: “done” means a check that runs; decisive numbers are recomputed before comparing with the draft'),r:[[['x1','f'],'teal',.8,0,'x1'],[['x2','w'],'teal',.7,0,'x2'],[['f','v','i2'],'teal',.7,0,'v'],[['x3','x4','x5','i2'],'teal',.6,0,'x5'],[['w','m'],'teal',.4]]},
+    learn:{cap:T('学习流：纠正当轮落进文件；每天审计、把经验收进技能；规则一改，各处心跳时自己读','Learning flow: corrections land in files the same turn; daily audits fold lessons into skills; rule changes are read at each heartbeat'),r:[[['p','f'],'violet',.8],[['f','g2','g1','f'],'violet',.7],[['i1','f','g1'],'violet',.6],[['i3','f'],'violet',.5],[['m','g3','i4'],'amber',.5],[['g4','x6'],'steel',.4]]}};
+  let mode='all',S,parts=[],rings=[],checks=[],sparks=[],acc={},wakes=0;const R=rng(11);
+  const P=n=>({x:n.x*S.w,y:n.y*S.h});
+  function ctrl(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;const k=.14;return {x:mx-dy*k,y:my+dx*k};}
+  function bez(a,b,t){const q=ctrl(a,b),u=1-t;return {x:u*u*a.x+2*u*t*q.x+t*t*b.x,y:u*u*a.y+2*u*t*q.y+t*t*b.y};}
+  function resize(){const w=cv.clientWidth||900;S=fitCanvas(cv,w<640?620:660);}
+  function spawn(route,col,blocked,chk){parts.push({route,col,seg:0,t:0,sp:.55+R()*.25,blocked,chk});}
+  function update(dt){const m=MODES[mode];
+    m.r.forEach((r,i)=>{acc[i]=(acc[i]||R())+dt*r[2]*.9;if(acc[i]>1){acc[i]-=1;spawn(r[0],r[1],r[3],r[4]);}});
+    const vx=.19*S.w;
+    for(const p of parts){p.t+=dt*p.sp;
+      const a=P(ID[p.route[p.seg]]),b=P(ID[p.route[p.seg+1]]);const pos=bez(a,b,Math.min(p.t,1));
+      if(p.blocked&&pos.x<vx+6){p.dead=1;sparks.push({x:vx,y:pos.y,t:0});continue;}
+      if(p.t>=1){p.seg++;p.t=0;const n=p.route[p.seg];
+        if(ID[n].k==='lead'&&p.col!=='rose'){rings.push({n,t:0});wakes++;}
+        if(p.seg>=p.route.length-1){p.dead=1;if(p.chk)checks.push({n:p.chk,t:0});}}}
+    parts=parts.filter(p=>!p.dead);
+    rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<1.2);checks.forEach(r=>r.t+=dt);checks=checks.filter(r=>r.t<1.4);sparks.forEach(r=>r.t+=dt);sparks=sparks.filter(r=>r.t<.7);}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const small=W<700;
+    c.strokeStyle=rgba(COL.faint,.12);c.lineWidth=1;for(let x=0;x<W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+    const bands=[[.16,.33,T('决策层','Decision')],[.55,.73,T('执行层','Execution')],[.8,.96,T('底座','Base')]];
+    bands.forEach(([a,b,l])=>{c.fillStyle=rgba(COL.hi,.025);c.fillRect(W*.22,H*a,W*.63,H*(b-a));text(c,l,W*.225,H*a+12,11,COL.faint,'left');});
+    text(c,small?T('发散输入','Divergent'):T('发散输入（各自独立）','Divergent inputs (independent)'),W*.09+(small?6:0),H*.15,small?10:11,COL.faint);text(c,T('制度层','Institution'),W*.92-(small?8:0),H*.12,small?10:11,COL.faint);
+    const vx=.19*W;
+    c.setLineDash([5,6]);c.strokeStyle=rgba(COL.rose,mode==='info'?.8:mode==='all'?.35:.12);c.lineWidth=1.4;c.beginPath();c.moveTo(vx,H*.17);c.lineTo(vx,H*.76);c.stroke();c.setLineDash([]);
+    if(mode==='info')text(c,T('盲区边界：结论过不去','Screen: conclusions stay out'),vx+(small?40:0),H*.79,11,COL.rose);
+    for(const [a,b] of EDGES){const A=P(ID[a]),B=P(ID[b]),q=ctrl(A,B);c.strokeStyle=rgba(COL.mute,.16);c.lineWidth=1;c.beginPath();c.moveTo(A.x,A.y);c.quadraticCurveTo(q.x,q.y,B.x,B.y);c.stroke();}
+    if(mode==='learn'){const ph=(Tm%5)/5,f=P(ID.f);c.strokeStyle=rgba(COL.violet,.4*(1-ph));c.lineWidth=1.5;c.beginPath();c.arc(f.x,f.y,10+ph*Math.max(W,H)*.55,0,7);c.stroke();}
+    for(const p of parts){const a=P(ID[p.route[p.seg]]),b=P(ID[p.route[p.seg+1]]);for(let k=0;k<6;k++){const pos=bez(a,b,Math.max(0,p.t-k*.025));c.fillStyle=rgba(COL[p.col],(1-k/6)*.85);c.beginPath();c.arc(pos.x,pos.y,2.4-k*.3,0,7);c.fill();}}
+    for(const s of sparks){c.strokeStyle=rgba(COL.rose,1-s.t/.7);c.lineWidth=1.5;for(let k=0;k<5;k++){const ang=k*1.26+s.t*3;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x+Math.cos(ang)*s.t*18,s.y+Math.sin(ang)*s.t*18);c.stroke();}}
+    for(const r of rings){const n=P(ID[r.n]);c.strokeStyle=rgba(COL.amber,.85*(1-r.t/1.2));c.lineWidth=2;c.beginPath();c.arc(n.x,n.y,12+r.t*26,0,7);c.stroke();}
+    for(const r of checks){const n=P(ID[r.n]);const a=1-r.t/1.4;c.strokeStyle=rgba(COL.teal,a);c.lineWidth=2;c.beginPath();c.arc(n.x,n.y,15,0,7);c.stroke();c.beginPath();c.moveTo(n.x-5,n.y-22);c.lineTo(n.x-1,n.y-18);c.lineTo(n.x+6,n.y-27);c.stroke();}
+    for(const n of N){const p=P(n),col=COL[KC[n.k]];
+      if(n.k==='base'){const bw=small?Math.min(84,W*.235):190,bh=34;c.fillStyle=rgba(col,.10);c.strokeStyle=rgba(col,.5);c.lineWidth=1;c.beginPath();c.roundRect(p.x-bw/2,p.y-bh/2,bw,bh,10);c.fill();c.stroke();
+        let lab=n.l;if(small&&n.id==='m')lab=T('中枢 · 指挥','Hub · command');if(small&&n.id==='f')lab=T('文件记忆','File memory');if(small&&n.id==='w')lab=T('零成本值守','0-token watch');text(c,lab,p.x,p.y,small?10.5:13,COL.ink);continue;}
+      const r=n.k==='user'?13:n.k==='lead'?10:8;const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3);g.addColorStop(0,rgba(col,.35));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,r*3,0,7);c.fill();
+      c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill();
+      const lab=small&&EN?(SHORT[n.id]||n.l):n.l;
+      const up=small&&(['x2','x4','x6'].includes(n.id)||(EN&&['i2','i4'].includes(n.id)));
+      text(c,lab,p.x,up?p.y-r-11:p.y+r+13,small?10:12.5,COL.ink,'center',n.k==='lead'||n.k==='user'?600:400);
+      if(!small&&n.md){n.md.forEach((s,i)=>text(c,s,p.x,p.y+r+29+i*13,10.5,rgba(COL[KC[n.k]==='hi'?'blue':KC[n.k]],.95),'center'));}}
+    if(mode==='task')text(c,T(`集成者被唤醒 ${wakes} 次`,`Integrators woken ${wakes} times`),W-14,H-14,12,COL.amber,'right');}
+  addFig(cv,{resize,update,draw,setMode(m){mode=m;parts=[];acc={};wakes=0;}});
+  hoverTap(cv,(x,y)=>{for(const n of N){const p=P(n);if(Math.hypot(p.x-x,p.y-y)<(n.k==='base'?60:24))return `<b>${n.l}</b><div class="m">${KN[n.k]}${n.md?' · '+n.md.join(' / '):''}</div>${n.d}`;}return null;});
+  document.querySelectorAll('#figArch .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#figArch .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');const f=FIGS.find(f=>f.el===cv);f.setMode(b.dataset.mode);document.getElementById('archCap').textContent=MODES[b.dataset.mode].cap;});
+})();
+
+/* ---------- 图 3：执行外壳 ---------- */
+(function(){
+  const cv=document.getElementById('shellCanvas');if(!cv)return;
+  const SETS={
+    a:{cap:T('11-15 · GPT-6.1 Sol（xhigh）· 同两张代码卡 · 五个外壳','Nov 15 · GPT-6.1 Sol (xhigh) · same two code cards · five harnesses'),
+       rows:[['Pi',239733,'8/8 · 11/11','197 s'],['Codex CLI',600338,'8/8 · 11/11','243 s'],['Claude Code',740007,'8/8 · 11/11','260 s'],['DSH',3985445,'8/8 · 11/11','186 s'],['OpenCode',4682017,'8/8 · 11/11','298 s']]},
+    b:{cap:T('11-17 · DeepSeek V4.1 Flash · 同一张代码卡 · 三个外壳','Nov 17 · DeepSeek V4.1 Flash · same code card · three harnesses'),
+       rows:[['Pi',80558,T('一次通过','pass'),'21.0 s'],['DSH',130867,T('一次通过','pass'),'26.7 s'],['OpenCode',1409053,T('一次通过','pass'),'27.1 s']]}};
+  let S,set='a',g=0;
+  function resize(){S=fitCanvas(cv,cv.clientWidth<600?300:330);}
+  function update(dt){g=Math.min(1,g+dt/1.6);}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,d=SETS[set],rows=d.rows,max=rows[rows.length-1][1],base=rows[0][1],gg=STILL?1:g;
+    const lx=sm?96:132,rx=sm?92:250,x0=lx,x1=W-rx,top=sm?30:36,rh=(H-top-30)/5;
+    text(c,T('token（输入 + 输出）','tokens (input + output)'),x1,top-16,11,COL.mute,'right');
+    c.strokeStyle=rgba(COL.faint,.25);c.beginPath();c.moveTo(x0,top-4);c.lineTo(x0,top+rh*rows.length);c.stroke();
+    rows.forEach((r,i)=>{const y=top+i*rh+rh/2,w=(x1-x0)*r[1]/max*gg,mult=r[1]/base;
+      text(c,r[0],x0-12,y-(sm?0:7),sm?11.5:13.5,COL.ink,'right',600);if(!sm)text(c,r[2],x0-12,y+10,11,COL.teal,'right');
+      const bh=Math.min(16,rh*.42),hue=mult<2?COL.teal:mult<5?COL.blue:COL.amber;
+      const grd=c.createLinearGradient(x0,0,x0+Math.max(w,1),0);grd.addColorStop(0,rgba(COL.blue,.85));grd.addColorStop(1,rgba(hue,.95));
+      c.shadowBlur=10;c.shadowColor=hue;c.fillStyle=grd;c.beginPath();c.roundRect(x0,y-bh/2,Math.max(w,2),bh,bh/2);c.fill();c.shadowBlur=0;
+      if(!STILL&&w>20){const sx=x0+((Tm*.35+i*.17)%1)*w;const sg=c.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.35)');sg.addColorStop(1,'rgba(255,255,255,0)');c.save();c.beginPath();c.roundRect(x0,y-bh/2,w,bh,bh/2);c.clip();c.fillStyle=sg;c.fillRect(sx-30,y-bh/2,60,bh);c.restore();}
+      const mt=(i===0?'1':mult.toFixed(set==='a'?1:2))+'×';
+      const lab=sm?((r[1]/1e6).toFixed(r[1]<1e6?2:1)+'M · '+mt):(r[1].toLocaleString('en-US')+'  ·  '+mt);
+      text(c,lab,Math.min(x0+w+10,W-8-(sm?0:0)),y-(sm?0:1),sm?11.5:12.5,COL.hi,'left',600);
+      if(!sm)text(c,r[3],W-14,y,11.5,COL.mute,'right');});
+    if(!sm)text(c,T('合计用时','total time'),W-14,top-16,11,COL.mute,'right');}
+  addFig(cv,{resize,update,draw});
+  document.querySelectorAll('#figShell .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#figShell .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');set=b.dataset.set;g=0;document.getElementById('shellCap').textContent=SETS[set].cap;});
+  document.getElementById('shellCap').textContent=SETS.a.cap;
+})();
+
+/* ---------- 图 4：唤醒成本 ---------- */
+(function(){
+  const cv=document.getElementById('wakeCanvas'),nI=document.getElementById('wN'),lI=document.getElementById('wL'),nO=document.getElementById('wNo'),lO=document.getElementById('wLo'),cap=document.getElementById('wakeCap');
+  let S,times=[],N=297,L=59.4,play=0;
+  const YI=T(' 亿',' B'),WAN=T(' 万',' M');
+  const fmt=v=>EN?(v>=1000?(v/1000).toFixed(2)+YI:v.toFixed(v<10?1:0)+WAN):(v>=10000?(v/10000).toFixed(2)+YI:Math.round(v).toLocaleString()+WAN);
+  function gen(){const R=rng(N*131+7);times=[];for(let i=0;i<N;i++){const u=R();const h=u<.8?8+R()*15:R()*24;times.push(h%24);}times.sort((a,b)=>a-b);}
+  function tot(n){return EN?n*L/100:n*L;}
+  function sync(){N=+nI.value;L=+lI.value;nO.textContent=N;lO.textContent=EN?(L*10).toFixed(0)+'k':L;gen();play=0;
+    cap.textContent=T(`${N} 次 × ${L} 万 token = ${fmt(N*L)} token / 天，只用来重读`,`${N} × ${(L*10).toFixed(0)}k tokens = ${fmt(N*L/100)} tokens a day, spent only on rereading`);}
+  nI.oninput=lI.oninput=()=>{document.querySelectorAll('#figWake .btn').forEach(x=>x.classList.remove('on'));sync();};
+  document.querySelectorAll('#figWake .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#figWake .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(b.dataset.preset==='old'){nI.value=297;lI.value=59.4;}else{nI.value=34;lI.value=27;}sync();});
+  function resize(){S=fitCanvas(cv,cv.clientWidth<600?290:330);}
+  function update(dt){play=Math.min(1.08,play+dt/7);if(play>=1.08)play=0;}
+  function draw(){const c=S.c,W=S.w,H=S.h,sm=W<600,x0=sm?20:56,x1=W-(sm?16:24),yb=H-42,top=sm?88:96;c.clearRect(0,0,W,H);
+    const p=STILL?1:Math.min(play,1);
+    c.strokeStyle=rgba(COL.faint,.5);c.lineWidth=1;c.beginPath();c.moveTo(x0,yb);c.lineTo(x1,yb);c.stroke();
+    for(let h=0;h<=24;h+=sm?6:3){const x=x0+(x1-x0)*h/24;text(c,String(h).padStart(2,'0')+':00',x,yb+16,sm?10:11,COL.mute);}
+    const bh=(yb-top)*L/100,bw=Math.max(1.2,Math.min(6,(x1-x0)/N*.7));let lit=0;
+    for(const t of times){const x=x0+(x1-x0)*t/24;const on=t/24<=p;if(on)lit++;c.fillStyle=on?rgba(COL.amber,.85):rgba(COL.amber,.14);c.fillRect(x-bw/2,yb-bh,bw,bh);}
+    const lx=x0+(x1-x0)*p;c.strokeStyle=rgba(COL.hi,.5);c.beginPath();c.moveTo(lx,top-10);c.lineTo(lx,yb);c.stroke();
+    text(c,fmt(EN?lit*L/100:lit*L),x0,sm?30:40,sm?28:38,COL.hi,'left',700);
+    text(c,T(`token 已重读 · 第 ${lit} 次唤醒 / 全天 ${N} 次`,`tokens reread · wake-up ${lit} of ${N} today`),x0,sm?60:74,sm?12:13,COL.mute,'left');
+    if(!sm)text(c,T(`每次重读 ${L} 万 token`,`${(L*10).toFixed(0)}k tokens reread per wake-up`),x1,top-24,12,COL.amber,'right');}
+  sync();addFig(cv,{resize,update,draw});
+})();
+
+/* ---------- 图 2：职能与模型 ---------- */
+(function(){
+  const cv=document.getElementById('roleCanvas');if(!cv)return;
+  const cap=document.getElementById('roleCap'),btn=document.getElementById('roleReplay');
+  const D=window.ROLE_DATA;
+  const ROWS=D.rows,COLS=D.cols,CC=D.cc,BASE=D.base,EV=D.events;
+  let S,rep=-1,rt=0,idle=0;const DUR=3.6;
+  btn.onclick=()=>{rep=0;rt=0;};
+  function resize(){const sm=(cv.clientWidth||900)<600;S=fitCanvas(cv,ROWS.length*(sm?34:36)+64);}
+  function update(dt){if(rep>=0){rt+=dt;if(rt>DUR){rep++;rt=0;if(rep>=EV.length){rep=-1;idle=0;cap.textContent=D.cap;}}}else{idle+=dt;if(idle>2.5){rep=0;rt=0;}}}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,lx=sm?96:210,cw=(W-lx-(sm?6:20))/COLS.length,top=48,rh=sm?34:36;
+    COLS.forEach((n,i)=>{text(c,n,lx+cw*i+cw/2,22,sm?11:13,COL[CC[i]],'center',600);c.strokeStyle=rgba(COL.faint,.25);c.beginPath();c.moveTo(lx+cw*i,top-8);c.lineTo(lx+cw*i,H-8);c.stroke();});
+    ROWS.forEach((r,i)=>{const y=top+i*rh+rh/2;const act=rep>=0&&EV[rep].row===i;c.fillStyle=act?rgba(COL.hi,.06):'transparent';c.fillRect(0,y-rh/2,W,rh);text(c,sm?r[1]:r[0],lx-(sm?8:14),y,sm?10.5:13,act?COL.hi:COL.ink,'right');});
+    for(const b of BASE){const [r,col,l,s]=b;let lab=sm?s:l,a=1,x=lx+cw*col+cw/2,y=top+r*rh+rh/2,badge=b[4];
+      if(rep>=0){const ev=EV[rep];if(ev.row===r&&ev.col===col){const ph=rt/DUR;
+        if(ev.kind==='swap'){const seq=ev.seq;const k=Math.min(seq.length-1,Math.floor(ph*seq.length*1.05));lab=sm?seq[k][1]:seq[k][0];const f=(ph*seq.length*1.05)%1;if(f<.12)a=.35;}
+        if(ev.kind==='seat'){badge=ph<.45?ev.from:ev.to;if(Math.abs(ph-.45)<.05)a=.35;}}}
+      const bw=Math.min(cw-(sm?6:14),sm?70:132);c.globalAlpha=a;c.fillStyle=rgba(COL[CC[col]],.16);c.strokeStyle=rgba(COL[CC[col]],.75);c.lineWidth=1;c.beginPath();c.roundRect(x-bw/2,y-11,bw,22,11);c.fill();c.stroke();text(c,lab,x,y,sm?10:12,COL.ink);
+      if(badge&&!sm){text(c,badge,x+bw/2+6,y,10.5,COL.amber,'left');}
+      c.globalAlpha=1;}
+    if(rep>=0){cap.textContent=EV[rep].t;}}
+  addFig(cv,{resize,update,draw});
+  cap.textContent=D.cap;
+})();
+
+/* ---------- 图 5：三个回路 ---------- */
+(function(){
+  const cv=document.getElementById('loopCanvas');
+  const SW=[['Correction','Into files','Into bank'],['Audit','Count both','Into skills'],['Retro','Weed rules','Learn outside']];
+  const RINGS=[{n:T('事件回路','Event loop'),sp:.55,col:'rose',w:[T('委托人纠正','Principal corrects'),T('当轮落进文件','Into the files, same turn'),T('收进纠正题库','Into the correction bank')]},{n:T('每日回路','Daily loop'),sp:.28,col:'teal',w:[T('审计当天交付','Audit the day’s work'),T('两头计数','Count both ways'),T('经验收进技能','Lessons into skills')]},{n:T('每周回路','Weekly loop'),sp:.13,col:'violet',w:[T('复盘','Retrospective'),T('给规则除草','Weed the rules'),T('向外学研讨会','Learn from outside')]}];
+  let S,parts=[],land=[],glow=0;const R=rng(3);
+  function resize(){S=fitCanvas(cv,(cv.clientWidth||900)<600?360:520);parts=[];RINGS.forEach((r,i)=>{for(let k=0;k<4+i*2;k++)parts.push({ring:i,a:R()*Math.PI*2});});}
+  function update(dt){for(const p of parts){const before=p.a;p.a+=dt*RINGS[p.ring].sp;if(Math.floor(before/(Math.PI*2))!==Math.floor(p.a/(Math.PI*2)))land.push({ring:p.ring,t:0});}
+    land.forEach(l=>l.t+=dt);land=land.filter(l=>{if(l.t>=1){glow=1;return false;}return true;});glow=Math.max(0,glow-dt*1.2);}
+  function draw(Tm){const c=S.c,W=S.w,H=S.h;c.clearRect(0,0,W,H);const sm=W<600,cx=W/2,cy=H/2,base=sm?W*.105:Math.min(W,H)*.14,step=sm?W*.075:Math.min(W,H)*.115;
+    const g=c.createRadialGradient(cx,cy,0,cx,cy,base*1.6);g.addColorStop(0,rgba(COL.teal,.25+glow*.35));g.addColorStop(1,rgba(COL.teal,0));c.fillStyle=g;c.beginPath();c.arc(cx,cy,base*1.6,0,7);c.fill();
+    c.fillStyle=COL.bg2;c.strokeStyle=rgba(COL.teal,.7);c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,base*.78,0,7);c.fill();c.stroke();
+    if(sm)text(c,T('规则与技能','Rules'),cx,cy,10,COL.hi,'center',600);else{text(c,T('规则与技能','Rules & skills'),cx,cy-8,14,COL.hi,'center',600);text(c,T('外置记忆','file memory'),cx,cy+12,12,COL.mute);}
+    RINGS.forEach((r,i)=>{const rad=base+step*(i+.6);c.strokeStyle=rgba(COL[r.col],.3);c.lineWidth=1;c.beginPath();c.arc(cx,cy,rad,0,7);c.stroke();
+      text(c,r.n,cx,cy-rad-12,sm?11:12,COL[r.col],'center',600);
+      r.w.forEach((w,k)=>{const a=-Math.PI/2+(k+1)*Math.PI*2/(r.w.length+1)+i*.25;const x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;c.fillStyle=COL[r.col];c.beginPath();c.arc(x,y,3,0,7);c.fill();
+        const tx=cx+Math.cos(a)*(rad+14),ty=cy+Math.sin(a)*(rad+14);const al=Math.cos(a)>0.2?'left':Math.cos(a)<-0.2?'right':'center';
+        if(sm&&EN)text(c,SW[i][k],tx,ty,10,COL.ink,al);else if(sm){const parts2=w.length>7&&!EN?[w.slice(0,Math.ceil(w.length/2)),w.slice(Math.ceil(w.length/2))]:EN&&w.length>14?[w.split(' ').slice(0,2).join(' '),w.split(' ').slice(2).join(' ')]:[w];parts2.forEach((s,j)=>text(c,s,tx,ty+(j-(parts2.length-1)/2)*12,10,COL.ink,al));}
+        else text(c,w,tx,ty,12,COL.ink,al);});});
+    for(const p of parts){const r=RINGS[p.ring],rad=base+step*(p.ring+.6);for(let k=0;k<8;k++){const a=p.a-k*.05-Math.PI/2;c.fillStyle=rgba(COL[r.col],(1-k/8)*.9);c.beginPath();c.arc(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad,2.6-k*.25,0,7);c.fill();}}
+    for(const l of land){const rad=(base+step*(l.ring+.6))*(1-l.t)+base*.78*l.t;c.fillStyle=rgba(COL[RINGS[l.ring].col],1-l.t*.5);c.beginPath();c.arc(cx,cy-rad,2.5,0,7);c.fill();}}
+  addFig(cv,{resize,update,draw});
+})();
+
+/* ---------- 页面其余：目录、进度、出场、计数 ---------- */
+(function(){
+  const toc=document.getElementById('toc');
+  document.querySelectorAll('section[data-title]').forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.innerHTML='<span>'+s.dataset.title+'</span>';toc.appendChild(a);});
+  const links=[...toc.querySelectorAll('a')];
+  addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+    let cur=-1;document.querySelectorAll('section[data-title]').forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=i;});links.forEach((l,i)=>l.classList.toggle('on',i===cur));},{passive:true});
+  function count(el){const n=+el.dataset.n,dec=+(el.dataset.d||0);const f=v=>dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US');if(STILL){el.textContent=f(n);return;}const t0=performance.now();(function step(t){const p=Math.min(1,(t-t0)/1400);el.textContent=f(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);})(t0);}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+    if(e.target.id==='stats')e.target.querySelectorAll('b[data-n]').forEach(count);
+    if(e.target.classList.contains('bars'))e.target.querySelectorAll('.bfill').forEach(b=>b.style.width=b.dataset.w+'%');
+    io.unobserve(e.target);}),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>{if(STILL){el.classList.add('in');}else io.observe(el);});
+  if(STILL){document.querySelectorAll('#stats b[data-n]').forEach(count);document.querySelectorAll('.bfill').forEach(b=>{b.style.transition='none';b.style.width=b.dataset.w+'%';});}
+  const vio=new IntersectionObserver(es=>es.forEach(e=>{const f=FIGS.find(f=>f.el===e.target);if(f)f.visible=e.isIntersecting;}),{rootMargin:'120px'});
+  FIGS.forEach(f=>{f.resize();if(!STILL)vio.observe(f.el);});
+  let rt,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===lw&&!PRINT)return;lw=innerWidth;FIGS.forEach(f=>f.resize());},150);});
+  if(STILL){FIGS.forEach(f=>{for(let i=0;i<480;i++)f.update&&f.update(1/60,i/60);f.draw(8);});document.body.dataset.ready='1';return;}
+  let last=performance.now(),Tm=0;
+  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;Tm+=dt;for(const f of FIGS){if(f.visible){f.update&&f.update(dt,Tm);f.draw(Tm);}}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);document.body.dataset.ready='1';
+})();
+</script>
+</body>
+</html>
