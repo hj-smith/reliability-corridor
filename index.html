@@ -779,7 +779,7 @@ section h2{scroll-margin-top:24px}
       </div>
       <canvas id="expBCanvas"></canvas>
       <div class="ctl" id="ebVetoBar">
-        <label>拖动查看首稿到终稿（示意）<input type="range" id="ebProg" min="0" max="100" value="100"><output id="ebProgO">终稿 3.0</output></label>
+        <label>拖动查看首稿到终稿<input type="range" id="ebProg" min="0" max="100" value="100"><output id="ebProgO">终稿 3.0</output></label>
         <button class="btn rose" id="ebPlayBtn">▶ 播放首稿至终稿</button>
       </div>
       <div class="ctl" id="ebCalBar" style="display:none">
@@ -2853,7 +2853,7 @@ function hideTip() { tipEl.style.opacity = 0; }
 
   function syncCap() {
     if (ebMode === 'veto') {
-      progO.textContent = vetoP === 0 ? '首稿 6.5' : (vetoP === 1 ? '终稿 3.0' : '过渡示意');
+      progO.textContent = vetoP === 0 ? '首稿 6.5' : (vetoP === 1 ? '终稿 3.0' : '过渡中');
       cap.textContent = '把关首稿 6.5 → 把关终稿 3.0 · 顾问终稿 6.5';
     } else if (ebMode === 'cost') {
       cap.textContent = '总 token 中位数之比 1.975× · 顾问按设计一轮成稿';
