@@ -244,10 +244,10 @@ footer a{color:var(--mute);margin-right:16px}
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="kicker">开源机器学习原子间势基准评测 · v1.1</div>
+        <div class="kicker">开源机器学习原子间势基准评测 · v1.1.1</div>
         <h1>开源机器学习势在<em>酸催化芳胺–芳醛缩合</em>上的评测</h1>
         <p class="sub">以训练水平 ωB97M-V/def2-TZVPD 为参考，三个 OMol25 基础模型在 30 个闭壳层反应上的平均绝对误差为 0.104–0.244 kcal/mol，其余七个模型为 1.11–3.77 kcal/mol；在含酸过渡态帧上，偏差拆分为两模型共有的缔合少结合与符号相反的鞍点本征部分，而改用缺弥散函数的 def2-TZVP 会引入最多约 1 kcal/mol 的参考偏移并翻转评测结论。</p>
-        <p class="meta">v1.1 · 2026-11-29 · 10 个开源模型 · 30 个公开配平反应 · 5 个含酸过渡态帧 · 参考水平 ωB97M-V/def2-TZVPD</p>
+        <p class="meta">v1.1.1 · 2026-11-29 · 10 个开源模型 · 30 个公开配平反应 · 5 个含酸过渡态帧 · 参考水平 ωB97M-V/def2-TZVPD</p>
       </div>
 
       <div class="bench">
@@ -298,7 +298,7 @@ footer a{color:var(--mute);margin-right:16px}
 <section id="s1" data-title="闭壳层反应能">
   <div class="wrap narrow">
     <div class="num">01 · 闭壳层反应能</div>
-    <h2 class="reveal">十个开源模型在 30 个闭壳层反应上的精度对比</h2>
+    <h2 class="reveal">闭壳层反应能对比</h2>
     <p class="lead reveal">本评测以对甲苯磺酸催化 N-苯基-1-萘胺与 1-萘甲醛缩合为模型体系。该体系分子规模在 50–100 原子之间，一个 50 原子物种的 ωB97M-V/def2-TZVP 单点在 A100 GPU 上耗时 42 s，而开源机器学习原子间势（MLIP）在 4 线程 CPU 上的单点耗时约为 1 s。为了定量评估各模型在含强酸、离子对与多位点有机缩合化学上的精度边界，我们在同一套 DFT 几何上评测了十个开源模型。</p>
     <p class="reveal">测试集包含 30 个公开配平反应（覆盖酸缔合、甲醇加成、成酯、成桥、闭环及离子对等），以气相 ωB97M-V/def2-TZVPD 电子能差为参考，误差统一定义为“模型 − DFT”（单位 kcal/mol）。结果表明，基于 OMol25 训练的三个通用基础模型（UMA-s-1.2、DPA4-Plus、OrbMol）平均绝对误差（MAE）在 0.104–0.244 kcal/mol 之间，其余七个模型的 MAE 在 1.114–3.775 kcal/mol 之间，是前者的约 4.6–36 倍。</p>
     <details class="detail-box reveal">
@@ -362,7 +362,7 @@ footer a{color:var(--mute);margin-right:16px}
 <section id="s2" data-title="过渡态误差拆分">
   <div class="wrap narrow">
     <div class="num">02 · 过渡态误差的拆分</div>
-    <h2 class="reveal">自由优化几何的位点偏差与过渡态误差拆分</h2>
+    <h2 class="reveal">位点偏差与过渡态拆分</h2>
     <p class="lead reveal">固定 DFT 几何上的单点精度不能直接外推至模型自主构象搜索与过渡态优化场景。本节分别定量评估两类实际应用情形：一是芳胺四个竞争位点甲醇加成的自由几何优化校验，二是芳胺萘环 4 位反应链上 5 个含酸过渡态帧的误差拆分与基组敏感性。</p>
     <p class="reveal">在四个竞争位点的甲醇加成反应上，固定 DFT 几何时 UMA-s-1.2 的误差均小于 0.09 kcal/mol（其中芳胺氮位为 +0.004 kcal/mol）。交由 UMA-s-1.2 对各物种搜索 10 个构象并自行优化至受力小于 0.05 eV/Å（共 60 个收敛构象）后，三个碳位点的误差保持在 0.364–1.118 kcal/mol（均值 0.767 kcal/mol），芳胺氮位偏差则增至 +5.304 kcal/mol，从热力学第三掉到最末（从萘环 2 位 &lt; 苯环对位 &lt; 氮位 &lt; 萘环 4 位变成萘环 2 位 &lt; 苯环对位 &lt; 萘环 4 位 &lt; 氮位）。这 +5.30 是 UMA 自找构象、自优化几何后的端到端偏差，含构象差异。</p>
   </div>
@@ -380,7 +380,7 @@ footer a{color:var(--mute);margin-right:16px}
   </div>
 
   <div class="wrap narrow" style="margin-top:48px">
-    <h3 class="reveal">参考基组效应与过渡态误差的两项拆分</h3>
+    <h3 class="reveal">基组效应与误差拆分</h3>
     <p class="reveal">对芳胺萘环 4 位反应链上的 5 个含酸过渡态帧（UMA 势面过渡态几何，能量均相对孤立单体计算），将参考水平由缺弥散函数的 def2-TZVP 换回与 OMol25 训练集一致的 def2-TZVPD，两基组之差（TZVP − TZVPD）在三分子簇上为 −0.086 与 −0.410 kcal/mol，在四分子簇上增至 −0.734 至 −1.005 kcal/mol（五帧均值 −0.604 kcal/mol）。由此，UMA 五帧均值从 def2-TZVP 下的 +1.520 降至 def2-TZVPD 下的 +0.917 kcal/mol，DPA4 五帧均值从 +0.649 降至 +0.045 kcal/mol，评测结论因参考基组而发生翻转。</p>
     <p class="reveal">在 def2-TZVPD 参考下，可将过渡态帧总偏差按公式 <code>ε帧 = ε缔合 + ε本征</code> 拆分为两项，其中缔合基线近似为同组成 DFT 极小点误差之和：<code>ε缔合 ≈ ε入口复合物 + (n酸 − 1) ε酸二聚</code>。在极小点上，两模型共有含酸复合物的缔合少结合：三分子入口复合物为 UMA +0.123、DPA4 +0.233 kcal/mol；对甲苯磺酸二聚体为 UMA +0.269、DPA4 +0.313 kcal/mol。对两对“单酸帧 → 双酸帧”比较可见，C–C 成键这一对的误差增量（UMA +0.27、DPA4 +0.30）与酸二聚少结合几乎相等；复芳构化脱质子这一对，DPA4 增量（+0.38）仍接近酸二聚，UMA 增量（+0.82）多出的约 0.5 kcal/mol 落在鞍点本征部分。</p>
     <p class="reveal">芳胺接力脱质子帧多含一个芳胺而非多一个酸，无同组成极小点基线，不参与拆分。对组成匹配的其余 4 帧扣除缔合基线后，鞍点本征部分在两个模型上符号相反：UMA 依次为 +0.783、+0.319、+0.781、+0.873 kcal/mol，DPA4 依次为 −0.402、−0.279、−0.411、−0.209 kcal/mol。对这四帧取平均，UMA 总偏差 +0.946 kcal/mol 由基线 +0.257 与剩余本征 +0.689 kcal/mol 组成（同号叠加），DPA4 总偏差 +0.064 kcal/mol 由基线 +0.389 与剩余本征 −0.325 kcal/mol 组成（正负抵消；五帧未拆分均值为 +0.917 与 +0.045 kcal/mol，二者口径独立、不混算）。这意味着若从反应物复合物起算复合物内能垒，DPA4 实际平均低估约 0.33 kcal/mol。</p>
@@ -417,7 +417,7 @@ footer a{color:var(--mute);margin-right:16px}
 <section id="s3" data-title="分歧与不确定度">
   <div class="wrap narrow">
     <div class="num">03 · 模型分歧与不确定度</div>
-    <h2 class="reveal">双模型分歧与系综方差的误差探测边界</h2>
+    <h2 class="reveal">分歧与方差探测边界</h2>
     <p class="lead reveal">将 UMA-s-1.2 与 DPA4-Plus 的能量差定义为双模型分歧，由定义直接得到恒等关系：<code>E(UMA) − E(DPA4) ≡ ε(UMA) − ε(DPA4)</code>。该恒等式表明，双模型分歧仅能反映两个模型不共享的那部分误差，而对两者共享的系统偏差完全不可见。</p>
     <p class="reveal">在五个过渡态帧上，双模型分歧依次为 1.075、0.488、0.828、1.038 和 0.928 kcal/mol。在 def2-TZVPD 参考下，由于 DPA4 总偏差接近零，分歧大致跟踪 UMA 误差（二者相差不超过 0.34 kcal/mol），但仍漏掉了共有的缔合少结合——双酸簇复芳构化脱质子帧的分歧为 0.928 kcal/mol（低于 1.0 阈值），而 UMA 实际偏差已达 +1.265 kcal/mol。若将目标参考换为 def2-TZVP，共有基组偏移再叠加 0.09–1.01 kcal/mol，同一批帧的分歧数值保持不变，漏检问题进一步放大。</p>
     <p class="reveal">同构系综标准差亦存在同类局限，且表现为两个层次。在 AIMNet2-rxn 适用的 10 个不含硫反应上，第一层是四成员共有的整体偏移（平均带符号偏差 +2.836 kcal/mol，10 条中有 9 条偏高），系综标准差 σ 度量成员间离散度，无法探测整体偏移，导致 10/10 超过 1σ、9/10 超过 2σ，<code>|ε|/σ</code> 中位数为 2.67（范围 1.04–10.66）。第二层是扣除 +2.84 kcal/mol 整体偏移后，<code>|ε − MSD|/σ</code> 的中位数仍为 2.0（范围 0.4–6.2）。尽管 σ 与 <code>|ε|</code> 存在明显相关性（Pearson r = 0.783，Spearman ρ = 0.552），可用于相对排序，但不能直接作为绝对误差幅度估计。</p>
@@ -456,7 +456,7 @@ footer a{color:var(--mute);margin-right:16px}
 <section id="s4" data-title="速度与许可">
   <div class="wrap narrow">
     <div class="num">04 · 速度、许可与使用规则</div>
-    <h2 class="reveal">计算开销、权重许可与混合计算工作流</h2>
+    <h2 class="reveal">算力开销、许可与工作流</h2>
     <p class="lead reveal">在 4 线程 CPU 上，UMA-s-1.2（0.99 s/物种）、DPA4-Plus（1.13 s/物种）与 OrbMol（0.52 s/物种）的单点计算均在 1 s 量级，较 50 原子 DFT 单点（A100 上 42 s）快一至两个数量级；在 RTX 3070 Ti 上，UMA 完成一次完整 Hessian（576 次力评估，不含加载）耗时 46.1 s，在 RTX 3090 上单进程分配显存上限为 3 GiB。冷启动加载时间同样显著：UMA 在基准脚本中为 11.1 s（受限环境下记录超过 60 s），AIMNet2-rxn 四成员高达 430.5 s，实际部署应采用常驻进程批量复用已加载模型。</p>
     <p class="reveal">代码许可与预训练权重许可须分别核查。逐一核对十个模型的官方许可原件后可见，精度与可商用性在 OMol25 系列上并不同步：在含酸过渡态相对孤立单体偏差最小的 DPA4-Plus，权重采用 CC BY-NC 4.0（仅限非商业）；MACE-POLAR-1 与 MACE-OFF23 权重均为 Academic Software License（仅限学术非商业）；Egret-1 与 AIMNet2 系列代码和权重均为 MIT（可商用），但闭壳层 MAE 达 1.25–3.77 kcal/mol。同时满足亚千卡精度与商业部署条件的模型为 UMA-s-1.2（FAIR Chemistry License v1，允许商用与非商用，须遵守可接受使用政策 AUP，发表须致谢 §1.b.ii）以及 OrbMol（代码与权重均为 Apache-2.0）。</p>
   </div>
@@ -497,7 +497,7 @@ footer a{color:var(--mute);margin-right:16px}
       </table>
     </div>
 
-    <h3 class="reveal">常见评测与工作流误区核对表</h3>
+    <h3 class="reveal">工作流核对表</h3>
     <div class="tr-wrap reveal">
       <div class="tr-bar">
         <span>MLIP 选型与 DFT 触发核对清单 · 点击行可标记已核查项</span>
@@ -524,7 +524,7 @@ footer a{color:var(--mute);margin-right:16px}
     <div class="verdict-doc reveal">
       <div class="vd-head">
         <h3>评测结论与使用规则汇总</h3>
-        <span>v1.1 · 公开 30 集与 5 个含酸过渡态帧</span>
+        <span>v1.1.1 · 公开 30 集与 5 个含酸过渡态帧</span>
       </div>
       <div class="vd-item"><b>闭壳层反应能：</b>以 ωB97M-V/def2-TZVPD 为参考，OMol25 训练的 UMA-s-1.2（0.104）、DPA4-Plus（0.141）与 OrbMol（0.244 kcal/mol）误差在 0.25 kcal/mol 以内；同用 OMol25 训练的 MACE-POLAR-1 为 1.11–1.21 kcal/mol，其余五个模型为 1.25–3.77 kcal/mol，且大误差不限于含硫反应。</div>
       <div class="vd-item"><b>自由优化与过渡态拆分：</b>UMA 自行优化下芳胺氮位加成端到端偏差达 +5.304 kcal/mol（含构象差异），使其从热力学第三位掉至最末。五个含酸过渡态帧相对 def2-TZVPD 的五帧均值为 UMA +0.917、DPA4 +0.045 kcal/mol；在组成匹配的四帧上，UMA 总偏差 +0.946 = 缔合基线 +0.257 + 鞍点本征 +0.689 kcal/mol，DPA4 +0.064 = +0.389 − 0.325 kcal/mol。改用缺弥散 def2-TZVP 会引入 −0.086 至 −1.005 kcal/mol 的参考偏移并翻转结论。</div>

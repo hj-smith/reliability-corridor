@@ -247,10 +247,10 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="kicker">OPEN MLIP BENCHMARK · v1.1</div>
+        <div class="kicker">OPEN MLIP BENCHMARK · v1.1.1</div>
         <h1>Benchmarking Open Machine-Learned Interatomic Potentials on <em>Acid-Catalyzed Arylamine–Aldehyde Condensation</em></h1>
         <p class="sub">Against the training reference ωB97M-V/def2-TZVPD, three OMol25 foundation models achieve 0.104–0.244 kcal/mol MAE on 30 closed-shell reactions while seven others span 1.11–3.77 kcal/mol. On acid-cluster transition-state frames, errors decompose into shared association underbinding and opposite-sign intrinsic components, while substituting diffuse-deficient def2-TZVP introduces up to about 1 kcal/mol of reference shift and flips the benchmark conclusion.</p>
-        <p class="meta">v1.1 · 2026-11-29 · 10 open models · 30 public balanced reactions · 5 acid-cluster TS frames · ωB97M-V/def2-TZVPD reference</p>
+        <p class="meta">v1.1.1 · 2026-11-29 · 10 open models · 30 public balanced reactions · 5 acid-cluster TS frames · ωB97M-V/def2-TZVPD reference</p>
       </div>
 
       <div class="bench">
@@ -301,7 +301,7 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
 <section id="s1" data-title="Closed-Shell Energies">
   <div class="wrap narrow">
     <div class="num">01 · Closed-Shell Reaction Energies</div>
-    <h2 class="reveal">Accuracy of ten open potentials across 30 balanced reactions</h2>
+    <h2 class="reveal">Closed-Shell Energy Comparison</h2>
     <p class="lead reveal">We evaluate p-toluenesulfonic acid–catalyzed condensation of N-phenyl-1-naphthylamine with 1-naphthaldehyde as a representative acid-catalyzed organic system (50–100 atoms). On an A100 GPU, a single 50-atom ωB97M-V/def2-TZVP single-point calculation takes 42 s, whereas open machine-learned interatomic potentials (MLIPs) require roughly 1 s on 4 CPU threads. To quantify accuracy limits in strong-acid, ion-pair, and multi-site condensation chemistry, ten open models were evaluated on identical DFT geometries.</p>
     <p class="reveal">The public benchmark comprises 30 balanced reactions spanning acid association, carbinol addition, esterification, bridging, cyclization, and ion-pair formation, referenced to gas-phase ωB97M-V/def2-TZVPD electronic energy differences (error = Model − DFT, in kcal/mol). Three OMol25-trained foundation models (UMA-s-1.2, DPA4-Plus, and OrbMol) achieve mean absolute errors (MAEs) of 0.104–0.244 kcal/mol, whereas the remaining seven models span 1.114–3.775 kcal/mol.</p>
     <details class="detail-box reveal">
@@ -365,7 +365,7 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
 <section id="s2" data-title="TS Decomposition">
   <div class="wrap narrow">
     <div class="num">02 · Transition-State Error Decomposition</div>
-    <h2 class="reveal">Free-optimization site bias and transition-state error decomposition</h2>
+    <h2 class="reveal">Site Bias and TS Decomposition</h2>
     <p class="lead reveal">Single-point accuracy on fixed DFT geometries does not directly carry over to autonomous conformer search or transition-state optimization. Here we examine two realistic regimes: four-site free geometry optimization for carbinol addition, and error decomposition across five acid-cluster transition-state frames along the naphthyl-C4 pathway.</p>
     <p class="reveal">Across the four competing carbinol addition sites of N-phenyl-1-naphthylamine, UMA-s-1.2 fixed-geometry errors remain below 0.09 kcal/mol (+0.004 kcal/mol at the amine nitrogen). When UMA performs a 10-conformer search and geometry relaxation to 0.05 eV/Å for each species (60 converged conformers), errors at the three carbon sites stay at 0.364–1.118 kcal/mol (mean 0.767 kcal/mol), while the amine nitrogen jumps to +5.304 kcal/mol, dropping from third to last in thermodynamic order (from naphthyl-C2 &lt; phenyl-para &lt; amine-N &lt; naphthyl-C4 to naphthyl-C2 &lt; phenyl-para &lt; naphthyl-C4 &lt; amine-N). This +5.30 kcal/mol is an end-to-end deviation from UMA's own conformer search and geometry optimization, including conformer differences.</p>
   </div>
@@ -383,7 +383,7 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
   </div>
 
   <div class="wrap narrow" style="margin-top:48px">
-    <h3 class="reveal">Reference-basis effect and two-component TS error decomposition</h3>
+    <h3 class="reveal">Basis Effect and Error Decomposition</h3>
     <p class="reveal">Across the five acid-cluster transition-state frames (UMA-surface TS geometries, referenced to separated monomers), replacing diffuse-deficient def2-TZVP with the training basis def2-TZVPD reveals a systematic reference shift (TZVP − TZVPD) of −0.086 and −0.410 kcal/mol for three-molecule clusters and −0.734 to −1.005 kcal/mol for four-molecule clusters (5-frame mean −0.604 kcal/mol). Consequently, the 5-frame mean bias drops from +1.520 to +0.917 kcal/mol for UMA and from +0.649 to +0.045 kcal/mol for DPA4, reversing the benchmark assessment of DPA4.</p>
     <p class="reveal">Under def2-TZVPD, each frame error is decomposed as <code>ε_frame = ε_assoc + ε_intrinsic</code>, where the association baseline is approximated by composition-matched DFT minima: <code>ε_assoc ≈ ε_entry + (n_acid − 1) ε_dimer</code>. At DFT minima, both models exhibit shared underbinding of acid complexes: +0.123 (UMA) and +0.233 kcal/mol (DPA4) on the termolecular entry complex, and +0.269 (UMA) and +0.313 kcal/mol (DPA4) on the p-toluenesulfonic acid dimer. Comparing single-acid vs dual-acid pairs, the C–C bond-formation increment (+0.27 UMA, +0.30 DPA4) matches the acid-dimer underbinding; for rearomatization deprotonation, DPA4 (+0.38) stays near the dimer term whereas UMA (+0.82) adds roughly +0.5 kcal/mol to the intrinsic TS term.</p>
     <p class="reveal">The amine-relay TS frame adds a second arylamine rather than a second acid and has no composition-matched minimum baseline, so it is excluded from the decomposition. Across the four matched frames, the residual intrinsic TS component carries opposite signs: +0.783, +0.319, +0.781, and +0.873 kcal/mol for UMA, versus −0.402, −0.279, −0.411, and −0.209 kcal/mol for DPA4. Averaged over these four frames, UMA's total bias (+0.946 kcal/mol) sums +0.257 baseline and +0.689 intrinsic, whereas DPA4's total bias (+0.064 kcal/mol) cancels +0.389 baseline against −0.325 intrinsic (distinct from the unsplit 5-frame means of +0.917 and +0.045 kcal/mol). Thus, relative to reactant complexes, DPA4 underestimates in-complex barriers by ~0.33 kcal/mol.</p>
@@ -420,7 +420,7 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
 <section id="s3" data-title="Disagreement & UQ">
   <div class="wrap narrow">
     <div class="num">03 · Model Disagreement &amp; Uncertainty</div>
-    <h2 class="reveal">Detection limits of dual-model disagreement and ensemble variance</h2>
+    <h2 class="reveal">Disagreement and Variance Detection Limits</h2>
     <p class="lead reveal">Defining dual-model disagreement as the energy difference between UMA-s-1.2 and DPA4-Plus yields an exact algebraic identity: <code>E(UMA) − E(DPA4) ≡ ε(UMA) − ε(DPA4)</code>. Disagreement therefore measures only the non-shared component of model error and is identically insensitive to any shared bias.</p>
     <p class="reveal">Across the five TS frames, disagreement values are 1.075, 0.488, 0.828, 1.038, and 0.928 kcal/mol. Under def2-TZVPD, where DPA4 net bias is near zero, disagreement tracks UMA error within 0.34 kcal/mol, yet still misses shared association underbinding: on the dual-acid cluster deprotonation frame, disagreement is 0.928 kcal/mol (below a 1.0 kcal/mol threshold) while UMA's actual error reaches +1.265 kcal/mol. Under mismatched def2-TZVP, shared basis error adds 0.09–1.01 kcal/mol while disagreement remains unchanged.</p>
     <p class="reveal">Same-architecture ensemble standard deviation exhibits a parallel two-level limitation. Across the 10 sulfur-free reactions applicable to AIMNet2-rxn, all four members share a systematic offset (mean signed deviation +2.836 kcal/mol; 9 of 10 biased high) that member dispersion σ cannot observe, leaving all 10 reactions above 1σ and 9 above 2σ with a median <code>|ε|/σ</code> of 2.67 (range 1.04–10.66). Even after subtracting the +2.84 kcal/mol mean offset, the median <code>|ε − MSD|/σ</code> remains 2.0 (range 0.4–6.2). Although σ correlates with <code>|ε|</code> (Pearson r = 0.783, Spearman ρ = 0.552) for relative ranking, it underestimates absolute error magnitude.</p>
@@ -459,7 +459,7 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
 <section id="s4" data-title="Speed & Licenses">
   <div class="wrap narrow">
     <div class="num">04 · Speed, Licenses &amp; Rules of Use</div>
-    <h2 class="reveal">Computational cost, weight licensing, and hybrid MLIP–DFT rules</h2>
+    <h2 class="reveal">Compute Cost, Licenses, and Workflows</h2>
     <p class="lead reveal">On 4 CPU threads, UMA-s-1.2 (0.99 s/species), DPA4-Plus (1.13 s/species), and OrbMol (0.52 s/species) run one to two orders of magnitude faster than a 50-atom DFT single point (42 s on an A100). On an RTX 3070 Ti, a full UMA Hessian (576 force evaluations, excluding load) takes 46.1 s, and a single RTX 3090 process operates within a 3 GiB allocator cap. Cold-start model loading is substantial — 11.1 s for UMA (exceeding 60 s in constrained local environments) and 430.5 s for the 4-member AIMNet2-rxn ensemble — so production workflows should reuse resident processes.</p>
     <p class="reveal">Code and pretrained weight licenses must be verified independently. Auditing all ten official license texts shows that accuracy and commercial usability diverge within the OMol25 family: DPA4-Plus has the smallest monomer-referenced TS mean bias (+0.045 kcal/mol), but its weights carry CC BY-NC 4.0 (non-commercial). MACE-POLAR-1 and MACE-OFF23 weights carry the Academic Software License (academic non-commercial). Egret-1 and AIMNet2 are MIT-licensed for commercial use but exhibit closed-shell MAEs of 1.25–3.77 kcal/mol. Only UMA-s-1.2 (FAIR Chemistry License v1: commercial and non-commercial permitted under its Acceptable Use Policy, publication citation required per §1.b.ii) and OrbMol (Apache-2.0 for code and weights) combine sub-kcal accuracy with commercial deployment rights.</p>
   </div>
@@ -500,7 +500,7 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
       </table>
     </div>
 
-    <h3 class="reveal">Diagnostic Checklist for MLIP Workflows</h3>
+    <h3 class="reveal">Workflow Diagnostic Checklist</h3>
     <div class="tr-wrap reveal">
       <div class="tr-bar">
         <span>Model Selection &amp; DFT Escalation Checklist · Click any row to mark</span>
@@ -527,7 +527,7 @@ header.hero h1{font-size:clamp(26px,2.75vw,38px);line-height:1.18;}
     <div class="verdict-doc reveal">
       <div class="vd-head">
         <h3>Summary of Benchmark Conclusions and Rules of Use</h3>
-        <span>v1.1 · Public 30 Set &amp; 5 Acid-Cluster TS Frames</span>
+        <span>v1.1.1 · Public 30 Set &amp; 5 Acid-Cluster TS Frames</span>
       </div>
       <div class="vd-item"><b>Closed-shell reaction energies:</b> Against ωB97M-V/def2-TZVPD, OMol25-trained UMA-s-1.2 (0.104), DPA4-Plus (0.141), and OrbMol (0.244 kcal/mol) reach sub-kcal accuracy; OMol25-trained MACE-POLAR-1 posts 1.11–1.21 kcal/mol, and the remaining five potentials span 1.25–3.77 kcal/mol regardless of sulfur content.</div>
       <div class="vd-item"><b>Free optimization &amp; TS decomposition:</b> Under UMA free optimization, amine-N addition shows an end-to-end deviation of +5.304 kcal/mol (including conformer differences), moving from third to last in thermodynamic order. Across the five TS frames under def2-TZVPD, 5-frame means are +0.917 (UMA) and +0.045 kcal/mol (DPA4). On the four composition-matched frames, UMA total bias +0.946 = +0.257 baseline + 0.689 intrinsic, while DPA4 +0.064 = +0.389 − 0.325 kcal/mol. Substituting def2-TZVP introduces −0.086 to −1.005 kcal/mol of basis shift and reverses the assessment.</div>
